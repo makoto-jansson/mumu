@@ -1375,6 +1375,108 @@
   font-size: 12px;
 }
 
+/* ---------- 段2 第7弾（2026-11-29） ---------- */
+/* 水準の線と棒 */
+.lvLegend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  text-indent: 0;
+}
+.lvLegendLine {
+  width: 28px;
+  border-top: 2px dashed var(--mumu-blue);
+}
+.lvGroups {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 16px;
+}
+.lvTitle {
+  margin: 0 0 8px;
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.4;
+  text-align: center;
+  text-indent: 0;
+}
+.lvPlot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18%;
+  height: 140px;
+  border-bottom: 2px solid var(--mumu-blue);
+}
+.lvLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--lv);
+  border-top: 2px dashed var(--mumu-blue);
+}
+.lvBar {
+  display: flex;
+  align-items: flex-end;
+  width: 28%;
+  height: 100%;
+}
+.lvBar span {
+  display: block;
+  width: 100%;
+  border: 2px solid var(--mumu-blue);
+  border-bottom: 0;
+}
+.lvLabels {
+  display: flex;
+  justify-content: center;
+  gap: 4%;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.lvLabels span {
+  width: 46%;
+}
+.lvFoot {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-indent: 0;
+}
+/* つまみ */
+.dlRow + .dlRow {
+  margin-top: 16px;
+}
+.dlRow .shareName {
+  margin-bottom: 6px;
+}
+.dlTrack {
+  display: block;
+  height: 10px;
+  background: linear-gradient(to right, var(--mumu-pale), var(--mumu-blue));
+}
+.dlEnds {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  text-indent: 0;
+}
+.dlEnds strong {
+  font-weight: 700;
+  text-align: right;
+}
+
 /* ---------- 段2 第6弾（2026-11-29） ---------- */
 .convergeSub {
   margin: 8px 0 0;

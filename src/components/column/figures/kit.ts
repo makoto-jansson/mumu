@@ -143,6 +143,7 @@ export type CompareItem = {
   lead?: string; // 名前のすぐ下の太字のひとこと
   lines?: string[]; // 説明（1要素＝1行）
   strong?: string[]; // 太字の要点
+  more?: string[]; // 太字の要点のあとに続ける説明
   foot?: string; // 下の小さな添え書き
 };
 export function compare(o: {
@@ -161,7 +162,7 @@ export function compare(o: {
   const items = o.items
     .map(
       (it) =>
-        `<div class="${f.col}">${it.visual ?? ""}<div class="${f.colBody}">${pillOrSpace(it.mark)}<span class="${f.colName}">${badge(it.no)}${esc(it.name)}</span>${it.lead ? `<span class="${f.colStrong}">${esc(it.lead)}</span>` : ""}${lines(it.lines, f.colLines)}${lines(it.strong, f.colStrong)}${it.foot ? `<span class="${f.colFoot}">${esc(it.foot)}</span>` : ""}</div></div>`
+        `<div class="${f.col}">${it.visual ?? ""}<div class="${f.colBody}">${pillOrSpace(it.mark)}<span class="${f.colName}">${badge(it.no)}${esc(it.name)}</span>${it.lead ? `<span class="${f.colStrong}">${esc(it.lead)}</span>` : ""}${lines(it.lines, f.colLines)}${lines(it.strong, f.colStrong)}${lines(it.more, f.colLines)}${it.foot ? `<span class="${f.colFoot}">${esc(it.foot)}</span>` : ""}</div></div>`
     )
     .join("");
   const noteHtml = o.note ? `<p class="${o.noteStrong ? f.noteStrong : f.note}">${esc(o.note)}</p>` : "";
@@ -630,4 +631,34 @@ export function defs(o: { title?: string; rows: { k: string; v: string }[]; note
     .map((r) => `<span class="${f.defK}">${esc(r.k)}</span><span class="${f.defV}">${esc(r.v)}</span>`)
     .join("");
   return `<div class="${f.fig}">${title(o.title)}<div class="${f.defs}">${rows}</div>${note(o.note)}</div>`;
+}
+
+// ---------- 水準の線と棒（グループごとに2本ほどの棒を並べ、点線の水準と比べる） ----------
+// h と level.at は枠の高さに対する割合（0〜100）
+export function levels(o: {
+  title?: string;
+  level: { label: string; at: number };
+  groups: { title: string; bars: { label: string; h: number; color: string }[]; foot?: string }[];
+  note?: string;
+}): string {
+  const groups = o.groups
+    .map(
+      (g) =>
+        `<div class="${f.lvGroup}"><p class="${f.lvTitle}">${esc(g.title)}</p><div class="${f.lvPlot}" style="--lv:${o.level.at}%"><span class="${f.lvLine}"></span>${g.bars
+          .map((b) => `<span class="${f.lvBar}"><span style="height:${b.h}%;background:${b.color}"></span></span>`)
+          .join("")}</div><div class="${f.lvLabels}">${g.bars.map((b) => `<span>${esc(b.label)}</span>`).join("")}</div>${g.foot ? `<p class="${f.lvFoot}">${esc(g.foot)}</p>` : ""}</div>`
+    )
+    .join("");
+  return `<div class="${f.fig}">${title(o.title)}<p class="${f.lvLegend}"><span class="${f.lvLegendLine}"></span>${esc(o.level.label)}</p><div class="${f.lvGroups}" style="--n:${o.groups.length}">${groups}</div>${note(o.note)}</div>`;
+}
+
+// ---------- つまみ（行ごとに、左の状態 → 右の状態。右へ回すほど強くなる） ----------
+export function dials(o: { title?: string; rows: { label: string; left: string; right: string }[]; warn?: string }): string {
+  const rows = o.rows
+    .map(
+      (r) =>
+        `<div class="${f.dlRow}"><p class="${f.shareName}">${esc(r.label)}</p><span class="${f.dlTrack}" aria-hidden="true"></span><p class="${f.dlEnds}"><span>${esc(r.left)}</span><strong>${esc(r.right)}</strong></p></div>`
+    )
+    .join("");
+  return `<div class="${f.fig}">${title(o.title)}${rows}${warn(o.warn)}</div>`;
 }
