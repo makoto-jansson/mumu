@@ -778,6 +778,449 @@
   text-indent: 0;
 }
 
+/* ---------- 段2（2026-11-29 追加分） ---------- */
+/* 1つの図に2つの部品を続けて置くとき */
+.fig + .fig {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--mumu-pale);
+}
+.noteWarn {
+  margin: 14px 0 0;
+  color: #d4380a;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-indent: 0;
+  text-align: left;
+}
+/* 丸い番号 */
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  vertical-align: 2px;
+}
+/* 絵の上に重ねる番号と文字 */
+.drawing {
+  position: relative;
+}
+.pin,
+.pinText {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--mumu-white);
+  border-radius: 999px;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--f-display);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+}
+.pinText {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.pinText[data-a="start"] {
+  transform: translate(0, -50%);
+}
+.pinText[data-a="end"] {
+  transform: translate(-100%, -50%);
+}
+/* 目盛りの丸と添え書き */
+.scaleDotBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+}
+.scaleDot {
+  display: block;
+  border-radius: 50%;
+}
+.scaleLabel[data-jp] {
+  font-family: var(--f-heading);
+  font-size: 17px;
+}
+.scaleSub {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+/* 横棒 */
+.bars {
+  display: grid;
+  gap: 14px;
+}
+.barRow {
+  display: grid;
+  gap: 6px;
+}
+.barLabel {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.barTrack {
+  display: block;
+  height: 14px;
+  background: var(--mumu-pale);
+}
+.barTrack span {
+  display: block;
+  height: 100%;
+}
+
+/* 2本の手順の比べ（スマホ: 列ごとに上から下へ） */
+.flows {
+  display: grid;
+  grid-template-columns: repeat(var(--r), minmax(0, 1fr));
+  grid-template-rows: auto repeat(var(--s), auto);
+  grid-auto-flow: column;
+  gap: 22px 12px;
+}
+.flowName {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 2px solid var(--mumu-blue);
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.5;
+  text-indent: 0;
+}
+.flowStep {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-pale);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.flowStep small {
+  display: block;
+  font-size: 12px;
+}
+.flowStep {
+  flex-direction: column;
+}
+.flowStep[data-hot] {
+  border-color: #d4380a;
+  background: #fff0ea;
+  color: #d4380a;
+}
+.flowStep:not([data-last])::after {
+  content: "↓";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  color: var(--mumu-blue);
+  font-size: 13px;
+  line-height: 22px;
+  transform: translateX(-50%);
+}
+.noteStrong[data-hot] {
+  color: #d4380a;
+}
+
+/* 足し算 */
+.sum {
+  display: grid;
+  justify-items: stretch;
+  gap: 8px;
+}
+.sumPart,
+.sumResult {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  text-align: center;
+}
+.sumPart {
+  --c: var(--mumu-blue);
+  border: 2px solid var(--c);
+  background: var(--mumu-white);
+}
+.sumPart .sumName {
+  color: var(--c);
+}
+.sumResult {
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+}
+.sumName {
+  font-family: var(--f-heading);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.45;
+}
+.sumOp {
+  font-family: var(--f-display);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+
+/* 割合の帯 */
+.stackRow + .stackRow {
+  margin-top: 20px;
+}
+.stackBar {
+  display: flex;
+  height: 28px;
+  margin-bottom: 10px;
+  border: 2px solid var(--mumu-blue);
+}
+.stackBar span {
+  min-width: 3px;
+}
+.stackBar span + span {
+  border-left: 2px solid var(--mumu-white);
+}
+.stackRow .legend {
+  margin: 0;
+}
+
+/* 年表（スマホ: 左に縦の線） */
+.tl {
+  display: grid;
+  gap: 16px;
+  padding-left: 26px;
+  background: linear-gradient(var(--mumu-blue), var(--mumu-blue)) 7px 8px / 2px calc(100% - 16px) no-repeat;
+}
+.tlItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tlDot {
+  position: absolute;
+  top: 5px;
+  left: -26px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 999px;
+  background: var(--mumu-white);
+}
+.tlItem[data-now] .tlDot {
+  background: var(--mumu-blue);
+}
+.tlWhen {
+  font-family: var(--f-heading);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+/* 番号つきの絵と説明 */
+.parts {
+  display: grid;
+  gap: 4px;
+}
+.parts > .drawing {
+  width: 100%;
+}
+.partList {
+  display: grid;
+  gap: 10px 16px;
+}
+.partList[data-m="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.partItem {
+  display: flex;
+  align-items: flex-start;
+}
+.partItem .badge {
+  margin-top: 1px;
+}
+.partText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.partName {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 調整の向き */
+.pivotTop {
+  margin: 0 0 16px;
+  text-align: center;
+  text-indent: 0;
+}
+.pivot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.pivotSide {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px;
+  background: var(--mumu-pale);
+  text-align: center;
+}
+.pivotDir {
+  font-family: var(--f-heading);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.pivotCenter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.pivotDot {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 999px;
+  background: var(--mumu-white);
+  box-shadow: 0 0 0 4px var(--mumu-pale);
+}
+
+/* 対応表 */
+.maps {
+  display: grid;
+  gap: 10px;
+}
+.mapRow {
+  display: grid;
+  grid-template-columns: 64px 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.mapFrom {
+  padding: 10px 0;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--f-heading);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.3;
+  text-align: center;
+}
+.mapArrow {
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+.mapTo {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0 6px 12px;
+  border-left: 2px solid var(--mumu-blue);
+}
+.mapTo .colName {
+  font-size: 16px;
+}
+
+/* 系統 */
+.fam {
+  display: grid;
+  gap: 16px;
+}
+.famGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 2px solid var(--mumu-blue);
+}
+.famName {
+  display: flex;
+  flex-direction: column;
+}
+.famKids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 14px;
+  border-left: 2px solid var(--mumu-blue);
+}
+.famKid {
+  padding: 2px 10px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-pale);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 段（山の形） */
+.tiers {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+}
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: var(--w);
+  padding: 14px 14px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-pale);
+  text-align: center;
+}
+.tier + .tier {
+  margin-top: -2px;
+}
+.tier[data-top] {
+  background: #c8c8ff;
+}
+.tierRange {
+  display: block;
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 @media (min-width: 900px) {
   .title {
     margin-bottom: 26px;
@@ -797,7 +1240,7 @@
   }
   /* PC: 名前｜マス｜量 を1行に */
   .unitRow {
-    grid-template-columns: 56px 1fr 150px;
+    grid-template-columns: 76px 1fr 150px;
     grid-template-areas: "label track value";
     align-items: center;
     gap: 20px;
@@ -832,6 +1275,20 @@
     align-items: flex-start;
     gap: 6px;
   }
+  /* list: PC でも1列のまま「絵｜文」 */
+  .cols[data-list] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .cols[data-list] > .col:has(> .drawing) {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+  }
+  .cols[data-list] > .col > .drawing {
+    margin: 0;
+  }
   .cols[data-m="1"] > .col > .drawing {
     margin-bottom: 6px;
   }
@@ -855,6 +1312,7 @@
   }
   .step {
     position: relative;
+    align-content: start;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "no"
@@ -996,5 +1454,109 @@
   }
   .capGauge {
     grid-template-columns: 120px minmax(0, 1fr);
+  }
+}
+
+/* 段2（2026-11-29 追加分）の PC */
+@media (min-width: 900px) {
+  .noteWarn {
+    font-size: 14px;
+  }
+  .scaleDotBox {
+    height: 56px;
+  }
+  .scaleLabel[data-jp] {
+    font-size: 20px;
+  }
+  .scaleSub {
+    font-size: 13px;
+  }
+  .pinText {
+    font-size: 13px;
+  }
+  .barRow {
+    grid-template-columns: 190px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+  .barTrack {
+    height: 18px;
+  }
+  /* 行ごとに左から右へ。名前は行の頭に1行で */
+  .flows {
+    grid-template-columns: repeat(var(--s), minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    gap: 10px 22px;
+  }
+  .flowName {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+  }
+  .flowName:first-child {
+    margin-top: 0;
+  }
+  .flowStep:not([data-last])::after {
+    content: "→";
+    top: 50%;
+    left: 100%;
+    width: 22px;
+    text-align: center;
+    transform: translateY(-50%);
+  }
+  /* 足し算: PC は「A ＋ B」を横に、その下に「＝ 結果」 */
+  .sum {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px 16px;
+  }
+  .sum > .sumOp {
+    align-self: center;
+  }
+  .sum > .sumOp:nth-last-child(2),
+  .sumResult {
+    grid-column: 1 / -1;
+  }
+  .sumPart {
+    justify-content: center;
+  }
+  /* 年表: PC は横の線。点の下に年と出来事 */
+  .tl {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 16px;
+    padding: 28px 0 0;
+    background: linear-gradient(var(--mumu-blue), var(--mumu-blue)) 0 7px / 100% 2px no-repeat;
+  }
+  .tlDot {
+    top: -28px;
+    left: 0;
+  }
+  .parts[data-side] {
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: center;
+    gap: 36px;
+  }
+  .parts:not([data-side]) .partList {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .partName {
+    font-size: 16px;
+  }
+  .pivot {
+    gap: 20px;
+  }
+  .pivotDir {
+    font-size: 19px;
+  }
+  .mapRow {
+    grid-template-columns: 96px 28px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .fam {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 24px;
+  }
+  .tier {
+    padding: 18px 20px;
   }
 }

@@ -11,22 +11,37 @@
 
 import {
   COFFEE,
+  bars,
   capacity,
   compare,
   converge,
   cups,
   drawing,
+  family,
+  flows,
   foam,
   layers,
+  mapping,
   matrix,
+  parts,
+  pivot,
   rings,
   scale,
   share,
   spectrum,
+  stack,
   steps,
+  sum,
+  tiers,
+  timeline,
   tree,
   units,
 } from "./kit";
+
+// 品種の色（記事をまたいでそろえる）: アラビカ＝青、ロブスタ＝中くらいの青、リベリカ＝淡い青
+const ARABICA = "var(--mumu-blue)";
+const ROBUSTA = "#8282fe";
+const LIBERICA = "#c8c8ff";
 
 export type FigureRedraw = { guard: string; html: (orig: string) => string };
 
@@ -441,6 +456,442 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
             { cap: "1.2L前後", cups: "3〜4杯", w: 100 },
           ],
           notes: ["※1杯＝湯180ml＋蒸らし・リンス分で計算", "※湯1Lはおよそ1kg。総重量も確かめて"],
+        }),
+    },
+  },
+  // ===== 2026-11-29 第2弾（検索流入・表示の多い順） =====
+
+  // ---------- マンデリン ----------
+  "mandheling-coffee": {
+    0: {
+      guard: "アーシーな香りと重厚なコク",
+      // 棒の長さは元の図の長さ（410 に対する割合）
+      html: () =>
+        bars({
+          title: "マンデリンの風味の傾向",
+          rows: [
+            { label: "アーシー（土・森）", value: 90, color: "var(--mumu-blue)" },
+            { label: "ハーバル（ハーブ）", value: 70, color: "var(--mumu-blue)" },
+            { label: "ダークチョコの苦味", value: 85, color: COFFEE[1] },
+            { label: "重厚なコク", value: 90, color: "var(--mumu-blue)" },
+            { label: "酸味（控えめ）", value: 25, color: "#8282fe" },
+          ],
+        }),
+    },
+    1: {
+      guard: "スマトラ式は水分が高い半乾燥",
+      html: () =>
+        flows({
+          rows: [
+            {
+              name: "一般的なウォッシュド（水洗式）",
+              steps: [{ name: "収穫" }, { name: "果肉除去" }, { name: "発酵・水洗" }, { name: "乾燥（完全）" }, { name: "脱殻" }],
+            },
+            {
+              name: "スマトラ式（ウェットハル／ギリンバサ）",
+              steps: [{ name: "収穫" }, { name: "果肉除去" }, { name: "半乾燥" }, { name: "脱殻（半乾）", hot: true }, { name: "追加乾燥" }],
+            },
+          ],
+          noteStrong: "水分が高いうちに脱殻するのが違い",
+        }),
+    },
+    2: {
+      guard: "深煎りの苦味とコクが重なって",
+      html: () =>
+        sum({
+          parts: [
+            { name: "生豆・精製由来", lines: ["土・濡れた森（アーシー）", "ハーブのような風味", "ほろ苦さ"] },
+            { name: "深煎り（焙煎）由来", lines: ["ダークチョコの苦味", "重厚なコク・香ばしさ"], color: COFFEE[2] },
+          ],
+          result: { name: ["マンデリン", "深煎りの一杯"], sub: "重なりあう厚みと余韻" },
+        }),
+    },
+  },
+
+  // ---------- ベトナム ----------
+  "vietnam-coffee": {
+    0: {
+      guard: "ベトナムではロブスタがほぼ主役",
+      // 割合は元の図の帯の長さ
+      html: () =>
+        stack({
+          title: "アラビカとロブスタの比率 — 世界とベトナム",
+          rows: [
+            {
+              label: "世界全体",
+              parts: [
+                { name: "アラビカ 約6〜7割", value: 65, color: ARABICA },
+                { name: "ロブスタ 約3割", value: 35, color: ROBUSTA },
+              ],
+            },
+            {
+              label: "ベトナム",
+              parts: [
+                { name: "ロブスタ 9割前後", value: 92, color: ROBUSTA },
+                { name: "アラビカは1割ほど", value: 8, color: ARABICA },
+              ],
+            },
+          ],
+          note: "※ ICO等の統計をもとにした目安。比率は年次で変動します。",
+        }),
+    },
+    1: {
+      guard: "転機は1986年のドイモイ政策",
+      html: () =>
+        timeline({
+          items: [
+            { when: "19世紀半ば", what: "フランスから伝来" },
+            { when: "20世紀前半", what: "農園栽培が広がる" },
+            { when: "1986年", what: "ドイモイ政策で増産へ" },
+            { when: "1990年代", what: "輸出が急拡大" },
+            { when: "現在", what: "世界2位・質へ" },
+          ],
+          note: "※ 年代はおおよその目安です。",
+        }),
+    },
+    2: {
+      guard: "フィンの断面",
+      // 絵の中の文字は消し、元の文字の位置の近くに番号を重ねる
+      html: (orig) =>
+        parts({
+          art: drawing(orig, {
+            viewBox: "232 30 182 286",
+            keep: noText,
+            maxWidth: 240,
+            pins: [
+              { x: 251, y: 42, no: "1" },
+              { x: 251, y: 76, no: "2" },
+              { x: 251, y: 103, no: "3" },
+              { x: 251, y: 128, no: "4" },
+              { x: 251, y: 153, no: "5" },
+              { x: 400, y: 208, no: "6" },
+              { x: 400, y: 264, no: "7" },
+              { x: 400, y: 294, no: "8" },
+            ],
+          }),
+          side: true,
+          items: [
+            { no: "1", name: "ふた（保温）" },
+            { no: "2", name: "お湯" },
+            { no: "3", name: "中蓋で粉を押さえる" },
+            { no: "4", name: "粗めに挽いた粉" },
+            { no: "5", name: "穴あきの底" },
+            { no: "6", name: "数分かけて、ぽたぽた落ちる" },
+            { no: "7", name: "濃いコーヒー" },
+            { no: "8", name: "練乳の層（あとで混ぜる）" },
+          ],
+          notes: ["※ 構造の模式図です。器具により細部は異なります。"],
+        }),
+    },
+  },
+
+  // ---------- コーヒーベルト ----------
+  "coffee-belt": {
+    0: {
+      guard: "赤道をはさむ帯のなかに",
+      // 国名は番号にして地図の点に重ね、名前は下に並べる。緯度の文字は HTML で重ねる
+      html: (orig) =>
+        parts({
+          title: "コーヒーベルト（赤道±およそ25度の帯）",
+          art: drawing(orig, {
+            viewBox: "20 40 600 290",
+            keep: noText,
+            pins: [
+              { x: 26, y: 106, text: "北緯25度", align: "start" },
+              { x: 26, y: 254, text: "南緯25度", align: "start" },
+              { x: 614, y: 168, text: "赤道", align: "end", color: "#d4380a" },
+              { x: 102, y: 140, no: "1" },
+              { x: 150, y: 184, no: "2" },
+              { x: 172, y: 216, no: "3" },
+              { x: 328, y: 160, no: "4" },
+              { x: 360, y: 198, no: "5" },
+              { x: 468, y: 156, no: "6" },
+              { x: 502, y: 196, no: "7" },
+            ],
+          }),
+          cols: 2,
+          items: [
+            { no: "1", name: "中米" },
+            { no: "2", name: "コロンビア" },
+            { no: "3", name: "ブラジル" },
+            { no: "4", name: "エチオピア" },
+            { no: "5", name: "ケニア" },
+            { no: "6", name: "ベトナム" },
+            { no: "7", name: "インドネシア" },
+          ],
+          notes: ["模式図。国の位置・大陸の形は目安で、境界を正確に表したものではありません。"],
+        }),
+    },
+    1: {
+      guard: "いくつもの条件が重なった場所",
+      html: () =>
+        converge({
+          title: "生育適地をつくる条件",
+          items: [
+            { name: "気温", sub: "約15〜24℃・霜なし" },
+            { name: "降雨", sub: "雨季と乾季のリズム" },
+            { name: "標高", sub: "寒暖差でゆっくり熟す" },
+            { name: "日照", sub: "適度な光・強すぎず" },
+            { name: "土壌", sub: "水はけのよい土壌" },
+          ],
+          result: "コーヒーの生育適地",
+        }),
+    },
+    2: {
+      guard: "標高でコーヒーの表情が変わります",
+      html: () =>
+        tiers({
+          title: "標高と品種",
+          rows: [
+            { name: "高地", range: "約800〜2,000m", sub: "アラビカ種の適地・寒暖差でゆっくり熟す" },
+            { name: "低地", range: "〜約800m", sub: "暑さに強いロブスタ種が育つ" },
+          ],
+          note: "標高帯は目安です。品種や産地によって幅があります。",
+        }),
+    },
+  },
+
+  // ---------- 挽き目 ----------
+  "coffee-grind-size": {
+    0: {
+      guard: "挽き目と、合う抽出器具の目安",
+      html: () =>
+        scale({
+          steps: [
+            { label: "極細", sub: "エスプレッソ", color: COFFEE[1], dot: 6 },
+            { label: "細", sub: "マキネッタ", color: COFFEE[1], dot: 11 },
+            { label: "中", sub: "ペーパー", color: COFFEE[1], dot: 16 },
+            { label: "中粗", sub: "ネル・金属", color: COFFEE[1], dot: 21 },
+            { label: "粗", sub: "フレンチプレス", color: COFFEE[1], dot: 26 },
+          ],
+          ends: ["濃く・苦味が出やすい", "軽く・すっきり"],
+        }),
+    },
+    1: {
+      guard: "湯の抜ける速さ",
+      html: (orig) =>
+        compare({
+          items: [
+            {
+              visual: drawing(orig, { viewBox: "10 14 300 150", keep: noText }),
+              name: "粗挽き",
+              lines: ["表面積が小さい", "湯が速く抜ける"],
+              strong: ["→ 軽く・酸寄り（未抽出になりやすい）"],
+            },
+            {
+              visual: drawing(orig, { viewBox: "330 14 300 150", keep: noText }),
+              name: "細挽き",
+              lines: ["表面積が大きい", "湯がゆっくり抜ける"],
+              strong: ["→ 濃く・苦寄り（過抽出になりやすい）"],
+            },
+          ],
+          mobileCols: 2,
+        }),
+    },
+    2: {
+      guard: "真ん中の「ちょうどいい」",
+      html: () =>
+        spectrum({
+          ends: ["挽き目：粗い", "細かい"],
+          stops: `#c8c8ff, ${COFFEE[3]}, ${COFFEE[0]}`,
+          points: [
+            { at: 14, name: "未抽出", sub: "酸っぱい・水っぽい", color: "#c8c8ff" },
+            { at: 50, name: "ちょうどいい", sub: "バランス", color: "var(--mumu-white)" },
+            { at: 86, name: "過抽出", sub: "苦い・えぐい", color: COFFEE[0] },
+          ],
+        }),
+    },
+    3: {
+      guard: "味と反対の方向へ1目盛り",
+      html: () =>
+        pivot({
+          top: "動かすのは一度に1目盛りずつ",
+          center: "今の一杯",
+          left: { dir: "← 細く", when: "酸っぱい・薄いとき" },
+          right: { dir: "粗く →", when: "苦い・重いとき" },
+        }),
+    },
+    4: {
+      guard: "粒がそろうほど味は安定",
+      html: (orig) =>
+        compare({
+          items: [
+            {
+              visual: drawing(orig, { viewBox: "10 14 300 132", keep: noText }),
+              name: "そろった挽き（臼・コニカル）",
+              lines: ["粒がそろう → 味が安定"],
+            },
+            {
+              visual: drawing(orig, { viewBox: "330 14 300 132", keep: noText }),
+              name: "ばらつく挽き（プロペラ）",
+              lines: ["大小＋微粉（赤）が混ざる"],
+              strong: ["→ 微粉だけ過抽出でえぐみの元"],
+            },
+          ],
+          mobileCols: 2,
+        }),
+    },
+  },
+
+  // ---------- キャニスター ----------
+  "coffee-canister": {
+    0: {
+      guard: "要因ごとに担当部位が違う",
+      html: () =>
+        mapping({
+          title: "劣化の4要因と、容器で受け止める場所",
+          rows: [
+            { from: "酸素", to: "蓋の構造", sub: "閉じ方でほぼ決まります" },
+            { from: "光", to: "素材の不透明さ", sub: "通すか、通さないか" },
+            { from: "湿気", to: "パッキン", sub: "ゴムの密着と、その寿命" },
+            { from: "高温", to: "置き場所", sub: "容器の外側の問題です" },
+          ],
+          note: "※4要因そのものの解説は「コーヒー豆の保存方法」へ。ここでは容器側の担当だけを見ます",
+        }),
+    },
+    1: {
+      guard: "密閉は蓋で決まります",
+      html: (orig) => {
+        const lid = (x: number) => drawing(orig, { viewBox: `${x} 28 116 126`, keep: noText, maxWidth: 110 });
+        return compare({
+          title: "蓋の構造5分類（断面）",
+          items: [
+            { visual: lid(10), name: "スクリュー式", lines: ["回して閉める"], strong: ["閉じやすさ ●●●○"] },
+            { visual: lid(136), name: "パッキン付き嵌合", lines: ["はめ込み"], strong: ["閉じやすさ ●●●●"] },
+            { visual: lid(262), name: "ワンプッシュ式", lines: ["押して閉める"], strong: ["閉じやすさ ●●○○"] },
+            { visual: lid(388), name: "ガス抜きバルブ", lines: ["内圧を逃がす"], strong: ["閉じやすさ ●●●○"] },
+            { visual: lid(514), name: "真空ポンプ式", lines: ["空気を抜く"], strong: ["閉じやすさ ●●●●"] },
+          ],
+          note: "※構造から考えた傾向で、実測した順位づけではありません。同じ分類でもパッキンの質と蓋の作りで差があります",
+          list: true,
+        });
+      },
+    },
+    2: {
+      guard: "容量はぴったりが基本",
+      // 窓の中の豆の高さは元の図の高さ（空気／豆）
+      html: () =>
+        units({
+          title: "買う量から、容量を逆算する",
+          rows: [
+            { label: "豆100g", value: "約400ml", count: 4, color: "var(--mumu-blue)" },
+            { label: "豆200g", value: "約800ml", count: 8, color: "var(--mumu-blue)" },
+          ],
+          note: "※焙煎豆100gはおよそ300ml。余裕を見て400ml前後が目安です",
+        }) +
+        layers({
+          title: "使い進めると、空気の比率が上がる",
+          legend: [
+            { label: "空気", color: "var(--mumu-white)" },
+            { label: "豆", color: COFFEE[2] },
+          ],
+          items: [
+            { name: "買ったとき", lines: ["空気は少ない"], parts: [10, 58] },
+            { name: "半分まで", lines: ["空気が増える"], parts: [38, 30] },
+            { name: "残りわずか", lines: ["空気がいちばん多い"], parts: [56, 12] },
+          ],
+        }),
+    },
+  },
+
+  // ---------- 豆の種類 ----------
+  "coffee-bean-types": {
+    0: {
+      guard: "3原種の豆の形",
+      html: (orig) => {
+        const bean = (cx: number) => drawing(orig, { viewBox: `${cx - 60} 20 120 124`, keep: noText, maxWidth: 140 });
+        return compare({
+          items: [
+            { visual: bean(100), name: "アラビカ", lines: ["細長く、合わせ目がS字"] },
+            { visual: bean(270), name: "ロブスタ", lines: ["丸く、合わせ目が直線的"] },
+            { visual: bean(440), name: "リベリカ", lines: ["大きく、先が尖る"] },
+          ],
+        });
+      },
+    },
+    1: {
+      guard: "世界のコーヒー生産のおおよその内訳",
+      html: () =>
+        stack({
+          rows: [
+            {
+              parts: [
+                { name: "アラビカ 約6〜7割", value: 65, color: ARABICA },
+                { name: "ロブスタ 約3割", value: 34, color: ROBUSTA },
+                { name: "リベリカ 1%未満", value: 1, color: LIBERICA },
+              ],
+            },
+          ],
+          note: "※ ICO／USDA統計をもとにした目安。年次で変動し、近年はロブスタ比率が上昇傾向。",
+        }),
+    },
+    2: {
+      guard: "3つの原種（幹）",
+      html: () =>
+        family({
+          root: "コーヒーノキ属",
+          groups: [
+            { name: "アラビカ種", sub: "香り高いが繊細", kids: ["ティピカ", "ブルボン", "ゲイシャ"], kidsNote: "＝アラビカ種の中の「品種」" },
+            { name: "カネフォラ種", sub: "ロブスタ／力強い" },
+            { name: "リベリカ種", sub: "希少・個性的" },
+          ],
+          foot: "銘柄名の多くは、この品種や産地に由来します",
+        }),
+    },
+  },
+
+  // ---------- マキネッタ（モカポット） ----------
+  "moka-pot-guide": {
+    0: {
+      guard: "3層構造と蒸気圧のながれ",
+      // 絵の中の 1〜5 の丸い番号はそのまま残す。炎の説明は絵の下に HTML で重ねる
+      html: (orig) =>
+        parts({
+          title: "マキネッタの3層構造（断面）",
+          art: drawing(orig, {
+            viewBox: "86 32 232 372",
+            keep: (t) => (t.x === 300 && /^[1-5]$/.test(t.text) ? { text: t.text } : null),
+            dropRect: (a) => /\bx="300"/.test(a),
+            maxWidth: 240,
+            pins: [{ x: 175, y: 396, text: "弱火（炎は底からはみ出さない）" }],
+          }),
+          side: true,
+          items: [
+            { no: "1", name: "上部ポット", desc: "抽出液がたまる" },
+            { no: "2", name: "中央の筒", desc: "湯がのぼる通り道" },
+            { no: "3", name: "バスケット", desc: "粉はすりきり、押し固めない" },
+            { no: "4", name: "安全弁", desc: "圧力の逃げ道。塞がないこと" },
+            { no: "5", name: "下部タンク", desc: "水は安全弁の下まで" },
+          ],
+          noteStrong: "蒸気が水面を押す → 粉を通る → 上のポットへ",
+          notes: ["火を止めても、残った圧力で抽出はしばらく続きます"],
+        }),
+    },
+    1: {
+      guard: "時計より、音を頼りに",
+      html: () =>
+        steps({
+          title: "基本の淹れ方（4ステップ）",
+          items: [
+            { name: "水を入れる", sub: "安全弁のすぐ下まで。湯からはじめる方法も知られています" },
+            { name: "粉はすりきり", sub: "細挽き〜中細挽きを山にせずすりきりで。押し固めない" },
+            { name: "弱火にかける", sub: "しっかりねじ込んでふたを閉める。柄は火の外へ向ける" },
+            { name: "音で下ろす", sub: "コポコポと音がしてかすれてきたら火から下ろす" },
+          ],
+          warn: "本体は全体が熱くなります。触るのはハンドルとふたのつまみだけに。",
+        }),
+    },
+    2: {
+      guard: "熱に触れる時間を減らす",
+      html: () =>
+        compare({
+          title: "焦げ味を防ぐ3つのコツ",
+          items: [
+            { no: "1", name: "湯からはじめる", lines: ["沸かした湯をタンクへ。粉が熱に触れる時間が短くなると言われます"] },
+            { no: "2", name: "火はずっと弱火", lines: ["強火は内部が高温になり焦げた風味の一因に。炎は底からはみ出さない"] },
+            { no: "3", name: "音がしたら下ろす", lines: ["出きるまで待たない。余熱と残った圧力で抽出は最後まで続きます"] },
+          ],
+          warn: "湯からはじめる場合は本体が最初から熱くなります。鍋つかみを用意してから。",
         }),
     },
   },
