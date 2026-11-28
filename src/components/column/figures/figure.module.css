@@ -1245,7 +1245,8 @@
 /* 表 */
 .tbl {
   display: grid;
-  grid-template-columns: 58px repeat(var(--n), minmax(0, 1fr));
+  /* 行の項目名は、なるべく1行に収まる幅をとる */
+  grid-template-columns: minmax(58px, max-content) repeat(var(--n), minmax(0, 1fr));
   gap: 4px;
 }
 .tblHead {
@@ -1372,6 +1373,160 @@
 }
 .schBox .stepSub {
   font-size: 12px;
+}
+
+/* ---------- 段2 第4弾（2026-11-29） ---------- */
+.legendLine {
+  display: inline-block;
+  width: 28px;
+}
+/* 3×3の区分け */
+.g3Y {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-indent: 0;
+}
+.g3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas:
+    ". t ."
+    "l c r"
+    ". b .";
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-left: 2px solid var(--mumu-blue);
+  border-bottom: 2px solid var(--mumu-blue);
+}
+.g3Edge {
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+}
+.g3Edge[data-k="t"] {
+  grid-area: t;
+}
+.g3Edge[data-k="b"] {
+  grid-area: b;
+}
+.g3Side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+.g3Side[data-k="l"] {
+  grid-area: l;
+}
+.g3Side[data-k="r"] {
+  grid-area: r;
+}
+.g3Center {
+  grid-area: c;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 8px;
+  border: 2px dashed var(--mumu-blue);
+  background: var(--mumu-pale);
+  text-align: center;
+}
+.g3Center .colName {
+  font-size: 15px;
+}
+.g3X {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  text-indent: 0;
+}
+
+/* 軸の上の範囲 */
+.rgPlot {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding-top: 26px;
+}
+.rgRow {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.rgLabel {
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 22px;
+}
+.rgTrack {
+  position: relative;
+  display: block;
+  min-height: 46px;
+  background: linear-gradient(var(--mumu-pale), var(--mumu-pale)) 0 0 / 100% 22px no-repeat;
+}
+.rgBar {
+  position: absolute;
+  top: 0;
+  height: 22px;
+  background: var(--mumu-blue);
+}
+.rgText {
+  position: absolute;
+  top: 26px;
+  left: var(--from);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.rgAxis {
+  position: relative;
+  display: block;
+  height: 24px;
+  border-top: 2px solid var(--mumu-blue);
+}
+.rgTick {
+  position: absolute;
+  top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.rgTick[data-e="s"] {
+  transform: none;
+}
+.rgTick[data-e="e"] {
+  transform: translateX(-100%);
+}
+/* 縦の点線は、帯の列（ラベルの列 --lab のぶん右へずらす）の中の --a（0〜1）の位置に引く */
+.rgPlot {
+  --lab: 60px;
+}
+.rgMarker,
+.rgMarkerLabel {
+  position: absolute;
+  left: calc(var(--lab) + (100% - var(--lab)) * var(--a));
+}
+.rgMarker {
+  top: 18px;
+  bottom: 24px;
+  border-left: 2px dashed #8a5a2b;
+  pointer-events: none;
+}
+.rgMarkerLabel {
+  top: 0;
+  color: #8a5a2b;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-12px);
 }
 
 @media (min-width: 900px) {
@@ -1723,7 +1878,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   .tbl {
-    grid-template-columns: 92px repeat(var(--n), minmax(0, 1fr));
+    grid-template-columns: minmax(92px, max-content) repeat(var(--n), minmax(0, 1fr));
     gap: 6px;
   }
   .tblHead {
@@ -1781,5 +1936,31 @@
     right: 0;
     bottom: 0;
     font-size: 15px;
+  }
+}
+
+/* 段2 第4弾の PC */
+@media (min-width: 900px) {
+  .g3Y,
+  .g3X {
+    font-size: 13px;
+  }
+  .g3 {
+    gap: 12px;
+    padding: 14px;
+  }
+  .g3Edge {
+    font-size: 16px;
+  }
+  .rgPlot {
+    --lab: 72px;
+  }
+  .rgRow {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .rgText,
+  .rgTick,
+  .rgMarkerLabel {
+    font-size: 13px;
   }
 }

@@ -45,7 +45,7 @@ export function scale(o: {
         : `<span class="${f.scaleSwatch}" style="background:${s.color}"></span>`;
       // 和文のラベルは数字用の書体（Playfair）ではなく明朝で出す
       const jp = /[^\x00-\x7f]/.test(s.label) ? ' data-jp=""' : "";
-      return `<div class="${f.scaleStep}">${mark}<span class="${f.scaleLabel}"${jp}>${esc(s.label)}</span>${s.sub ? `<span class="${f.scaleSub}">${esc(s.sub)}</span>` : ""}</div>`;
+      return `<div class="${f.scaleStep}">${mark}<span class="${f.scaleLabel}"${jp}>${esc(s.label)}</span>${s.sub ? `<span class="${f.scaleSub}">${esc(s.sub).replace(/\n/g, "<br>")}</span>` : ""}</div>`;
     })
     .join("");
   const base = o.base
@@ -148,6 +148,7 @@ export type CompareItem = {
 export function compare(o: {
   title?: string;
   intro?: string; // 題のすぐ下に置く一文
+  lineLegend?: { label: string; color: string; dashed?: boolean }[]; // 線の凡例（グラフの線の種類）
   top?: string; // 列の上にまたがって置く絵（drawing の出力）
   items: CompareItem[];
   ends?: [string, string]; // 列の下に、左右の端の意味を添える（左の列 ← → 右の列）
@@ -167,7 +168,15 @@ export function compare(o: {
   const ends = o.ends
     ? `<p class="${f.scaleEnds}"><span>← ${esc(o.ends[0])}</span><span>${esc(o.ends[1])} →</span></p>`
     : "";
-  return `<div class="${f.fig}">${title(o.title)}${o.intro ? `<p class="${f.intro}">${esc(o.intro)}</p>` : ""}${o.top ?? ""}<div class="${f.cols}" style="--n:${o.items.length}" data-m="${o.list ? 1 : (o.mobileCols ?? (o.items.length === 3 ? 1 : 2))}"${o.list ? ' data-list=""' : ""}>${items}</div>${ends}${noteHtml}${warn(o.warn)}</div>`;
+  const lineLegend = o.lineLegend
+    ? `<p class="${f.legend}">${o.lineLegend
+        .map(
+          (l) =>
+            `<span class="${f.legendItem}"><span class="${f.legendLine}" style="border-top:3px ${l.dashed ? "dashed" : "solid"} ${l.color}"></span>${esc(l.label)}</span>`
+        )
+        .join("")}</p>`
+    : "";
+  return `<div class="${f.fig}">${title(o.title)}${o.intro ? `<p class="${f.intro}">${esc(o.intro)}</p>` : ""}${lineLegend}${o.top ?? ""}<div class="${f.cols}" style="--n:${o.items.length}" data-m="${o.list ? 1 : (o.mobileCols ?? (o.items.length === 3 ? 1 : 2))}"${o.list ? ' data-list=""' : ""}>${items}</div>${ends}${noteHtml}${warn(o.warn)}</div>`;
 }
 
 // ---------- 手順（番号つきで左から右へ。スマホは上から下へ） ----------
@@ -176,6 +185,7 @@ export function steps(o: {
   items: { name: string; sub?: string }[];
   note?: string;
   warn?: string;
+  goal?: string; // 手順の先にあるもの（札で出す）
 }): string {
   const items = o.items
     .map(
@@ -183,7 +193,7 @@ export function steps(o: {
         `<div class="${f.step}"><span class="${f.stepNo}">${String(i + 1).padStart(2, "0")}</span><span class="${f.stepName}">${esc(it.name)}</span>${it.sub ? `<span class="${f.stepSub}">${esc(it.sub)}</span>` : ""}</div>`
     )
     .join("");
-  return `<div class="${f.fig}">${title(o.title)}<div class="${f.steps}" style="--n:${o.items.length}">${items}</div>${note(o.note)}${warn(o.warn)}</div>`;
+  return `<div class="${f.fig}">${title(o.title)}<div class="${f.steps}" style="--n:${o.items.length}">${items}</div>${o.goal ? `<div class="${f.convergeArrow}" aria-hidden="true">↓</div><p class="${f.convergeResult}"><span class="${f.pill}">${esc(o.goal)}</span></p>` : ""}${note(o.note)}${warn(o.warn)}</div>`;
 }
 
 // ---------- 要素が集まって結果になる（4つの要素 → 結果） ----------
@@ -292,6 +302,7 @@ export function share(o: {
 
 // ---------- 分かれ道（1つの問い → 条件ごとの答え） ----------
 export function tree(o: {
+  title?: string;
   root: string;
   branches: { when: string[]; answer: string; answerSub?: string; traits?: string[] }[];
   foot?: string;
@@ -302,7 +313,7 @@ export function tree(o: {
         `<div class="${f.branch}"><span class="${f.branchWhen}">${b.when.map(esc).join("<br>")}</span><span class="${f.branchArrow}" aria-hidden="true">↓</span><span class="${f.branchAnswer}"><span class="${f.colName}">${esc(b.answer)}</span>${b.answerSub ? `<span class="${f.colLines}">${esc(b.answerSub)}</span>` : ""}</span>${lines(b.traits, f.colLines)}</div>`
     )
     .join("");
-  return `<div class="${f.fig}"><p class="${f.treeRoot}"><span class="${f.pill}">${esc(o.root)}</span></p><div class="${f.cols}" style="--n:${o.branches.length}" data-m="1">${br}</div>${o.foot ? `<p class="${f.noteStrong}">${esc(o.foot)}</p>` : ""}</div>`;
+  return `<div class="${f.fig}">${title(o.title)}<p class="${f.treeRoot}"><span class="${f.pill}">${esc(o.root)}</span></p><div class="${f.cols}" style="--n:${o.branches.length}" data-m="1">${br}</div>${o.foot ? `<p class="${f.noteStrong}">${esc(o.foot)}</p>` : ""}</div>`;
 }
 
 // ---------- 容量の目安（窓の水位＋容量ごとの棒） ----------
@@ -431,6 +442,7 @@ export function parts(o: {
   pcCols?: 2 | 4;
   noteStrong?: string;
   notes?: string[];
+  warn?: string;
 }): string {
   const items = o.items
     .map(
@@ -438,7 +450,7 @@ export function parts(o: {
         `<div class="${f.partItem}">${badge(it.no)}<span class="${f.partText}"><span class="${f.partName}">${esc(it.name)}</span>${it.desc ? `<span class="${f.colLines}">${esc(it.desc)}</span>` : ""}</span></div>`
     )
     .join("");
-  return `<div class="${f.fig}">${title(o.title)}<div class="${f.parts}"${o.side ? ' data-side=""' : ""}>${o.art}<div class="${f.partList}" data-m="${o.cols ?? 1}" data-pc="${o.pcCols ?? 4}">${items}</div></div>${o.noteStrong ? `<p class="${f.noteStrong}">${esc(o.noteStrong)}</p>` : ""}${(o.notes ?? []).map(note).join("")}</div>`;
+  return `<div class="${f.fig}">${title(o.title)}<div class="${f.parts}"${o.side ? ' data-side=""' : ""}>${o.art}<div class="${f.partList}" data-m="${o.cols ?? 1}" data-pc="${o.pcCols ?? 4}">${items}</div></div>${o.noteStrong ? `<p class="${f.noteStrong}">${esc(o.noteStrong)}</p>` : ""}${(o.notes ?? []).map(note).join("")}${warn(o.warn)}</div>`;
 }
 
 // ---------- 調整の向き（真ん中が今。困りごとに応じて左右へ） ----------
@@ -554,4 +566,43 @@ export function schedule(o: {
     )
     .join("");
   return `<div class="${f.fig}">${title(o.title)}<div class="${f.sch}">${items}<span class="${f.schEnd}">${esc(o.end)}</span></div>${note(o.note)}</div>`;
+}
+
+// ---------- 3×3の区分け（縦横2本の物差しで、真ん中が目安の域） ----------
+export function grid3(o: {
+  yLabel: string; // 縦の物差しの名前
+  xLabel: string; // 横の物差しの名前（下に）
+  top: string;
+  bottom: string;
+  left: { name: string; sub?: string };
+  right: { name: string; sub?: string };
+  center: { name: string; lines?: string[] };
+}): string {
+  const side = (z: { name: string; sub?: string }, k: string) =>
+    `<div class="${f.g3Side}" data-k="${k}"><span class="${f.colStrong}">${esc(z.name)}</span>${z.sub ? `<span class="${f.colLines}">${esc(z.sub)}</span>` : ""}</div>`;
+  return `<div class="${f.fig}"><p class="${f.g3Y}">↑ ${esc(o.yLabel)}</p><div class="${f.g3}"><span class="${f.g3Edge}" data-k="t">${esc(o.top)}</span>${side(o.left, "l")}<div class="${f.g3Center}"><span class="${f.colName}">${esc(o.center.name)}</span>${lines(o.center.lines, f.colLines)}</div>${side(o.right, "r")}<span class="${f.g3Edge}" data-k="b">${esc(o.bottom)}</span></div><p class="${f.g3X}">${esc(o.xLabel)}</p></div>`;
+}
+
+// ---------- 軸の上の範囲（日数の軸に、行ごとの「この間」を帯で置く） ----------
+// at / from / to は軸の左端からの割合（0〜100）
+export function ranges(o: {
+  title?: string;
+  ticks: { at: number; label: string }[];
+  marker?: { at: number; label: string }; // 縦の点線（発送の日など）
+  rows: { label: string; from: number; to: number; text: string }[];
+  note?: string;
+}): string {
+  const rows = o.rows
+    .map(
+      (r) =>
+        `<div class="${f.rgRow}"><span class="${f.rgLabel}">${esc(r.label)}</span><span class="${f.rgTrack}"><span class="${f.rgBar}" style="left:${r.from}%;width:${r.to - r.from}%"></span><span class="${f.rgText}" style="--from:${r.from}%">${esc(r.text)}</span></span></div>`
+    )
+    .join("");
+  const ticks = o.ticks
+    .map((t, i) => `<span class="${f.rgTick}" style="left:${t.at}%" data-e="${i === 0 ? "s" : i === o.ticks.length - 1 ? "e" : ""}">${esc(t.label)}</span>`)
+    .join("");
+  const marker = o.marker
+    ? `<span class="${f.rgMarker}" style="--a:${o.marker.at / 100}"></span><span class="${f.rgMarkerLabel}" style="--a:${o.marker.at / 100}">${esc(o.marker.label)}</span>`
+    : "";
+  return `<div class="${f.fig}">${title(o.title)}<div class="${f.rg}"><div class="${f.rgPlot}">${marker}${rows}<div class="${f.rgRow}"><span class="${f.rgLabel}"></span><span class="${f.rgAxis}">${ticks}</span></div></div></div>${note(o.note)}</div>`;
 }

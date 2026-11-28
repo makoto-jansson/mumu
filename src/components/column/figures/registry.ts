@@ -22,11 +22,13 @@ import {
   family,
   flows,
   foam,
+  grid3,
   layers,
   mapping,
   matrix,
   parts,
   pivot,
+  ranges,
   rings,
   scale,
   schedule,
@@ -1363,6 +1365,426 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
           ],
           end: "3:00前後",
           note: "時刻と量は目安。「湯面が下がったら次を注ぐ」で大丈夫です",
+        }),
+    },
+  },
+  // ===== 2026-11-29 第4弾 =====
+
+  // ---------- ハンドドリップの基本 ----------
+  "hand-drip-basics": {
+    0: {
+      guard: "5つのポイントを毎回そろえる",
+      html: () =>
+        compare({
+          title: "味を安定させる5つのポイント",
+          items: [
+            { mark: "ポイント1", name: "道具", lines: ["そろえて固定"] },
+            { mark: "ポイント2", name: "比率", lines: ["粉1：湯15前後"] },
+            { mark: "ポイント3", name: "湯温", lines: ["90℃前後"] },
+            { mark: "ポイント4", name: "蒸らし", lines: ["30秒前後"] },
+            { mark: "ポイント5", name: "注ぎ方", lines: ["細く「の」の字"] },
+          ],
+          mobileCols: 2,
+        }),
+    },
+    1: {
+      guard: "粉がふわりとふくらみ",
+      html: (orig) =>
+        parts({
+          title: "蒸らし（30秒前後）",
+          art: drawing(orig, { viewBox: "100 40 200 150", keep: noText, maxWidth: 240 }),
+          side: true,
+          items: [
+            { name: "・湯は粉の2倍ほど（粉15gなら30ml前後）" },
+            { name: "・中心から、粉全体が湿るように回しかける" },
+            { name: "・30秒前後待つ。ふくらみは日の浅い豆のサイン" },
+            { name: "・ガスが抜けて、湯の通り道が均一になる" },
+          ],
+        }),
+    },
+    2: {
+      guard: "細い湯で「の」の字",
+      html: (orig) =>
+        parts({
+          title: "注ぎの流れ",
+          art: drawing(orig, { viewBox: "64 24 212 214", keep: noText, maxWidth: 220 }),
+          side: true,
+          items: [
+            { no: "1", name: "中心に、そっと置くように注ぎ始める" },
+            { no: "2", name: "「の」の字を描きながら、少しずつ外へ" },
+            { no: "3", name: "縁の手前で折り返し、また中心へ戻る" },
+            { no: "4", name: "湯面が下がったら次を注ぐ（2〜3回に分けて）" },
+          ],
+          warn: "点線より外（フィルターの際）には注がない",
+        }),
+    },
+  },
+
+  // ---------- フレンチプレス ----------
+  "french-press-guide": {
+    0: {
+      guard: "浸す→待つ→プレス",
+      html: (orig) => {
+        const pic = (x: number) => drawing(orig, { viewBox: `${x - 12} 34 154 202`, keep: noText, maxWidth: 160 });
+        return compare({
+          title: "浸漬式のしくみ（断面図）",
+          items: [
+            { visual: pic(40), no: "1", name: "浸す", lines: ["粗挽きの粉に湯を注ぐ"] },
+            { visual: pic(255), no: "2", name: "待つ（4分前後）", lines: ["粉と湯が触れたまま抽出が進む"] },
+            { visual: pic(470), no: "3", name: "プレス", lines: ["ゆっくり押して粉を沈める"] },
+          ],
+        });
+      },
+    },
+    1: {
+      guard: "数字はどれも目安です",
+      html: () =>
+        compare({
+          title: "基本の条件（この4つをそろえる）",
+          items: [
+            { name: "挽き目", lead: "粗挽き", lines: ["ざらめ糖くらい"] },
+            { name: "比率", lead: "粉1：湯15前後", lines: ["350mlなら粉20g前後"] },
+            { name: "湯温", lead: "90℃前後", lines: ["沸騰後1〜2分置く"] },
+            { name: "時間", lead: "4分前後", lines: ["3分半〜4分半で調整"] },
+          ],
+          mobileCols: 2,
+        }),
+    },
+    2: {
+      guard: "ゆっくり押して、すぐ注ぐ",
+      html: (orig) =>
+        parts({
+          title: "プレスのコツ",
+          art: drawing(orig, { viewBox: "40 30 190 182", keep: noText, maxWidth: 200 }),
+          side: true,
+          items: [
+            { name: "・力まず、20〜30秒かけてまっすぐ押す" },
+            { name: "・強く速く押すと、微粉が舞って濁りやすい" },
+            { name: "・押し終えたら、すぐカップへ注ぎきる" },
+            { name: "・沈殿がたまる最後の一口は、静かに残す" },
+          ],
+        }),
+    },
+  },
+
+  // ---------- エアロプレス ----------
+  "aeropress-guide": {
+    0: {
+      guard: "浸けてから押す、の二段構え",
+      // 絵の中の 1〜5 の丸い番号はそのまま残す
+      html: (orig) =>
+        parts({
+          title: "エアロプレスの構造（断面）",
+          art: drawing(orig, {
+            viewBox: "96 28 214 334",
+            keep: (t) => (t.x === 296 && /^[1-5]$/.test(t.text) ? { text: t.text } : null),
+            maxWidth: 220,
+            pins: [{ x: 112, y: 50, text: "押す" }],
+          }),
+          side: true,
+          items: [
+            { no: "1", name: "プランジャー（押し棒）" },
+            { no: "2", name: "ゴムシール", desc: "空気を逃がさない" },
+            { no: "3", name: "チャンバー", desc: "粉と湯を浸けておく筒" },
+            { no: "4", name: "ペーパーフィルター（1枚）" },
+            { no: "5", name: "フィルターキャップ" },
+          ],
+          noteStrong: "浸けて待つ（浸漬）→ 押し出す（加圧）",
+          notes: ["この二段階が、短い時間で濃く出る理由です"],
+        }),
+    },
+    1: {
+      guard: "時間の短さと圧力の小ささ",
+      html: () =>
+        table({
+          title: "抽出にかかる時間と圧力（目安）",
+          cols: ["抽出時間", "かかる圧力"],
+          rows: [
+            { label: "エスプレッソ", cells: ["20〜30秒", "約9気圧（機械の力）"] },
+            { label: "エアロプレス", cells: ["1〜2分", "手の力（1気圧に満たないとされます）"] },
+            { label: "ペーパードリップ", cells: ["約3分", "重力のみ"] },
+            { label: "フレンチプレス", cells: ["約4分", "重力のみ"] },
+          ],
+          note: "エアロプレスは、浸けて待つ時間のあとに、短い加圧がひと押し加わります",
+        }),
+    },
+    2: {
+      guard: "1杯あたり1分半ほど",
+      html: () =>
+        timeline({
+          title: "標準式のながれ（時間は目安）",
+          items: [
+            { when: "0:00", name: "粉を入れる", what: "中細挽き15g前後" },
+            { when: "0:10", name: "湯を注ぐ", what: "80〜90℃" },
+            { when: "0:30", name: "混ぜる", what: "10秒ほど静かに" },
+            { when: "1:00", name: "待つ", what: "ふたをして" },
+            { when: "1:30", name: "押す", what: "20〜30秒かけて" },
+          ],
+          note: "濃いと感じたら浸ける時間を短く、薄いと感じたら挽き目をわずかに細かく。動かすのは1回にひとつだけ",
+        }),
+    },
+    3: {
+      guard: "組み立ての向きが違うだけ",
+      html: (orig) =>
+        compare({
+          title: "標準式と反転式のちがい",
+          items: [
+            {
+              visual: drawing(orig, { viewBox: "14 72 296 196", keep: noText }),
+              name: "標準式（キャップが下）",
+              lines: ["浸けているあいだも少しずつ落ちる"],
+            },
+            {
+              visual: drawing(orig, { viewBox: "330 72 296 196", keep: noText }),
+              name: "反転式（プランジャーが下）",
+              lines: ["落ちないので浸ける時間を決められる", "キャップはあとで留める"],
+            },
+          ],
+          warn: "反転式は最後にひっくり返します。熱い液体を扱うので、平らな場所で、両手を使って。",
+          mobileCols: 2,
+        }),
+    },
+  },
+
+  // ---------- 焙煎度 ----------
+  "roast-levels": {
+    0: {
+      guard: "味の主役は酸味から苦味・コクへ",
+      html: () =>
+        scale({
+          steps: [
+            { label: "浅煎り", color: COFFEE[3] },
+            { label: "中煎り", color: COFFEE[2] },
+            { label: "深煎り", color: COFFEE[0] },
+          ],
+          ends: ["酸味・香りが主役", "苦味・コクが主役"],
+        }),
+    },
+    1: {
+      guard: "1ハゼ・2ハゼを節目に",
+      // 焙煎の帯の絵は元の図から切り出し、文字は HTML で重ねる。反応の名前は番号にして下に並べる
+      html: (orig) =>
+        parts({
+          art: drawing(orig, {
+            viewBox: "36 12 568 248",
+            keep: noText,
+            pins: [
+              { x: 130, y: 32, text: "焙煎の前半" },
+              { x: 320, y: 32, text: "浅〜中煎り" },
+              { x: 510, y: 32, text: "中深〜深煎り" },
+              { x: 170, y: 104, no: "1" },
+              { x: 350, y: 124, no: "2" },
+              { x: 140, y: 144, no: "3" },
+              { x: 40, y: 196, text: "焙煎開始", align: "start" },
+              { x: 220, y: 196, text: "1ハゼ" },
+              { x: 420, y: 196, text: "2ハゼ" },
+              { x: 600, y: 196, text: "深煎り", align: "end" },
+              { x: 220, y: 222, text: "7分半〜8分・約200℃" },
+              { x: 420, y: 248, text: "12分・約225℃" },
+            ],
+          }),
+          cols: 1,
+          pcCols: 2,
+          items: [
+            { no: "1", name: "メイラード反応", desc: "→ 香ばしさ・色づき" },
+            { no: "2", name: "カラメル化", desc: "→ 甘い香り・苦味" },
+            { no: "3", name: "クロロゲン酸が分解", desc: "→ 酸味 ↓・pH ↑" },
+          ],
+        }),
+    },
+    2: {
+      guard: "mumuのエチオピア シダモを焼き分けると",
+      html: (orig) => {
+        const bean = (cx: number) => drawing(orig, { viewBox: `${cx - 50} 36 100 60`, keep: noText, maxWidth: 120 });
+        return compare({
+          items: [
+            { visual: bean(113), name: "浅煎り", lines: ["柑橘系・花のような", "フルーティな酸"] },
+            { visual: bean(320), name: "中煎り", lines: ["紅茶のような", "甘み"] },
+            { visual: bean(527), name: "深煎り", lines: ["ダークチョコの", "ような苦味"] },
+          ],
+        });
+      },
+    },
+  },
+
+  // ---------- ミルの選び方 ----------
+  "coffee-grinder-guide": {
+    0: {
+      guard: "山が狭いほど",
+      html: (orig) =>
+        compare({
+          // 線の凡例は絵から外して HTML で出す（スマホで重ならないように）
+          lineLegend: [
+            { label: "そろわないミル", color: "#8a5a2b", dashed: true },
+            { label: "そろうミル", color: "var(--mumu-blue)" },
+          ],
+          top: drawing(orig, {
+            viewBox: "40 32 580 166",
+            keep: noText,
+            pins: [
+              { x: 56, y: 190, text: "細かい", align: "start" },
+              { x: 604, y: 190, text: "大きい", align: "end" },
+            ],
+          }),
+          items: [
+            { name: "微粉は出すぎる", lines: ["えぐみ・雑味"] },
+            { name: "ねらった粒度", lines: ["澄んで安定した味"] },
+            { name: "粗い粒は出きらない", lines: ["薄く酸っぱい"] },
+          ],
+          mobileCols: 1,
+        }),
+    },
+    1: {
+      guard: "刃の構造の違い",
+      html: (orig) => {
+        const pic = (x: number) => drawing(orig, { viewBox: `${x} 44 198 116`, keep: noText, maxWidth: 220 });
+        return compare({
+          items: [
+            { visual: pic(8), name: "プロペラ式（羽根）", lines: ["羽根が高速で回って豆を切り刻む"], strong: ["粒の大小が混ざりやすい"] },
+            { visual: pic(221), name: "臼式（コニカル）", lines: ["円すいの刃のすき間ですり潰しながら砕く"], strong: ["よくそろう（微粉はやや出る）"] },
+            { visual: pic(434), name: "カット式（フラット）", lines: ["向かい合う平らな刃で外へ削り出す"], strong: ["もっともそろえやすい"] },
+          ],
+        });
+      },
+    },
+    2: {
+      guard: "暮らし方から降りていくと",
+      html: () =>
+        tree({
+          title: "ミル選びのはじまり",
+          root: "1日に何杯、挽きますか",
+          branches: [
+            { when: ["1〜2杯／持ち歩きたい", "静かに挽きたい日が多い"], answer: "手動ミル（臼式）", answerSub: "数千円〜1万円台が目安" },
+            { when: ["3杯以上／朝は急ぎたい", "家族や来客のぶんも挽く"], answer: "電動ミル（臼式・カット式）", answerSub: "1万円台〜が目安" },
+          ],
+          foot: "エスプレッソも淹れるなら、より細かく段階調整できる上位機を（数万円〜が目安）",
+        }),
+    },
+  },
+
+  // ---------- コーヒー入門 ----------
+  "coffee-beginners-guide": {
+    0: {
+      guard: "この記事の道筋",
+      html: () =>
+        steps({
+          title: "コーヒー入門の学習マップ",
+          items: [
+            { name: "豆を知る", sub: "品種・産地・精製" },
+            { name: "焙煎を知る", sub: "浅煎り〜深煎り" },
+            { name: "挽く・淹れる", sub: "挽き目と比率" },
+            { name: "保存を知る", sub: "飲み頃と変化" },
+            { name: "楽しみを広げる", sub: "歴史・文化・ことば" },
+          ],
+          goal: "自分の一杯へ",
+        }),
+    },
+    1: {
+      guard: "シダモを焼き分けたとき",
+      html: () =>
+        scale({
+          title: "同じ豆でも、焙煎度で味が変わる（エチオピア シダモ）",
+          steps: [
+            { label: "浅煎り", sub: "柑橘や花のような\nフルーティな酸", color: COFFEE[3] },
+            { label: "中煎り", sub: "紅茶のような\n甘み", color: COFFEE[2] },
+            { label: "深煎り", sub: "ダークチョコの\nような苦味", color: COFFEE[0] },
+          ],
+          ends: ["酸味・香り", "苦味・コク"],
+        }),
+    },
+    2: {
+      guard: "mumuの2種の飲み頃の目安",
+      // 位置は元の図の軸（70〜610）の中の割合
+      html: () =>
+        ranges({
+          title: "焙煎日からの「飲み頃」の目安",
+          ticks: [
+            { at: 0, label: "焙煎日" },
+            { at: 33.3, label: "1週間" },
+            { at: 66.7, label: "2週間" },
+            { at: 100, label: "3週間〜" },
+          ],
+          marker: { at: 9.4, label: "発送（焙煎して2日以内）" },
+          rows: [
+            { label: "浅煎り", from: 50, to: 83.3, text: "約2週間頃が飲み頃" },
+            { label: "深煎り", from: 33.3, to: 66.7, text: "1〜2週間頃が飲み頃" },
+          ],
+          note: "※浅煎りは2週目に酸味が落ち着きバランスへ。深煎りは2週目に甘さが出てマイルドに。豆や環境で前後します",
+        }),
+    },
+    3: {
+      guard: "原因の場所が分かれば",
+      html: () =>
+        tree({
+          root: "いまの一杯、どう感じる？",
+          branches: [
+            { when: ["酸っぱくて苦手"], answer: "鮮度と焙煎度を確認", answerSub: "→「酸味が苦手な人へ」" },
+            { when: ["苦すぎる"], answer: "豆と挽き目を見直す", answerSub: "→「苦味と豆の関係」" },
+            { when: ["なんだか物足りない"], answer: "比率と濃度を見直す", answerSub: "→「お湯の比率」" },
+          ],
+        }),
+    },
+  },
+
+  // ---------- コーヒーの濃さ ----------
+  "coffee-strength": {
+    0: {
+      guard: "濃さ（縦）と抽出（横）は別の物差し",
+      html: () =>
+        grid3({
+          yLabel: "濃さ（濃度）",
+          xLabel: "抽出の進み具合 →",
+          top: "濃い",
+          bottom: "薄い",
+          left: { name: "抽出が足りない", sub: "酸味が立ちやすい" },
+          right: { name: "抽出が進みすぎ", sub: "苦味が出やすいとされる" },
+          center: { name: "SCAの目安域", lines: ["濃度1.15〜1.35%", "抽出18〜22%"] },
+        }),
+    },
+    1: {
+      guard: "斜めの線が比率",
+      html: (orig) =>
+        compare({
+          top: drawing(orig, {
+            viewBox: "60 18 566 262",
+            keep: noText,
+            pins: [
+              { x: 92, y: 24, text: "濃さ", align: "start" },
+              { x: 340, y: 154, text: "SCAの目安域" },
+              { x: 434, y: 34, text: "濃いめ", align: "start", color: "#8a5a2b" },
+              { x: 626, y: 40, text: "標準", align: "end" },
+              { x: 626, y: 134, text: "薄め", align: "end", color: "#8a5a2b" },
+              { x: 534, y: 112, text: "比率", align: "start" },
+              { x: 590, y: 266, text: "抽出の進み具合 →", align: "end" },
+            ],
+          }),
+          items: [],
+          note: "●＝挽き目・湯温・時間を動かすと、同じ比率の線の上を動く",
+        }),
+    },
+    2: {
+      guard: "湯で割るのは",
+      html: () =>
+        sum({
+          parts: [
+            { name: "濃いめに淹れた一杯", lines: [], color: COFFEE[1] },
+            { name: "湯を足す", lines: [] },
+          ],
+          result: { name: ["ちょうどいい濃さ"], sub: "濃さ：下がる　／　抽出の進み具合：変わらない" },
+        }),
+    },
+    3: {
+      guard: "左から順に疑う",
+      html: () =>
+        steps({
+          items: [
+            { name: "量る", sub: "同じ一杯を再現" },
+            { name: "比率", sub: "濃い・薄い" },
+            { name: "挽き目", sub: "酸っぱい・軽い" },
+            { name: "湯温・時間", sub: "挽き目の補助" },
+            { name: "豆・焙煎度", sub: "好みの方向へ" },
+          ],
+          note: "動かすのは一度に1つ。変えた数字はメモに残す",
         }),
     },
   },
