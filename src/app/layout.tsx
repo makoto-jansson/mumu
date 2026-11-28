@@ -119,7 +119,7 @@ export const metadata: Metadata = {
     siteName: "灯台の珈琲焙煎所mumu",
     type: "website",
     locale: "ja_JP",
-    // og:image は app/opengraph-image.tsx（cup.pngベース1200×630）が自動付与する
+    // og:image は app/opengraph-image.tsx（青い地＋白いアーチの窓の灯台＋手書きロゴ・1200×630）が自動付与する
   },
 
   // Twitter / X カード（twitter:image は app/twitter-image.tsx が自動付与）
