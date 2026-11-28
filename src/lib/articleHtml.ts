@@ -5,6 +5,7 @@
 // もとは /column/[id]/page.tsx にあった処理を、v3（青×白）への作り直しに合わせてここへ移した。
 
 import type { BeanView } from "@/lib/beans";
+import { FIGURES } from "@/components/column/figures/registry";
 
 // CSS Modules のクラス名（本文HTMLに埋め込むので、ページ側から受け取る）
 export type ArticleClasses = Record<string, string>;
@@ -284,6 +285,22 @@ function numberHeadings(html: string, a: ArticleClasses): { html: string; toc: {
   return { html: out, toc };
 }
 
+// 描き直した図に差し替える（components/column/figures）。原稿の図（SVG）の中身だけを替え、
+// 図の箱と説明文（figcaption）は原稿のまま残す。説明文が guard を含むときだけ差し替える
+function redrawFigures(html: string, slug: string): string {
+  const defs = FIGURES[slug];
+  if (!defs) return html;
+  let i = -1;
+  return html.replace(/<figure\b[^>]*>([\s\S]*?)<\/figure>/gi, (all, inner: string) => {
+    i += 1;
+    const def = defs[i];
+    if (!def) return all;
+    const cap = inner.match(/<figcaption[\s\S]*?<\/figcaption>/i)?.[0] ?? "";
+    if (!cap.includes(def.guard)) return all;
+    return `<figure data-redrawn="">${def.html(inner)}${cap}</figure>`;
+  });
+}
+
 // 表は横にはみ出すことがあるので、横にすべらせる箱に入れる
 function wrapTables(html: string, a: ArticleClasses): string {
   return html
@@ -302,6 +319,7 @@ export function renderArticle(
   h = rebuildBeanCards(h, beans, classes);
   h = addShopUtm(h, slug);
   h = recolor(h, slug);
+  h = redrawFigures(h, slug);
   h = wrapTables(h, classes);
   return numberHeadings(h, classes);
 }
