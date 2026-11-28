@@ -185,8 +185,8 @@ export default function RootLayout({
       className={`${cormorant.variable} ${zenMaru.variable} ${zenKaku.variable} ${shippori.variable} ${kleeOne.variable} ${playfair.variable} ${zenOldMincho.variable}`}
     >
       <head>
-        {/* Google Tag Manager */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5SDPJNKR');` }} />
+        {/* Google Tag Manager（本番ドメインでだけ読み込む。localhostやVercelのプレビューでの確認作業をGA4に記録しないため） */}
+        <script dangerouslySetInnerHTML={{ __html: `if(/^(www\\.)?mumucoffee-feel\\.com$/.test(location.hostname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5SDPJNKR');` }} />
         {/* End Google Tag Manager */}
 
         {/* 構造化データ（JSON-LD） */}
