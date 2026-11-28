@@ -18,6 +18,7 @@ import {
   compare,
   converge,
   cups,
+  defs,
   dot,
   drawing,
   family,
@@ -2267,6 +2268,384 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
             },
           ],
           note: "2000年代に広がったこの動きは「マイクロミル革命」とも呼ばれるとされます",
+        }),
+    },
+  },
+  // ===== 2026-11-29 第6弾 =====
+
+  // ---------- コーヒーの産地 ----------
+  "coffee-origins": {
+    0: {
+      guard: "ラベルの項目は、産地という住所の絞り込み",
+      html: () =>
+        defs({
+          title: "ラベルの読み方（エチオピア シダモの例）",
+          rows: [
+            { k: "生産国", v: "エチオピア" },
+            { k: "生産地域", v: "シダモ県ベンサ" },
+            { k: "農園・精製所", v: "ボナズリア・ウォッシングステーション" },
+            { k: "品種", v: "原生品種（Heirloom）" },
+            { k: "精製方法", v: "ウォッシュド" },
+            { k: "焙煎度", v: "浅煎り" },
+          ],
+          note: "上から下へ、「住所」が細かくなっていきます",
+        }),
+    },
+    1: {
+      guard: "主な産地は赤道をはさむ帯に並びます",
+      // 番号は産地の点に重ねる。近い点どうしは少しずらして重ならないようにする。濃い青＝mumuで扱う産地
+      html: (orig) =>
+        parts({
+          title: "世界の主なコーヒー産地（模式図）",
+          art: drawing(orig, {
+            viewBox: "16 36 608 270",
+            keep: noText,
+            pins: [
+              { x: 22, y: 160, text: "赤道", align: "start", color: "#d4380a" },
+              { x: 620, y: 248, text: "コーヒーベルト（南北およそ25度）", align: "end" },
+              { x: 76, y: 128, no: "1", color: "#8282fe" },
+              { x: 140, y: 110, no: "2", color: "#8282fe" },
+              { x: 104, y: 158, no: "3", color: "#8282fe" },
+              { x: 150, y: 172, no: "4", color: "#8282fe" },
+              { x: 178, y: 200, no: "5", color: "#8282fe" },
+              { x: 356, y: 144, no: "6" },
+              { x: 382, y: 174, no: "7", color: "#8282fe" },
+              { x: 348, y: 198, no: "8", color: "#8282fe" },
+              { x: 556, y: 138, no: "9", color: "#8282fe" },
+              { x: 520, y: 180, no: "10" },
+            ],
+          }),
+          cols: 2,
+          items: [
+            { no: "1", name: "グアテマラ", desc: "中南米" },
+            { no: "2", name: "ジャマイカ", desc: "中南米" },
+            { no: "3", name: "パナマ", desc: "中南米" },
+            { no: "4", name: "コロンビア", desc: "中南米" },
+            { no: "5", name: "ブラジル", desc: "中南米" },
+            { no: "6", name: "エチオピア", desc: "アフリカ・mumuで扱う産地" },
+            { no: "7", name: "ケニア", desc: "アフリカ" },
+            { no: "8", name: "タンザニア", desc: "アフリカ" },
+            { no: "9", name: "ベトナム", desc: "アジア太平洋" },
+            { no: "10", name: "インドネシア", desc: "アジア太平洋・mumuで扱う産地" },
+          ],
+          notes: ["模式図：大陸の形や位置は正確ではありません。濃い青の番号はmumuで扱う産地"],
+        }),
+    },
+    2: {
+      guard: "好みから産地への道しるべ",
+      html: () =>
+        tree({
+          root: "どんな一杯が好き？",
+          branches: [
+            { when: ["華やか・フルーティ"], answer: "→ アフリカへ", answerSub: "エチオピア／ケニア／タンザニア" },
+            { when: ["まろやか・バランス"], answer: "→ 中南米へ", answerSub: "ブラジル／コロンビア／グアテマラ" },
+            { when: ["苦味とコク"], answer: "→ アジア太平洋へ", answerSub: "インドネシア（マンデリン）" },
+          ],
+          foot: "特別な一杯を探す日は：ブルーマウンテン／ゲイシャという寄り道もあります",
+        }),
+    },
+    3: {
+      guard: "焙煎度による主役の移り変わり",
+      html: () =>
+        scale({
+          title: "同じシダモでも、焙煎度で主役が変わる",
+          steps: [
+            { label: "浅煎り", sub: "柑橘や花のような\nフルーティな酸", color: COFFEE[3] },
+            { label: "中煎り", sub: "紅茶のような甘み", color: COFFEE[2] },
+            { label: "深煎り", sub: "ダークチョコのような\n苦味", color: COFFEE[0] },
+          ],
+          note: "※mumuの焙煎での傾向。豆やプロファイルによって変わります",
+        }),
+    },
+  },
+
+  // ---------- ブルーマウンテン ----------
+  "blue-mountain-coffee": {
+    0: {
+      guard: "ブルーマウンテンと名乗れるのは",
+      html: (orig) =>
+        parts({
+          title: "ジャマイカ（模式図・位置と形は目安）",
+          art: drawing(orig, {
+            viewBox: "50 116 560 116",
+            keep: noText,
+            pins: [
+              { x: 200, y: 182, no: "1", color: "#8282fe" },
+              { x: 520, y: 194, no: "2" },
+            ],
+          }),
+          cols: 1,
+          pcCols: 2,
+          items: [
+            { no: "1", name: "中〜西部", desc: "別の等級で流通" },
+            { no: "2", name: "ブルーマウンテン地区", desc: "島の東部・限られた山の斜面／標高およそ910〜1,700mが目安とされる" },
+          ],
+          notes: ["※区分・標高帯は管理制度上の目安で、境界は厳密な地図ではありません"],
+        }),
+    },
+    1: {
+      guard: "全体が整って感じられるのがバランス型",
+      html: () =>
+        bars({
+          title: "ブルーマウンテンの風味の傾向（バランス型）",
+          rows: [
+            { label: "酸味（穏やか）", value: 63, color: "var(--mumu-blue)" },
+            { label: "甘み", value: 68, color: "var(--mumu-blue)" },
+            { label: "コク（ボディ）", value: 62, color: COFFEE[2] },
+            { label: "香り", value: 67, color: "var(--mumu-blue)" },
+            { label: "クリーンさ", value: 75, color: "var(--mumu-blue)" },
+          ],
+          note: "※ 一般に語られる傾向を相対的な目安で示したもの。数値化した測定値ではありません。",
+        }),
+    },
+    2: {
+      guard: "狭い産地・少ない生産量",
+      html: () =>
+        converge({
+          title: "「希少で高級」を分解すると",
+          items: [
+            { name: "栽培できる地域が狭い" },
+            { name: "生産量がもともと少ない" },
+            { name: "急な斜面で手摘み・手間大" },
+            { name: "公的機関の認定・管理" },
+            { name: "＋ 樽での輸送", sub: "独特のコスト" },
+          ],
+          result: "希少で高級とされる",
+          pcCols: 3,
+        }),
+    },
+    3: {
+      guard: "両端の味を知ると",
+      html: () =>
+        spectrum({
+          title: "味の両端と、その真ん中",
+          ends: ["華やか・軽やか", "重厚・アーシー"],
+          stops: `var(--mumu-blue), ${COFFEE[2]}`,
+          points: [
+            { at: 6, name: "エチオピア シダモ", sub: "（浅煎り）" },
+            { at: 50, name: "ブルーマウンテン", sub: "バランス（このあたり）", color: "#4343fe" },
+            { at: 94, name: "マンデリン", sub: "（深煎り）", color: COFFEE[2] },
+          ],
+          note: "※ 位置は味の方向をイメージ化した目安で、優劣を示すものではありません。",
+        }),
+    },
+  },
+
+  // ---------- ゲイシャ ----------
+  "geisha-coffee": {
+    0: {
+      guard: "ゲイシャの価格は",
+      html: () =>
+        converge({
+          items: [
+            { name: "際立った香り", sub: "ジャスミン・ベルガモット・紅茶" },
+            { name: "育てにくさ・希少性", sub: "収量が少なく、高地でしか本領が出ない" },
+            { name: "発見の物語", sub: "パナマ・エスメラルダで品質が見いだされた" },
+          ],
+          result: "オークションでの高値",
+          resultSub: "需要が価格を押し上げる",
+        }),
+    },
+    1: {
+      guard: "ゲイシャの旅路",
+      html: () =>
+        timeline({
+          items: [
+            { when: "エチオピア", name: "〜1930年代とされる", what: "南西部・ゲシャ近郊の森で採集" },
+            { when: "中米へ", name: "1950年代ごろ", what: "研究機関のコレクションへ" },
+            { when: "パナマへ", what: "耐病性を期待して各農園へ配布" },
+            { when: "エスメラルダ", name: "2000年代なかば", what: "際立った品質が見いだされる" },
+          ],
+        }),
+    },
+    2: {
+      guard: "花や紅茶のような華やかさ",
+      html: () =>
+        bars({
+          title: "ゲイシャに感じられるフレーバーの傾向",
+          rows: [
+            { label: "花（ジャスミン）", value: 94.2, color: "var(--mumu-blue)" },
+            { label: "ベルガモット", value: 86.5, color: "var(--mumu-blue)" },
+            { label: "桃・トロピカル", value: 79.8, color: "#4343fe" },
+            { label: "柑橘", value: 76, color: "#4343fe" },
+            { label: "紅茶のような質感", value: 89.4, color: "var(--mumu-blue)" },
+          ],
+          note: "※ ゲイシャ全般で語られやすい傾向。土地・精製・焙煎で変わり、数値化した測定値ではありません。",
+        }),
+    },
+  },
+
+  // ---------- 品種 ----------
+  "coffee-varieties": {
+    0: {
+      guard: "アラビカ種の主な栽培品種の系統",
+      html: () =>
+        family({
+          root: "アラビカ種",
+          groups: [
+            { name: "ティピカ系", kids: ["マラゴジッペ", "ムンドノーボ ※"] },
+            { name: "ブルボン系", kids: ["カトゥーラ", "カトゥアイ ※", "パカス", "SL28・SL34"] },
+            { name: "エチオピア在来系", kids: ["ゲイシャ（ゲシャ）", "原生品種（Heirloom）"] },
+          ],
+          foot: "※ ムンドノーボ・カトゥアイなどは系統をまたぐ交配種。パカマラ（パカス×マラゴジッペ）も両系統にまたがる。",
+        }),
+    },
+    1: {
+      guard: "粒の大きさの比較",
+      html: (orig) => {
+        const bean = (cx: number) => drawing(orig, { viewBox: `${cx - 50} 14 100 132`, keep: noText, maxWidth: 110 });
+        return compare({
+          items: [
+            { visual: bean(130), name: "標準的な豆", lines: ["ティピカ・ブルボン等"] },
+            { visual: bean(320), name: "マラゴジッペ", lines: ["ティピカの大粒変異"] },
+            { visual: bean(510), name: "パカマラ", lines: ["パカス×マラゴジッペ"] },
+          ],
+        });
+      },
+    },
+    2: {
+      guard: "代表品種のフレーバー傾向",
+      // 位置は元の図の点の横位置（軸 60〜600 の中の割合）
+      html: () =>
+        spectrum({
+          title: "品種で変わる味の傾向（相対的な目安）",
+          ends: ["明るい酸・華やかな香り", "甘み・コク・落ち着き"],
+          stops: `var(--mumu-blue), ${COFFEE[2]}`,
+          points: [
+            { at: 11.1, name: "ゲイシャ" },
+            { at: 23.1, name: "原生品種" },
+            { at: 35.2, name: "SL28" },
+            { at: 52.8, name: "ティピカ", color: COFFEE[2] },
+            { at: 66.7, name: "パカマラ", color: COFFEE[2] },
+            { at: 77.8, name: "ブルボン", color: COFFEE[2] },
+            { at: 90, name: "ムンドノーボ", color: COFFEE[2] },
+          ],
+          note: "※ 精製・産地・焙煎で位置は動きます。品種そのものの断定ではなく、語られやすい傾向の目安です。",
+        }),
+    },
+  },
+
+  // ---------- 精製方法 ----------
+  "coffee-processing-methods": {
+    0: {
+      guard: "精製は、この果肉とぬめりをどう取り除くか",
+      // 色は元の図の層の色
+      html: () =>
+        rings({
+          layers: [
+            { name: "外皮（スキン）", color: "#d4380a" },
+            { name: "果肉（フルーツ）", color: "#e0a482" },
+            { name: "ミューシレージ", desc: "糖分を含むぬめり", color: "#f4d270" },
+            { name: "パーチメント（内果皮）", color: "#ece0c8" },
+            { name: "シルバースキン（銀皮）", color: "#eef0ff" },
+            { name: "種子＝生豆", desc: "これがコーヒー", color: "#7fa07a" },
+          ],
+        }),
+    },
+    1: {
+      guard: "3つの精製法を工程で比較",
+      html: () =>
+        table({
+          cols: ["果肉除去", "ミューシレージ", "乾燥"],
+          rows: [
+            { label: "ウォッシュド", cells: ["果肉を除く", "発酵・水洗で除去", "パーチメントのまま乾かす"] },
+            { label: "ナチュラル", cells: ["除かない", "果肉ごと残す", "果実まるごと乾かす"] },
+            { label: "ハニー", cells: ["果肉を除く", "ぬめりを残して乾かす", "ぬめりを付けたまま乾かす"] },
+          ],
+        }),
+    },
+    2: {
+      guard: "精製法ごとの味の位置どり",
+      html: () =>
+        spectrum({
+          ends: ["クリーン・明るい酸", "果実感・甘み・ボディ"],
+          stops: `var(--mumu-blue), #8282fe, ${COFFEE[2]}`,
+          points: [
+            { at: 19.6, name: "ウォッシュド", sub: "すっきり・透明感" },
+            { at: 51.8, name: "ハニー", sub: "甘みとバランス", color: "#8282fe" },
+            { at: 83.9, name: "ナチュラル", sub: "ジューシー・厚み", color: COFFEE[2] },
+          ],
+          note: "※スマトラ式（マンデリン等）は、さらに低い酸味で重い、土のような傾向へ寄ります",
+        }),
+    },
+  },
+
+  // ---------- 標高 ----------
+  "coffee-altitude": {
+    0: {
+      guard: "登るほど夜が冷え",
+      html: () =>
+        tiers({
+          title: "標高と寒暖差、成熟スピード（模式図）",
+          rows: [
+            { name: "高地", range: "約1,200m〜", sub: "昼はあたたかく、夜はぐっと冷える\n→ 寒暖差が大きい\n→ 実がゆっくり熟す" },
+            { name: "低地", range: "〜約800m", sub: "夜もあたたかいまま\n→ 寒暖差が小さく、実は速く熟す" },
+          ],
+          note: "気温は標高が上がるほど下がります（100mでおよそ0.6℃・一般的な目安）。",
+        }),
+    },
+    1: {
+      guard: "高地の実は、たくわえる時間が長い",
+      // 棒の長さは元の図の長さ（時間の軸 110〜592 に対する割合）
+      html: () =>
+        bars({
+          title: "開花から収穫までの時間（模式図）",
+          rows: [
+            { label: "低地の実 — 速く熟す", value: 41.5, color: "#8282fe" },
+            { label: "高地の実 — ゆっくり熟す", value: 78.8, color: "var(--mumu-blue)" },
+          ],
+          noteStrong: "熟す時間が長いぶん、糖や酸をたくわえるとされます",
+          note: "期間は産地や品種で大きく変わるため、長さの違いのイメージです。",
+        }),
+    },
+    2: {
+      guard: "同じ「等級」でも、測っているものが違います",
+      html: () =>
+        compare({
+          title: "等級のものさしは、国によって違う",
+          items: [
+            { name: "標高で決める", lead: "SHB・HB・SHG・HG など", lines: ["グアテマラ、コスタリカ、メキシコ、ホンジュラス、ニカラグア など"], strong: ["意味：高地育ち＝硬く締まった豆"] },
+            { name: "大きさで決める", lead: "AA・AB、スプレモ など", lines: ["ケニア、タンザニア、コロンビア など"], strong: ["意味：ふるいの網目による粒の大きさ"] },
+          ],
+          note: "どちらも品質の目印ですが、標高そのものを示すのは左の仕組みだけです。",
+          mobileCols: 2,
+        }),
+    },
+  },
+
+  // ---------- シングルオリジンとブレンド ----------
+  "single-origin-vs-blend": {
+    0: {
+      guard: "出どころが一つか複数か",
+      html: (orig) =>
+        compare({
+          items: [
+            { visual: drawing(orig, { viewBox: "16 56 292 164", keep: noText, maxWidth: 260 }), name: "シングルオリジン", lines: ["ひとつの産地・農園"] },
+            { visual: drawing(orig, { viewBox: "332 56 292 164", keep: noText, maxWidth: 260 }), name: "ブレンド", lines: ["性格の違う複数の豆"] },
+          ],
+          mobileCols: 2,
+        }),
+    },
+    1: {
+      guard: "個性を高くとがらせるか",
+      html: (orig) =>
+        compare({
+          items: [
+            { visual: drawing(orig, { viewBox: "30 36 264 132", keep: noText, maxWidth: 260 }), name: "シングルオリジン", lines: ["一つの個性が際立つ", "香りや酸がまっすぐ"] },
+            { visual: drawing(orig, { viewBox: "346 36 264 132", keep: noText, maxWidth: 260 }), name: "ブレンド", lines: ["角がとれて釣り合う", "全体がまとまる"] },
+          ],
+          mobileCols: 2,
+        }),
+    },
+    2: {
+      guard: "今日の気分がどちらに近いか",
+      html: () =>
+        tree({
+          root: "どう楽しみたい？",
+          branches: [
+            { when: ["・産地の個性や香りを味わいたい", "・いろいろ飲み比べたい", "・季節ごとの移ろいを追いたい"], answer: "シングルオリジン" },
+            { when: ["・毎日ほぼ同じ味で飲みたい", "・飲み飽きない安定を求める", "・ミルクや砂糖と合わせたい"], answer: "ブレンド" },
+          ],
         }),
     },
   },

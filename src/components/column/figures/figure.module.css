@@ -1375,6 +1375,36 @@
   font-size: 12px;
 }
 
+/* ---------- 段2 第6弾（2026-11-29） ---------- */
+.convergeSub {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-indent: 0;
+}
+.defs {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  border-top: 2px solid var(--mumu-blue);
+}
+.defK,
+.defV {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mumu-pale);
+  line-height: 1.5;
+}
+.defK {
+  padding-right: 16px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.defV {
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+}
+
 /* ---------- 段2 第5弾（2026-11-29） ---------- */
 .dotBox {
   display: flex;

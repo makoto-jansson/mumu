@@ -199,14 +199,20 @@ export function steps(o: {
 }
 
 // ---------- 要素が集まって結果になる（4つの要素 → 結果） ----------
-export function converge(o: { title?: string; items: { name: string; sub?: string }[]; result: string }): string {
+export function converge(o: {
+  title?: string;
+  items: { name: string; sub?: string }[];
+  result: string;
+  resultSub?: string;
+  pcCols?: number; // PC で1行に並べる数（要素の名前が長いときに折り返す）
+}): string {
   const items = o.items
     .map(
       (it) =>
         `<div class="${f.factor}"><span class="${f.factorName}">${esc(it.name)}</span>${it.sub ? `<span class="${f.factorSub}">${esc(it.sub)}</span>` : ""}</div>`
     )
     .join("");
-  return `<div class="${f.fig}">${title(o.title)}<div class="${f.factors}" style="--n:${o.items.length}">${items}</div><div class="${f.convergeArrow}" aria-hidden="true">↓</div><p class="${f.convergeResult}"><span class="${f.pill}">${esc(o.result)}</span></p></div>`;
+  return `<div class="${f.fig}">${title(o.title)}<div class="${f.factors}" style="--n:${Math.min(o.items.length, o.pcCols ?? 99)}">${items}</div><div class="${f.convergeArrow}" aria-hidden="true">↓</div><p class="${f.convergeResult}"><span class="${f.pill}">${esc(o.result)}</span></p>${o.resultSub ? `<p class="${f.convergeSub}">${esc(o.resultSub)}</p>` : ""}</div>`;
 }
 
 // ---------- 1本の軸の上の位置（PC は横、スマホは縦の軸） ----------
@@ -342,14 +348,19 @@ export const foam = (kind: "fine" | "coarse") =>
   `<span class="${f.foam}" data-k="${kind}" aria-hidden="true"></span>`;
 
 // ---------- 横棒（項目ごとの強さ。数値は出さず、長さだけで傾向を見せる） ----------
-export function bars(o: { title?: string; rows: { label: string; value: number; color: string }[]; note?: string }): string {
+export function bars(o: {
+  title?: string;
+  rows: { label: string; value: number; color: string }[];
+  noteStrong?: string;
+  note?: string;
+}): string {
   const rows = o.rows
     .map(
       (r) =>
         `<div class="${f.barRow}"><span class="${f.barLabel}">${esc(r.label)}</span><span class="${f.barTrack}" aria-hidden="true"><span style="width:${r.value}%;background:${r.color}"></span></span></div>`
     )
     .join("");
-  return `<div class="${f.fig}">${title(o.title)}<div class="${f.bars}">${rows}</div>${note(o.note)}</div>`;
+  return `<div class="${f.fig}">${title(o.title)}<div class="${f.bars}">${rows}</div>${o.noteStrong ? `<p class="${f.noteStrong}">${esc(o.noteStrong)}</p>` : ""}${note(o.note)}</div>`;
 }
 
 // 「乾燥（完全）」のような括弧の補足は、狭い箱で途中から折れないよう改行して小さく出す
@@ -503,7 +514,7 @@ export function tiers(o: { title?: string; rows: { name: string; range?: string;
   const rows = o.rows
     .map(
       (r, i) =>
-        `<div class="${f.tier}" style="--w:${Math.round(100 - ((n - 1 - i) * 36) / Math.max(1, n - 1))}%"${i === 0 ? ' data-top=""' : ""}><span class="${f.colName}">${esc(r.name)}${r.range ? `<span class="${f.tierRange}">${esc(r.range)}</span>` : ""}</span>${r.sub ? `<span class="${f.colLines}">${esc(r.sub)}</span>` : ""}</div>`
+        `<div class="${f.tier}" style="--w:${Math.round(100 - ((n - 1 - i) * 36) / Math.max(1, n - 1))}%"${i === 0 ? ' data-top=""' : ""}><span class="${f.colName}">${esc(r.name)}${r.range ? `<span class="${f.tierRange}">${esc(r.range)}</span>` : ""}</span>${r.sub ? `<span class="${f.colLines}">${esc(r.sub).replace(/\n/g, "<br>")}</span>` : ""}</div>`
     )
     .join("");
   return `<div class="${f.fig}">${title(o.title)}<div class="${f.tiers}">${rows}</div>${note(o.note)}</div>`;
@@ -612,3 +623,11 @@ export function ranges(o: {
 // ---------- 大きさで見せる丸（豆の大きさの等級など。比べるの visual に使う） ----------
 export const dot = (size: number, color: string = COFFEE[2]) =>
   `<span class="${f.dotBox}" aria-hidden="true"><span class="${f.dot}" style="width:${size}px;height:${size}px;background:${color}"></span></span>`;
+
+// ---------- 項目と中身の一覧（ラベルの読み方など。左に項目、右に中身） ----------
+export function defs(o: { title?: string; rows: { k: string; v: string }[]; note?: string }): string {
+  const rows = o.rows
+    .map((r) => `<span class="${f.defK}">${esc(r.k)}</span><span class="${f.defV}">${esc(r.v)}</span>`)
+    .join("");
+  return `<div class="${f.fig}">${title(o.title)}<div class="${f.defs}">${rows}</div>${note(o.note)}</div>`;
+}
