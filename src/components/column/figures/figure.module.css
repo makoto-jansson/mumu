@@ -507,7 +507,8 @@
 }
 .mxPlot {
   position: relative;
-  aspect-ratio: 1;
+  /* スマホは縦長にして、上下に並ぶ名前どうしが重ならないようにする */
+  aspect-ratio: 4 / 5;
   border: 2px solid var(--mumu-blue);
   background:
     linear-gradient(var(--mumu-blue), var(--mumu-blue)) center / 2px 100% no-repeat,
@@ -525,12 +526,14 @@
   align-items: flex-start;
   gap: 6px;
   width: max-content;
-  max-width: 48%;
+  /* 名前は、点から枠の端まで使ってよい（狭くても48%は確保） */
+  max-width: max(48%, calc(100% - var(--x) - 8px));
   transform: translate(var(--tx), var(--ty));
   text-align: left;
 }
 .mxPt[data-flip="1"] {
   --tx: calc(-100% + 8px);
+  max-width: max(48%, calc(var(--x) - 8px));
   flex-direction: row-reverse;
   text-align: right;
 }
@@ -539,6 +542,7 @@
   align-items: flex-end;
 }
 .mxPt .specText {
+  letter-spacing: 0;
   padding: 0;
   background: var(--mumu-white);
 }
@@ -1221,6 +1225,155 @@
   font-weight: 700;
 }
 
+/* ---------- 段2 第3弾（2026-11-29） ---------- */
+/* 目盛りの上の空きは、基準の札を乗せるときだけ */
+.scale:not([data-base]) {
+  padding-top: 0;
+}
+.intro {
+  margin: -10px 0 18px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-indent: 0;
+}
+.tlItem .pill {
+  align-self: flex-start;
+  margin-bottom: 2px;
+}
+
+/* 表 */
+.tbl {
+  display: grid;
+  grid-template-columns: 58px repeat(var(--n), minmax(0, 1fr));
+  gap: 4px;
+}
+.tblHead {
+  padding: 8px 4px;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--f-heading);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.4;
+  text-align: center;
+}
+.tblLabel {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.tblCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px;
+  background: var(--mumu-pale);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* 問いと選び方 */
+.chRow + .chRow {
+  margin-top: 18px;
+}
+.chRow .shareName {
+  padding-top: 10px;
+  border-top: 2px solid var(--mumu-blue);
+}
+.chOpts {
+  display: grid;
+  gap: 8px;
+}
+.chOpt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--mumu-blue);
+}
+
+/* 確かめる順 */
+.ckItem {
+  padding: 14px 14px 12px;
+  border: 2px solid var(--mumu-blue);
+}
+.ckQ {
+  margin: 0 0 10px;
+  font-family: var(--f-heading);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.5;
+  text-indent: 0;
+}
+.ckYes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--mumu-pale);
+}
+.ckYes[data-warn] .colStrong {
+  color: #d4380a;
+}
+.ckTag {
+  padding: 0 8px;
+  border: 2px solid currentColor;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.ckText {
+  display: flex;
+  flex-direction: column;
+}
+.ckNo {
+  margin: 6px 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-indent: 0;
+}
+
+/* 時間配分（スマホ: 時刻｜中身 の表） */
+.sch {
+  display: grid;
+  gap: 6px;
+}
+.schItem {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.schAt,
+.schEnd {
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.schBox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-pale);
+}
+.schBox .stepName {
+  font-size: 15px;
+}
+.schBox .stepSub {
+  font-size: 12px;
+}
+
 @media (min-width: 900px) {
   .title {
     margin-bottom: 26px;
@@ -1558,5 +1711,75 @@
   }
   .tier {
     padding: 18px 20px;
+  }
+}
+
+/* 段2 第3弾の PC */
+@media (min-width: 900px) {
+  .intro {
+    font-size: 14px;
+  }
+  .partList[data-pc="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .tbl {
+    grid-template-columns: 92px repeat(var(--n), minmax(0, 1fr));
+    gap: 6px;
+  }
+  .tblHead {
+    font-size: 16px;
+  }
+  .tblLabel,
+  .tblCell {
+    font-size: 14px;
+  }
+  .chOpts {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 16px;
+  }
+  .ckItem {
+    padding: 16px 20px 14px;
+  }
+  .ckQ {
+    font-size: 17px;
+  }
+  /* 時間配分: PC は横の帯。時刻は箱の下の左端、最後の時刻は右端 */
+  .sch {
+    position: relative;
+    display: flex;
+    gap: 0;
+    padding-bottom: 28px;
+  }
+  .schItem {
+    flex: var(--w) 1 0;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 0;
+  }
+  .schItem + .schItem .schBox {
+    border-left: 0;
+  }
+  .schAt {
+    position: absolute;
+    bottom: 0;
+    font-size: 15px;
+  }
+  .schItem {
+    position: relative;
+  }
+  .schItem .schAt {
+    bottom: -28px;
+    left: 0;
+  }
+  .schBox {
+    height: 100%;
+  }
+  .schEnd {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-size: 15px;
   }
 }

@@ -13,6 +13,8 @@ import {
   COFFEE,
   bars,
   capacity,
+  checks,
+  choices,
   compare,
   converge,
   cups,
@@ -27,16 +29,19 @@ import {
   pivot,
   rings,
   scale,
+  schedule,
   share,
   spectrum,
   stack,
   steps,
   sum,
+  table,
   tiers,
   timeline,
   tree,
   units,
 } from "./kit";
+import type { Pin } from "./kit";
 
 // 品種の色（記事をまたいでそろえる）: アラビカ＝青、ロブスタ＝中くらいの青、リベリカ＝淡い青
 const ARABICA = "var(--mumu-blue)";
@@ -892,6 +897,472 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
             { no: "3", name: "音がしたら下ろす", lines: ["出きるまで待たない。余熱と残った圧力で抽出は最後まで続きます"] },
           ],
           warn: "湯からはじめる場合は本体が最初から熱くなります。鍋つかみを用意してから。",
+        }),
+    },
+  },
+  // ===== 2026-11-29 第3弾 =====
+
+  // ---------- コーヒーの歴史 ----------
+  "coffee-history": {
+    0: {
+      guard: "起源から現代までのおおまかな流れ",
+      html: () =>
+        timeline({
+          title: "コーヒーの歴史 — 起源から現代まで",
+          items: [
+            { when: "9世紀ごろ", name: "エチオピア", what: "起源とされる（カルディ伝承）" },
+            { when: "15世紀ごろ", name: "イエメン", what: "飲み物として広まる" },
+            { when: "17世紀", name: "ヨーロッパ", what: "コーヒーハウス隆盛" },
+            { when: "18〜19世紀", name: "世界へ", what: "栽培が各地へ拡大" },
+            { when: "20〜21世紀", name: "いま", what: "スペシャルティの時代" },
+          ],
+        }),
+    },
+    1: {
+      guard: "伝播のおおまかなルート",
+      html: () =>
+        steps({
+          items: [
+            { name: "エチオピア", sub: "発祥の地" },
+            { name: "アラビア半島", sub: "イエメン・モカ港" },
+            { name: "ヨーロッパ", sub: "コーヒーハウス" },
+            { name: "世界の産地", sub: "中南米・アジアで栽培" },
+            { name: "日本", sub: "出島から喫茶店へ" },
+          ],
+        }),
+    },
+    2: {
+      guard: "「3つの波」",
+      html: () =>
+        compare({
+          items: [
+            { no: "1", mark: "20世紀前半〜", name: "ファーストウェーブ", lines: ["家庭へ広がる大量消費の時代", "インスタントや缶コーヒー"] },
+            { no: "2", mark: "1960〜90年代", name: "セカンドウェーブ", lines: ["カフェ文化の広がり", "エスプレッソ・シアトル系"] },
+            { no: "3", mark: "2000年代〜", name: "サードウェーブ", lines: ["産地と生産者を大切にする", "スペシャルティ", "豆の個性を味わう"] },
+          ],
+        }),
+    },
+  },
+
+  // ---------- サードウェーブ ----------
+  "third-wave-coffee": {
+    0: {
+      guard: "「量」から「場」、そして「豆の個性」",
+      html: () =>
+        scale({
+          steps: [
+            { label: "量・手軽さ", color: "#e6e6ff" },
+            { label: "場・体験", color: "#8282fe" },
+            { label: "豆の個性", color: "var(--mumu-blue)" },
+          ],
+          ends: ["第1の波：大量消費", "第3の波：豆の個性へ"],
+        }),
+    },
+    1: {
+      guard: "寄せては返す三つの波",
+      html: () =>
+        compare({
+          items: [
+            { mark: "20世紀前半〜", name: "第1の波", lead: "大量消費", lines: ["手軽さ・均質さ", "缶・インスタント"] },
+            { mark: "1960〜90年代", name: "第2の波", lead: "カフェ・エスプレッソ", lines: ["深煎り・カフェ文化", "シアトル系"] },
+            { mark: "2000年代〜", name: "第3の波", lead: "豆の個性", lines: ["スペシャルティ", "シングルオリジン"] },
+          ],
+          mobileCols: 1,
+        }),
+    },
+    2: {
+      guard: "象徴・焙煎の傾向・飲み方",
+      html: () =>
+        table({
+          cols: ["第1の波", "第2の波", "第3の波"],
+          rows: [
+            { label: "象徴", cells: ["缶・インスタント", "カフェチェーン", "スペシャルティ"] },
+            { label: "焙煎の傾向", cells: ["深め・均質", "深煎り", "浅〜中煎り"] },
+            { label: "飲み方", cells: ["家庭で手軽に", "エスプレッソ・ラテ", "ハンドドリップ"] },
+          ],
+        }),
+    },
+  },
+
+  // ---------- 豆の保存 ----------
+  "coffee-storage": {
+    0: {
+      guard: "この4つから豆を遠ざける",
+      // 絵はそれぞれのアイコンだけを切り出す（O₂ の文字はアイコンの一部なので残す）
+      html: (orig) => {
+        const icon = (cx: number) =>
+          drawing(orig, { viewBox: `${cx - 40} 24 80 58`, keep: (t) => (t.text === "O₂" ? { text: t.text } : null), maxWidth: 72 });
+        return compare({
+          items: [
+            { visual: icon(87), name: "酸素", lines: ["酸化が進む"] },
+            { visual: icon(241), name: "湿気", lines: ["風味がぼやける"] },
+            { visual: icon(395), name: "高温", lines: ["酸化を早める"] },
+            { visual: icon(549), name: "光", lines: ["熱と紫外線で劣化"] },
+          ],
+          mobileCols: 2,
+        });
+      },
+    },
+    1: {
+      guard: "7〜21日ごろに香りが開きます",
+      html: () =>
+        timeline({
+          items: [
+            { when: "焙煎日", what: "豆からガスが抜ける" },
+            { when: "ガスが落ち着く", what: "数日ほど" },
+            { when: "香りが開く", what: "焙煎後およそ7〜21日", mark: "飲み頃の窓" },
+            { when: "以降は冷凍", what: "長く置くなら" },
+          ],
+        }),
+    },
+    2: {
+      guard: "浅煎りの飲み頃",
+      // グラフは元の図から切り出し、曲線の名前と週の目盛りを HTML で重ねる
+      html: (orig) =>
+        compare({
+          title: "珈琲の飲み頃（浅煎り）",
+          intro: "焙煎日から約2週間頃が飲み頃。ワインのように熟成で風味が変わります。",
+          top: drawing(orig, {
+            viewBox: "60 52 550 214",
+            keep: noText,
+            pins: [
+              { x: 150, y: 60, text: "フレーバー" },
+              { x: 440, y: 94, text: "甘み", align: "start" },
+              { x: 187.8, y: 252, text: "1週間" },
+              { x: 305.6, y: 252, text: "2週間" },
+              { x: 423.3, y: 252, text: "3週間" },
+              { x: 541.1, y: 252, text: "4週間" },
+            ],
+          }),
+          items: [
+            { name: "1週目", lines: ["フレッシュな味わいを楽しめます"] },
+            { name: "2週目", lines: ["酸味が落ちついてバランスが取れた味わいになる頃です"] },
+          ],
+          mobileCols: 2,
+        }),
+    },
+    3: {
+      guard: "深煎りの飲み頃",
+      html: (orig) =>
+        compare({
+          title: "珈琲の飲み頃（深煎り）",
+          intro: "焙煎日から1〜2週間頃が飲み頃。ワインのように熟成で風味が変わります。",
+          top: drawing(orig, {
+            viewBox: "60 52 550 214",
+            keep: noText,
+            pins: [
+              { x: 170, y: 60, text: "香り" },
+              { x: 440, y: 94, text: "甘み", align: "start" },
+              { x: 187.8, y: 252, text: "1週間" },
+              { x: 305.6, y: 252, text: "2週間" },
+              { x: 423.3, y: 252, text: "3週間" },
+              { x: 541.1, y: 252, text: "4週間" },
+            ],
+          }),
+          items: [
+            { name: "1週目", lines: ["香りを楽しめます"] },
+            { name: "2週目", lines: ["甘さがでてきてマイルドでバランスが取れた味わいになる頃です"] },
+          ],
+          mobileCols: 2,
+        }),
+    },
+    4: {
+      guard: "容器はこの3条件で選ぶ",
+      html: (orig) => {
+        const icon = (cx: number) => drawing(orig, { viewBox: `${cx - 40} 22 80 62`, keep: noText, maxWidth: 72 });
+        return compare({
+          items: [
+            { visual: icon(113), name: "密閉性", lines: ["酸素と湿気を防ぐ"] },
+            { visual: icon(320), name: "遮光性", lines: ["光による劣化を防ぐ"] },
+            { visual: icon(527), name: "温度変化の少なさ", lines: ["涼しく一定の場所に"] },
+          ],
+        });
+      },
+    },
+    5: {
+      guard: "粒が大きい豆は空気に触れる面が少なく",
+      html: (orig) =>
+        compare({
+          items: [
+            {
+              visual: drawing(orig, { viewBox: "10 14 300 150", keep: noText }),
+              name: "豆のまま",
+              lines: ["表面積が小さい", "空気に触れにくい"],
+              strong: ["→ 酸化はゆっくり"],
+            },
+            {
+              visual: drawing(orig, { viewBox: "330 14 300 150", keep: noText }),
+              name: "粉",
+              lines: ["表面積が大きい", "空気に触れやすい"],
+              strong: ["→ 酸化が速い"],
+            },
+          ],
+          mobileCols: 2,
+        }),
+    },
+  },
+
+  // ---------- 蒸らし ----------
+  "coffee-bloom": {
+    0: {
+      guard: "蒸らしの前とあと",
+      html: (orig) =>
+        compare({
+          items: [
+            {
+              visual: drawing(orig, { viewBox: "50 34 220 162", keep: noText }),
+              name: "蒸らしをしないと",
+              lines: ["ガスが湯を押し返し、通りやすい所へ偏る"],
+            },
+            {
+              visual: drawing(orig, { viewBox: "370 34 220 162", keep: noText }),
+              name: "蒸らしのあと",
+              lines: ["ガスが抜け、湯が全体にむらなく届く"],
+            },
+          ],
+          mobileCols: 2,
+        }),
+    },
+    1: {
+      guard: "蒸らしの手順",
+      html: () =>
+        steps({
+          items: [
+            { name: "平らにする", sub: "軽く揺すって粉の面をそろえる" },
+            { name: "中心から注ぐ", sub: "細い湯で外へ円を描く" },
+            { name: "湿ったら止める", sub: "湯は粉の2倍。縁までは回さない" },
+            { name: "待つ", sub: "触らずに30秒前後" },
+          ],
+          note: "待つあいだに粉がふくらみ、表面から小さな泡が出てくる",
+        }),
+    },
+    2: {
+      guard: "ガスが多い豆ほど長めに",
+      html: () =>
+        compare({
+          title: "基準は30秒",
+          items: [
+            { name: "← 短め", lines: ["焙煎から日数がたった豆", "挽いてから時間がたった粉", "膨らみが小さい"] },
+            { name: "長め →", strong: ["焙煎から日が浅い豆", "深煎りの豆", "泡がなかなか収まらない"] },
+          ],
+          mobileCols: 2,
+        }),
+    },
+    3: {
+      guard: "膨らまないときは、上から順に",
+      html: () =>
+        checks({
+          items: [
+            { q: "挽いてから時間がたっている？", cause: "挽き置き：ガスは粉で数分で抜ける", action: "淹れる直前に挽く", warn: true },
+            { q: "焙煎から1か月ほどたっている？", cause: "日数：ガスがだいぶ抜けている", action: "蒸らしは短めでよい", warn: true },
+            { q: "浅煎りの豆？", cause: "焙煎度：膨らみが穏やかなことがある", action: "味が出ていれば問題なし" },
+          ],
+          foot: "どれでもなければ、膨らみより味で判断する",
+        }),
+    },
+    4: {
+      guard: "膨らみの変わり方のイメージ",
+      html: (orig) =>
+        parts({
+          art: drawing(orig, {
+            viewBox: "20 12 600 240",
+            keep: noText,
+            pins: [
+              { x: 62, y: 26, text: "膨らみ", align: "start" },
+              { x: 52, y: 58, text: "大", align: "end" },
+              { x: 52, y: 214, text: "小", align: "end" },
+              { x: 86, y: 240, text: "2日" },
+              { x: 166, y: 240, text: "7日" },
+              { x: 278, y: 240, text: "14日" },
+              { x: 374, y: 240, text: "20日" },
+              { x: 606, y: 240, text: "焙煎日からの日数", align: "end" },
+              { x: 86, y: 52, no: "1" },
+              { x: 374, y: 150, no: "2" },
+              { x: 196, y: 30, no: "3" },
+              { x: 290, y: 30, no: "4" },
+            ],
+          }),
+          cols: 1,
+          pcCols: 2,
+          items: [
+            { no: "1", name: "mumuの発送（焙煎2日以内）" },
+            { no: "2", name: "ここからガスの抜け方がゆっくりに（SCA）" },
+            { no: "3", name: "深煎りの飲み頃" },
+            { no: "4", name: "浅煎りの飲み頃" },
+          ],
+        }),
+    },
+  },
+
+  // ---------- 抽出器具の選び方 ----------
+  "brewing-guide": {
+    0: {
+      guard: "「湯が入れ替わるか」と「圧がかかるか」",
+      html: (orig) => {
+        const pic = (x: number, pins: Pin[] = []) => drawing(orig, { viewBox: `${x} 76 200 116`, keep: noText, pins });
+        return compare({
+          title: "湯と粉の出会い方は、3通りしかない",
+          items: [
+            { visual: pic(10), name: "透過式", lead: "通り抜ける", lines: ["湯は一度触れて、落ちていく"], strong: ["輪郭がはっきり、クリア", "注ぎ方で味が動く", "紙なら油分は残りにくい"] },
+            { visual: pic(220, [{ x: 386, y: 132, text: "待つ" }]), name: "浸漬式", lead: "漬けて待つ", lines: ["接したまま、濃度が近づく"], strong: ["コクと質感が残る", "手順が少なく、ぶれにくい", "細かい粉が混じりやすい"] },
+            { visual: pic(430, [{ x: 592, y: 100, text: "圧力", color: "#d4380a" }]), name: "加圧式", lead: "押し出す", lines: ["短い時間で、押し通す"], strong: ["濃くて、とろみが出る", "湯やミルクで割れる", "一度に取れる量は少なめ"] },
+          ],
+          note: "※どの方式が上ということではありません。暮らしへの収まり方で選びます",
+        });
+      },
+    },
+    1: {
+      guard: "器具は②から",
+      html: () =>
+        steps({
+          title: "器具を選ぶ前に、決まっていること",
+          items: [
+            { name: "豆の鮮度と量", sub: "ここは取り戻せない" },
+            { name: "器具（方式）", sub: "味の方向を決める" },
+            { name: "挽き目と比率", sub: "あとから動かせる" },
+          ],
+          note: "①で効くのは、焙煎からの日数と、使い切れる量の2つだけ。どちらも器具では取り戻せません\n②で味の方向が決まり、③でその方向を寄せていく——という順序になります",
+        }),
+    },
+    2: {
+      guard: "味の主導権が自分にあるか器具にあるか",
+      html: (orig) => {
+        const pic = (cx: number) => drawing(orig, { viewBox: `${cx - 75} 40 150 76`, keep: noText });
+        return compare({
+          title: "透過式は、底の穴で性格が分かれる",
+          items: [
+            { visual: pic(144), name: "円すい・一つ穴" },
+            { visual: pic(332), name: "台形・三つ穴" },
+            { visual: pic(524), name: "平底・ウェーブ" },
+          ],
+          ends: ["注ぎ手が速さを決める", "構造が速さを決める"],
+          mobileCols: 2,
+        });
+      },
+    },
+    3: {
+      guard: "上の問いほど生活の条件",
+      html: () =>
+        choices({
+          title: "4つの問いで、候補を絞る",
+          rows: [
+            {
+              q: "① 時間",
+              options: [
+                { when: "立ち会う数分が惜しい", then: "メーカー・浸漬式" },
+                { when: "数分は台所にいられる", then: "手で淹れる器具すべてが候補" },
+              ],
+            },
+            {
+              q: "② 人数",
+              options: [
+                { when: "自分の1杯だけ", then: "円すい形・押し出し式" },
+                { when: "2〜4杯をまとめて", then: "台形・平底・金属メッシュ・メーカー" },
+              ],
+            },
+            {
+              q: "③ 洗い物",
+              options: [
+                { when: "1分で済ませたい", then: "ペーパードリップ・押し出し式" },
+                { when: "網や筒を洗うのは平気", then: "金属メッシュ・直火式" },
+              ],
+            },
+            {
+              q: "④ 味の方向",
+              options: [
+                { when: "澄んでクリアに", then: "ペーパードリップ全般" },
+                { when: "コクと質感", then: "金属メッシュの浸漬式" },
+                { when: "濃く、とろみ", then: "加圧式" },
+              ],
+            },
+          ],
+          note: "※②③で候補が残ったら、④で決めます。迷ったら「いちばん気楽そうなほう」が正解になりやすいです",
+        }),
+    },
+    4: {
+      guard: "器具は点ではなく",
+      // 位置は元の図の点の座標（枠 62〜610 × 40〜302 の中の割合）
+      html: () =>
+        matrix({
+          title: "器具マップ：手間の多さ × 味の方向",
+          x: ["手間は少ない", "立ち会う工程が多い"],
+          y: ["クリア", "重厚"],
+          points: [
+            { x: 14.2, y: 50.0, name: "コーヒーメーカー" },
+            { x: 52.9, y: 27.5, name: "カリタ式" },
+            { x: 74.5, y: 13.0, name: "V60" },
+            { x: 42.7, y: 74.8, name: "フレンチプレス" },
+            { x: 63.9, y: 60.3, name: "エアロプレス" },
+            { x: 34.3, y: 88.5, name: "マキネッタ" },
+          ],
+          note: "※方式と構造から考えた位置づけで、点数化した実測ではありません。挽き目と比率で、各点は上下に動きます",
+        }),
+    },
+  },
+
+  // ---------- V60 ----------
+  "v60-guide": {
+    0: {
+      guard: "円すい・リブ・一つ穴",
+      html: (orig) =>
+        parts({
+          title: "V60の断面構造",
+          art: drawing(orig, {
+            viewBox: "84 56 286 216",
+            keep: noText,
+            maxWidth: 320,
+            pins: [
+              { x: 352, y: 90, no: "1" },
+              { x: 98, y: 130, no: "2" },
+              { x: 168, y: 246, no: "3" },
+              { x: 236, y: 100, text: "湯", align: "start" },
+              { x: 230, y: 262, text: "湯の抜け", align: "start" },
+            ],
+          }),
+          side: true,
+          items: [
+            { no: "1", name: "円すい形（約60°）", desc: "粉の層が深くなり、湯が中心を長く通る" },
+            { no: "2", name: "スパイラルリブ", desc: "紙と壁のあいだに空気の通り道をつくる" },
+            { no: "3", name: "大きな一つ穴", desc: "湯の落ちる速さを穴が制限しない" },
+          ],
+          noteStrong: "→ 速さを決めるのは注ぎ手",
+        }),
+    },
+    1: {
+      guard: "注ぐ速さと回数で味の重心が動きます",
+      html: (orig) =>
+        compare({
+          items: [
+            {
+              visual: drawing(orig, { viewBox: "70 30 200 160", keep: noText }),
+              name: "速く・回数少なく注ぐ",
+              lines: ["湯と粉の接触時間：短い"],
+              strong: ["すっきり・軽い方向"],
+            },
+            {
+              visual: drawing(orig, { viewBox: "370 30 200 160", keep: noText }),
+              name: "細く・回数を分けて注ぐ",
+              lines: ["湯と粉の接触時間：長い"],
+              strong: ["コク・厚みの方向"],
+            },
+          ],
+          mobileCols: 2,
+        }),
+    },
+    2: {
+      guard: "3投で淹れる場合の時間配分",
+      // 帯の長さは元の図の時刻の位置（40・133・258・382・588）の間隔
+      html: () =>
+        schedule({
+          title: "1杯分（粉12g・湯180ml前後）の時間配分",
+          items: [
+            { at: "0:00", name: "蒸らし", sub: "湯30ml前後", w: 93 },
+            { at: "0:30", name: "1投目", sub: "合計90mlまで", w: 125 },
+            { at: "1:10", name: "2投目", sub: "合計140mlまで", w: 124 },
+            { at: "1:50", name: "3投目〜落ちきり", sub: "合計180mlまで", w: 206 },
+          ],
+          end: "3:00前後",
+          note: "時刻と量は目安。「湯面が下がったら次を注ぐ」で大丈夫です",
         }),
     },
   },

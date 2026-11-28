@@ -21,7 +21,8 @@ const esc = (s: string) =>
 export const COFFEE = ["#3a2214", "#5e3c22", "#8a5a2b", "#b38b5e", "#d9be93"] as const;
 
 const title = (t?: string) => (t ? `<p class="${f.title}">${esc(t)}</p>` : "");
-const note = (t?: string) => (t ? `<p class="${f.note}">${esc(t)}</p>` : "");
+// 文の中の改行（\n）は <br> にする
+const note = (t?: string) => (t ? `<p class="${f.note}">${esc(t).replace(/\n/g, "<br>")}</p>` : "");
 // 注意書き（やけど・危険など。赤で出す）
 const warn = (t?: string) => (t ? `<p class="${f.noteWarn}">${esc(t)}</p>` : "");
 // 丸い番号（絵の上の番号と、説明の番号をそろえる）
@@ -51,7 +52,7 @@ export function scale(o: {
     ? `<span class="${f.scaleBase}" style="grid-column:${o.base.from + 1} / ${o.base.to + 2}"><span class="${f.pill}">${esc(o.base.label)}</span></span>`
     : "";
   return `<div class="${f.fig}">${title(o.title)}
-<div class="${f.scale}" style="--n:${n}">${base}<div class="${f.scaleSteps}">${cells}</div></div>
+<div class="${f.scale}" style="--n:${n}"${o.base ? ' data-base=""' : ""}>${base}<div class="${f.scaleSteps}">${cells}</div></div>
 <p class="${f.scaleEnds}"><span>← ${esc(o.ends[0])}</span><span>${esc(o.ends[1])} →</span></p>${note(o.note)}</div>`;
 }
 
@@ -146,8 +147,10 @@ export type CompareItem = {
 };
 export function compare(o: {
   title?: string;
+  intro?: string; // 題のすぐ下に置く一文
   top?: string; // 列の上にまたがって置く絵（drawing の出力）
   items: CompareItem[];
+  ends?: [string, string]; // 列の下に、左右の端の意味を添える（左の列 ← → 右の列）
   note?: string;
   noteStrong?: boolean;
   warn?: string;
@@ -161,7 +164,10 @@ export function compare(o: {
     )
     .join("");
   const noteHtml = o.note ? `<p class="${o.noteStrong ? f.noteStrong : f.note}">${esc(o.note)}</p>` : "";
-  return `<div class="${f.fig}">${title(o.title)}${o.top ?? ""}<div class="${f.cols}" style="--n:${o.items.length}" data-m="${o.list ? 1 : (o.mobileCols ?? (o.items.length === 3 ? 1 : 2))}"${o.list ? ' data-list=""' : ""}>${items}</div>${noteHtml}${warn(o.warn)}</div>`;
+  const ends = o.ends
+    ? `<p class="${f.scaleEnds}"><span>← ${esc(o.ends[0])}</span><span>${esc(o.ends[1])} →</span></p>`
+    : "";
+  return `<div class="${f.fig}">${title(o.title)}${o.intro ? `<p class="${f.intro}">${esc(o.intro)}</p>` : ""}${o.top ?? ""}<div class="${f.cols}" style="--n:${o.items.length}" data-m="${o.list ? 1 : (o.mobileCols ?? (o.items.length === 3 ? 1 : 2))}"${o.list ? ' data-list=""' : ""}>${items}</div>${ends}${noteHtml}${warn(o.warn)}</div>`;
 }
 
 // ---------- 手順（番号つきで左から右へ。スマホは上から下へ） ----------
@@ -399,12 +405,18 @@ export function stack(o: {
 }
 
 // ---------- 年表（PC は横の線、スマホは縦の線） ----------
-export function timeline(o: { title?: string; items: { when: string; what: string }[]; note?: string }): string {
+// name: 年の下の太字（場所など）。mark: その点を塗り、札を付ける（なければ最後の点を塗る）
+export function timeline(o: {
+  title?: string;
+  items: { when: string; name?: string; what: string; mark?: string }[];
+  note?: string;
+}): string {
+  const anyMark = o.items.some((it) => it.mark);
   const items = o.items
-    .map(
-      (it, i) =>
-        `<div class="${f.tlItem}"${i === o.items.length - 1 ? ' data-now=""' : ""}><span class="${f.tlDot}" aria-hidden="true"></span><span class="${f.tlWhen}">${esc(it.when)}</span><span class="${f.colLines}">${esc(it.what)}</span></div>`
-    )
+    .map((it, i) => {
+      const on = anyMark ? !!it.mark : i === o.items.length - 1;
+      return `<div class="${f.tlItem}"${on ? ' data-now=""' : ""}><span class="${f.tlDot}" aria-hidden="true"></span>${it.mark ? `<span class="${f.pill}">${esc(it.mark)}</span>` : ""}<span class="${f.tlWhen}">${esc(it.when)}</span>${it.name ? `<span class="${f.colStrong}">${esc(it.name)}</span>` : ""}<span class="${f.colLines}">${esc(it.what)}</span></div>`;
+    })
     .join("");
   return `<div class="${f.fig}">${title(o.title)}<div class="${f.tl}" style="--n:${o.items.length}">${items}</div>${note(o.note)}</div>`;
 }
@@ -415,7 +427,8 @@ export function parts(o: {
   art: string; // drawing() の出力（番号は pins で重ねる）
   items: { no?: string; name: string; desc?: string }[];
   side?: boolean;
-  cols?: 1 | 2; // スマホでの説明の列の数（PC は side でなければ4列）
+  cols?: 1 | 2; // スマホでの説明の列の数（PC は side でなければ pcCols 列）
+  pcCols?: 2 | 4;
   noteStrong?: string;
   notes?: string[];
 }): string {
@@ -425,7 +438,7 @@ export function parts(o: {
         `<div class="${f.partItem}">${badge(it.no)}<span class="${f.partText}"><span class="${f.partName}">${esc(it.name)}</span>${it.desc ? `<span class="${f.colLines}">${esc(it.desc)}</span>` : ""}</span></div>`
     )
     .join("");
-  return `<div class="${f.fig}">${title(o.title)}<div class="${f.parts}"${o.side ? ' data-side=""' : ""}>${o.art}<div class="${f.partList}" data-m="${o.cols ?? 1}">${items}</div></div>${o.noteStrong ? `<p class="${f.noteStrong}">${esc(o.noteStrong)}</p>` : ""}${(o.notes ?? []).map(note).join("")}</div>`;
+  return `<div class="${f.fig}">${title(o.title)}<div class="${f.parts}"${o.side ? ' data-side=""' : ""}>${o.art}<div class="${f.partList}" data-m="${o.cols ?? 1}" data-pc="${o.pcCols ?? 4}">${items}</div></div>${o.noteStrong ? `<p class="${f.noteStrong}">${esc(o.noteStrong)}</p>` : ""}${(o.notes ?? []).map(note).join("")}</div>`;
 }
 
 // ---------- 調整の向き（真ん中が今。困りごとに応じて左右へ） ----------
@@ -480,4 +493,65 @@ export function tiers(o: { title?: string; rows: { name: string; range: string; 
     )
     .join("");
   return `<div class="${f.fig}">${title(o.title)}<div class="${f.tiers}">${rows}</div>${note(o.note)}</div>`;
+}
+
+// ---------- 表（列ごとの比べを、行の項目で読む） ----------
+export function table(o: { title?: string; cols: string[]; rows: { label: string; cells: string[] }[]; note?: string }): string {
+  const head = `<span class="${f.tblCorner}"></span>` + o.cols.map((c) => `<span class="${f.tblHead}">${esc(c)}</span>`).join("");
+  const body = o.rows
+    .map(
+      (r) =>
+        `<span class="${f.tblLabel}">${esc(r.label)}</span>` + r.cells.map((c) => `<span class="${f.tblCell}">${esc(c)}</span>`).join("")
+    )
+    .join("");
+  return `<div class="${f.fig}">${title(o.title)}<div class="${f.tbl}" style="--n:${o.cols.length}">${head}${body}</div>${note(o.note)}</div>`;
+}
+
+// ---------- 問いと選び方（問いごとに、条件 → 向いているもの） ----------
+export function choices(o: {
+  title?: string;
+  rows: { q: string; options: { when: string; then: string }[] }[];
+  note?: string;
+}): string {
+  const rows = o.rows
+    .map(
+      (r) =>
+        `<div class="${f.chRow}"><p class="${f.shareName}">${esc(r.q)}</p><div class="${f.chOpts}" style="--n:${r.options.length}">${r.options
+          .map((op) => `<div class="${f.chOpt}"><span class="${f.colLines}">${esc(op.when)}</span><span class="${f.colStrong}">→ ${esc(op.then)}</span></div>`)
+          .join("")}</div></div>`
+    )
+    .join("");
+  return `<div class="${f.fig}">${title(o.title)}${rows}${note(o.note)}</div>`;
+}
+
+// ---------- 確かめる順（上から問い。「はい」なら答え、「いいえ」なら次の問いへ） ----------
+export function checks(o: {
+  items: { q: string; cause: string; action: string; warn?: boolean }[];
+  foot?: string;
+}): string {
+  const items = o.items
+    .map(
+      (it, i) =>
+        `<div class="${f.ckItem}"><p class="${f.ckQ}">${badge(String(i + 1))}${esc(it.q)}</p><div class="${f.ckYes}"${it.warn ? ' data-warn=""' : ""}><span class="${f.ckTag}">はい</span><span class="${f.ckText}"><span class="${f.colStrong}">${esc(it.cause)}</span><span class="${f.colLines}">→ ${esc(it.action)}</span></span></div></div>${
+          i < o.items.length - 1 ? `<p class="${f.ckNo}">いいえ ↓</p>` : ""
+        }`
+    )
+    .join("");
+  return `<div class="${f.fig}">${items}${o.foot ? `<p class="${f.noteStrong}">${esc(o.foot)}</p>` : ""}</div>`;
+}
+
+// ---------- 時間配分（PC は横の帯、スマホは縦の表）。w は帯の長さの割合 ----------
+export function schedule(o: {
+  title?: string;
+  items: { at: string; name: string; sub?: string; w: number }[];
+  end: string; // 最後の時刻
+  note?: string;
+}): string {
+  const items = o.items
+    .map(
+      (it) =>
+        `<div class="${f.schItem}" style="--w:${it.w}"><span class="${f.schAt}">${esc(it.at)}</span><span class="${f.schBox}"><span class="${f.stepName}">${esc(it.name)}</span>${it.sub ? `<span class="${f.stepSub}">${esc(it.sub)}</span>` : ""}</span></div>`
+    )
+    .join("");
+  return `<div class="${f.fig}">${title(o.title)}<div class="${f.sch}">${items}<span class="${f.schEnd}">${esc(o.end)}</span></div>${note(o.note)}</div>`;
 }
