@@ -1,0 +1,2129 @@
+/* 記事の図（描き直し版）— kit.ts が組む HTML の見た目
+   図の箱（2pxの青い線・左上の「Fig. 01」札）は article.module.css の .body figure が受け持つ。
+   ここは箱の中身だけ。文字はページの文字と同じ大きさで折り返す（スマホでも読める大きさ）。
+   色は青・白・淡い青。コーヒーそのものだけ焙煎の茶色（kit.ts の COFFEE）。 */
+
+.fig {
+  color: var(--mumu-blue);
+  font-family: var(--f-body);
+  letter-spacing: 0.02em;
+  /* 本文の両端揃え・字下げを図の中には持ち込まない */
+  text-align: left;
+  text-indent: 0;
+}
+.title {
+  margin: 0 0 22px;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.5;
+  text-indent: 0;
+  text-align: left;
+}
+.note {
+  margin: 18px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+  text-indent: 0;
+  text-align: left;
+}
+/* 小さな札（サイトのボタンと同じ丸い端・青地に白） */
+.pill {
+  display: inline-block;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.pillSpace {
+  display: block;
+  height: 22px;
+}
+
+/* ---------- 目盛り ---------- */
+.scale {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  padding-top: 30px;
+}
+.scaleSteps {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+.scaleStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 6px;
+}
+.scaleSwatch {
+  display: block;
+  width: 100%;
+  height: 44px;
+}
+.scaleLabel {
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+/* 基準の範囲: 該当する段を2pxの青い枠で囲み、上に札を乗せる */
+.scaleBase {
+  grid-row: 1;
+  position: relative;
+  margin: -6px -4px -2px;
+  border: 2px solid var(--mumu-blue);
+  pointer-events: none;
+}
+.scaleBase .pill {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, -6px);
+}
+.scaleEnds {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 2px solid var(--mumu-blue);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-indent: 0;
+}
+
+/* ---------- 量の比べ（1マス＝単位） ---------- */
+.units {
+  display: grid;
+  gap: 18px;
+}
+/* スマホ: 1行目に「名前・量」、2行目にマス */
+.unitRow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "label value"
+    "track track";
+  align-items: baseline;
+  gap: 8px 14px;
+}
+.unitLabel {
+  grid-area: label;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.unitValue {
+  grid-area: value;
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1;
+}
+.unitValue small {
+  margin-left: 6px;
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+}
+/* マスは「いちばん多い行の数」で横幅を割るので、行どうしで1マスの大きさがそろう */
+.unitTrack {
+  grid-area: track;
+  display: grid;
+  grid-template-columns: repeat(var(--max), minmax(0, 1fr));
+  gap: 3px;
+}
+.unitTrack span {
+  display: block;
+  aspect-ratio: 1;
+}
+
+/* ---------- カップの比べ ---------- */
+.cups {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 14px;
+}
+.cup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+/* トップの絵と同じアーチの窓。下半分にコーヒーが入っている */
+.cupWindow {
+  position: relative;
+  display: block;
+  width: min(100%, 96px);
+  aspect-ratio: 4 / 5;
+  margin-top: 2px;
+  overflow: hidden;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 999px 999px 10px 10px;
+  background: var(--mumu-white);
+}
+.cupWindow span {
+  position: absolute;
+  inset: 38% 0 0;
+  border-top: 2px solid var(--mumu-blue);
+}
+.cupName {
+  margin-top: 4px;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.cupValue {
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1;
+}
+.cupSub {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* ---------- 共通の小物 ---------- */
+.noteStrong {
+  margin: 18px 0 0;
+  font-family: var(--f-heading);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.7;
+  text-indent: 0;
+  text-align: left;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 18px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-indent: 0;
+}
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legendSwatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--mumu-blue);
+}
+.legendSwatch[data-k="a"] {
+  background: var(--mumu-pale);
+}
+.legendSwatch[data-k="b"] {
+  background: var(--mumu-white);
+  border-style: dashed;
+}
+/* 原稿から切り出した絵 */
+.drawing {
+  margin: 0 auto 18px;
+}
+.drawing svg {
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* ---------- 比べる ---------- */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px;
+}
+.cols[data-m="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 2px solid var(--mumu-blue);
+  text-align: left;
+}
+.colBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.col .pill {
+  margin-bottom: 2px;
+}
+/* スマホで1列のとき、絵のある列は「絵｜文」の横並びにして縦に長くなりすぎないようにする */
+.cols[data-m="1"] > .col:has(> .drawing, > .foam) {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.cols[data-m="1"] > .col > .drawing {
+  margin: 0;
+}
+.colName {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.colLines {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.colStrong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.colFoot {
+  margin-top: 2px;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- 手順（スマホは縦に並べる） ---------- */
+.steps {
+  display: grid;
+  gap: 0;
+}
+.step {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-areas:
+    "no name"
+    "no sub";
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 12px 0;
+  border-top: 2px solid var(--mumu-blue);
+}
+.step:last-child {
+  border-bottom: 2px solid var(--mumu-blue);
+}
+.stepNo {
+  grid-area: no;
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1;
+}
+.stepName {
+  grid-area: name;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.stepSub {
+  grid-area: sub;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* ---------- 要素 → 結果 ---------- */
+.factors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.factor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 12px;
+  background: var(--mumu-pale);
+  text-align: center;
+}
+.factorName {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.factorSub {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.convergeArrow {
+  margin: 10px 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+.convergeResult {
+  margin: 0;
+  text-align: center;
+  text-indent: 0;
+}
+.convergeResult .pill,
+.treeRoot .pill {
+  padding: 4px 20px;
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.6;
+  white-space: normal;
+}
+
+/* ---------- 1本の軸（スマホ: 縦の軸。上が始まり、下が終わり） ---------- */
+.spec {
+  display: grid;
+  gap: 10px;
+}
+.specEnd {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.specAxis {
+  position: relative;
+  height: 300px;
+  margin-left: 2px;
+}
+.spec[data-n="2"] .specAxis {
+  height: 180px;
+}
+.specBand {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 16px;
+}
+.specBand {
+  background: linear-gradient(to bottom, var(--stops));
+}
+/* 絵を列ごとに置くとき */
+.col .drawing {
+  width: 100%;
+  margin-bottom: 6px;
+}
+/* 泡のきめ（ミルクの地に、青い輪の泡） */
+.foam {
+  display: block;
+  width: min(100%, 120px);
+  aspect-ratio: 1;
+  margin: 0 0 8px;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 50%;
+  background-color: #ece4d3;
+}
+.foam[data-k="fine"] {
+  background-image: radial-gradient(circle, transparent 2px, var(--mumu-blue) 2.5px 3.5px, transparent 4px);
+  background-size: 10px 10px;
+}
+.foam[data-k="coarse"] {
+  background-image: radial-gradient(circle, transparent 8px, var(--mumu-blue) 8.5px 10px, transparent 10.5px);
+  background-size: 26px 26px;
+}
+.specPt {
+  position: absolute;
+  left: 0;
+  top: var(--at);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transform: translateY(-50%);
+}
+.specDot {
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--mumu-white);
+  border-radius: 999px;
+  outline: 2px solid var(--mumu-blue);
+}
+.specText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 14px;
+}
+.specName {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.specSub {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ---------- 2本の軸の地図 ---------- */
+.mx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+.mxLabel {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+/* 横の軸の両端（地図の下に左右へ振り分ける） */
+.mxX {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.mxPlot {
+  position: relative;
+  /* スマホは縦長にして、上下に並ぶ名前どうしが重ならないようにする */
+  aspect-ratio: 4 / 5;
+  border: 2px solid var(--mumu-blue);
+  background:
+    linear-gradient(var(--mumu-blue), var(--mumu-blue)) center / 2px 100% no-repeat,
+    linear-gradient(var(--mumu-blue), var(--mumu-blue)) center / 100% 2px no-repeat,
+    var(--mumu-white);
+}
+/* 名前は点の右に置く。右寄りの点は左に、下寄りの点は上に向けて、枠からはみ出さないようにする */
+.mxPt {
+  --tx: -8px;
+  --ty: -8px;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: max-content;
+  /* 名前は、点から枠の端まで使ってよい（狭くても48%は確保） */
+  max-width: max(48%, calc(100% - var(--x) - 8px));
+  transform: translate(var(--tx), var(--ty));
+  text-align: left;
+}
+.mxPt[data-flip="1"] {
+  --tx: calc(-100% + 8px);
+  max-width: max(48%, calc(var(--x) - 8px));
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.mxPt[data-up="1"] {
+  --ty: calc(-100% + 8px);
+  align-items: flex-end;
+}
+.mxPt .specText {
+  letter-spacing: 0;
+  padding: 0;
+  background: var(--mumu-white);
+}
+
+/* ---------- 断面 ---------- */
+.rings {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+}
+.ringArt {
+  width: min(70%, 220px);
+}
+.ring {
+  display: block;
+  padding: 7%;
+  border-radius: 50%;
+}
+.ringArt > .ring {
+  aspect-ratio: 96 / 104;
+  border: 2px solid var(--mumu-blue);
+}
+.ring .ring:empty {
+  aspect-ratio: 42 / 50;
+}
+.ringLegend {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.ringItem {
+  display: grid;
+  grid-template-columns: 32px 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  text-align: left;
+}
+.ringNo {
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.ringSwatch {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  border: 2px solid var(--mumu-blue);
+}
+.ringText {
+  display: flex;
+  flex-direction: column;
+}
+.ringText .colName {
+  font-size: 15px;
+}
+
+/* ---------- 層の比べ ---------- */
+/* スマホ: 1杯ずつ横並び（窓｜名前と説明）。PC: 3杯を横に並べる */
+.layerItems {
+  display: grid;
+  gap: 16px;
+}
+.layerItem {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.layerText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.layerWindow {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 96px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 999px 999px 10px 10px;
+}
+.layerWindow span + span {
+  border-top: 2px solid var(--mumu-blue);
+}
+
+/* ---------- 分担の表 ---------- */
+.shareRow + .shareRow {
+  margin-top: 18px;
+}
+.shareName {
+  margin: 0 0 8px;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1.4;
+  text-indent: 0;
+}
+.shareCells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.shareCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-pale);
+}
+.shareCell[data-k="b"] {
+  border-style: dashed;
+  background: var(--mumu-white);
+}
+.shareCell .stepName {
+  font-size: 15px;
+}
+.shareCell .stepSub {
+  font-size: 12px;
+}
+
+/* ---------- 分かれ道 ---------- */
+.treeRoot {
+  margin: 0 0 20px;
+  text-align: center;
+  text-indent: 0;
+}
+.branch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 2px solid var(--mumu-blue);
+  text-align: left;
+}
+.branchWhen {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.branchArrow {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+.branchAnswer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--mumu-pale);
+}
+
+/* ---------- 容量 ---------- */
+.capWrap {
+  display: grid;
+  gap: 24px;
+}
+.capGauge {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.capWindow {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 6px 6px 14px 14px;
+}
+.capFull {
+  position: absolute;
+  top: 12%;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed #d4380a;
+}
+.capWater {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--mumu-blue);
+  background: #c8c8ff;
+}
+.capLabels {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.capWarn {
+  color: #d4380a;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.capTable {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.capRow {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 10px;
+}
+.capCap {
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1;
+}
+.capBar {
+  display: block;
+  height: 14px;
+}
+.capBar span {
+  display: block;
+  height: 100%;
+  background: var(--mumu-blue);
+}
+.capCups {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}
+.capNote {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+  text-indent: 0;
+}
+
+/* ---------- 段2（2026-11-29 追加分） ---------- */
+/* 1つの図に2つの部品を続けて置くとき */
+.fig + .fig {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--mumu-pale);
+}
+.noteWarn {
+  margin: 14px 0 0;
+  color: #d4380a;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-indent: 0;
+  text-align: left;
+}
+/* 丸い番号 */
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  vertical-align: 2px;
+}
+/* 絵の上に重ねる番号と文字 */
+.drawing {
+  position: relative;
+}
+.pin,
+.pinText {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--mumu-white);
+  border-radius: 999px;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--f-display);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+}
+.pinText {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.pinText[data-a="start"] {
+  transform: translate(0, -50%);
+}
+.pinText[data-a="end"] {
+  transform: translate(-100%, -50%);
+}
+/* 目盛りの丸と添え書き */
+.scaleDotBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+}
+.scaleDot {
+  display: block;
+  border-radius: 50%;
+}
+.scaleLabel[data-jp] {
+  font-family: var(--f-heading);
+  font-size: 17px;
+}
+.scaleSub {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+/* 横棒 */
+.bars {
+  display: grid;
+  gap: 14px;
+}
+.barRow {
+  display: grid;
+  gap: 6px;
+}
+.barLabel {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.barTrack {
+  display: block;
+  height: 14px;
+  background: var(--mumu-pale);
+}
+.barTrack span {
+  display: block;
+  height: 100%;
+}
+
+/* 2本の手順の比べ（スマホ: 列ごとに上から下へ） */
+.flows {
+  display: grid;
+  grid-template-columns: repeat(var(--r), minmax(0, 1fr));
+  grid-template-rows: auto repeat(var(--s), auto);
+  grid-auto-flow: column;
+  gap: 22px 12px;
+}
+.flowName {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 2px solid var(--mumu-blue);
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.5;
+  text-indent: 0;
+}
+.flowStep {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-pale);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.flowStep small {
+  display: block;
+  font-size: 12px;
+}
+.flowStep {
+  flex-direction: column;
+}
+.flowStep[data-hot] {
+  border-color: #d4380a;
+  background: #fff0ea;
+  color: #d4380a;
+}
+.flowStep:not([data-last])::after {
+  content: "↓";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  color: var(--mumu-blue);
+  font-size: 13px;
+  line-height: 22px;
+  transform: translateX(-50%);
+}
+.noteStrong[data-hot] {
+  color: #d4380a;
+}
+
+/* 足し算 */
+.sum {
+  display: grid;
+  justify-items: stretch;
+  gap: 8px;
+}
+.sumPart,
+.sumResult {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  text-align: center;
+}
+.sumPart {
+  --c: var(--mumu-blue);
+  border: 2px solid var(--c);
+  background: var(--mumu-white);
+}
+.sumPart .sumName {
+  color: var(--c);
+}
+.sumResult {
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+}
+.sumName {
+  font-family: var(--f-heading);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.45;
+}
+.sumOp {
+  font-family: var(--f-display);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+
+/* 割合の帯 */
+.stackRow + .stackRow {
+  margin-top: 20px;
+}
+.stackBar {
+  display: flex;
+  height: 28px;
+  margin-bottom: 10px;
+  border: 2px solid var(--mumu-blue);
+}
+.stackBar span {
+  min-width: 3px;
+}
+.stackBar span + span {
+  border-left: 2px solid var(--mumu-white);
+}
+.stackRow .legend {
+  margin: 0;
+}
+
+/* 年表（スマホ: 左に縦の線） */
+.tl {
+  display: grid;
+  gap: 16px;
+  padding-left: 26px;
+  background: linear-gradient(var(--mumu-blue), var(--mumu-blue)) 7px 8px / 2px calc(100% - 16px) no-repeat;
+}
+.tlItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tlDot {
+  position: absolute;
+  top: 5px;
+  left: -26px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 999px;
+  background: var(--mumu-white);
+}
+.tlItem[data-now] .tlDot {
+  background: var(--mumu-blue);
+}
+.tlWhen {
+  font-family: var(--f-heading);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+/* 番号つきの絵と説明 */
+.parts {
+  display: grid;
+  gap: 4px;
+}
+.parts > .drawing {
+  width: 100%;
+}
+.partList {
+  display: grid;
+  gap: 10px 16px;
+}
+.partList[data-m="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.partItem {
+  display: flex;
+  align-items: flex-start;
+}
+.partItem .badge {
+  margin-top: 1px;
+}
+.partText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.partName {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 調整の向き */
+.pivotTop {
+  margin: 0 0 16px;
+  text-align: center;
+  text-indent: 0;
+}
+.pivot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.pivotSide {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px;
+  background: var(--mumu-pale);
+  text-align: center;
+}
+.pivotDir {
+  font-family: var(--f-heading);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.pivotCenter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.pivotDot {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 999px;
+  background: var(--mumu-white);
+  box-shadow: 0 0 0 4px var(--mumu-pale);
+}
+
+/* 対応表 */
+.maps {
+  display: grid;
+  gap: 10px;
+}
+.mapRow {
+  display: grid;
+  grid-template-columns: 64px 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.mapFrom {
+  padding: 10px 0;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--f-heading);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.3;
+  text-align: center;
+}
+.mapArrow {
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+.mapTo {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0 6px 12px;
+  border-left: 2px solid var(--mumu-blue);
+}
+.mapTo .colName {
+  font-size: 16px;
+}
+
+/* 系統 */
+.fam {
+  display: grid;
+  gap: 16px;
+}
+.famGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 2px solid var(--mumu-blue);
+}
+.famName {
+  display: flex;
+  flex-direction: column;
+}
+.famKids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 14px;
+  border-left: 2px solid var(--mumu-blue);
+}
+.famKid {
+  padding: 2px 10px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-pale);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 段（山の形） */
+.tiers {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+}
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: var(--w);
+  padding: 14px 14px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-pale);
+  text-align: center;
+}
+.tier + .tier {
+  margin-top: -2px;
+}
+.tier[data-top] {
+  background: #c8c8ff;
+}
+.tierRange {
+  display: block;
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- 段2 第3弾（2026-11-29） ---------- */
+/* 目盛りの上の空きは、基準の札を乗せるときだけ */
+.scale:not([data-base]) {
+  padding-top: 0;
+}
+.intro {
+  margin: -10px 0 18px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-indent: 0;
+}
+.tlItem .pill {
+  align-self: flex-start;
+  margin-bottom: 2px;
+}
+
+/* 表 */
+.tbl {
+  display: grid;
+  /* 行の項目名は、なるべく1行に収まる幅をとる */
+  grid-template-columns: minmax(58px, max-content) repeat(var(--n), minmax(0, 1fr));
+  gap: 4px;
+}
+.tblHead {
+  padding: 8px 4px;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--f-heading);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.4;
+  text-align: center;
+}
+.tblLabel {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.tblCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px;
+  background: var(--mumu-pale);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* 問いと選び方 */
+.chRow + .chRow {
+  margin-top: 18px;
+}
+.chRow .shareName {
+  padding-top: 10px;
+  border-top: 2px solid var(--mumu-blue);
+}
+.chOpts {
+  display: grid;
+  gap: 8px;
+}
+.chOpt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--mumu-blue);
+}
+
+/* 確かめる順 */
+.ckItem {
+  padding: 14px 14px 12px;
+  border: 2px solid var(--mumu-blue);
+}
+.ckQ {
+  margin: 0 0 10px;
+  font-family: var(--f-heading);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.5;
+  text-indent: 0;
+}
+.ckYes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--mumu-pale);
+}
+.ckYes[data-warn] .colStrong {
+  color: #d4380a;
+}
+.ckTag {
+  padding: 0 8px;
+  border: 2px solid currentColor;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.ckText {
+  display: flex;
+  flex-direction: column;
+}
+.ckNo {
+  margin: 6px 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-indent: 0;
+}
+
+/* 時間配分（スマホ: 時刻｜中身 の表） */
+.sch {
+  display: grid;
+  gap: 6px;
+}
+.schItem {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.schAt,
+.schEnd {
+  font-family: var(--f-display);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.schBox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-pale);
+}
+.schBox .stepName {
+  font-size: 15px;
+}
+.schBox .stepSub {
+  font-size: 12px;
+}
+
+/* ---------- 段2 第7弾（2026-11-29） ---------- */
+/* 水準の線と棒 */
+.lvLegend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  text-indent: 0;
+}
+.lvLegendLine {
+  width: 28px;
+  border-top: 2px dashed var(--mumu-blue);
+}
+.lvGroups {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 16px;
+}
+.lvTitle {
+  margin: 0 0 8px;
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.4;
+  text-align: center;
+  text-indent: 0;
+}
+.lvPlot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18%;
+  height: 140px;
+  border-bottom: 2px solid var(--mumu-blue);
+}
+.lvLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--lv);
+  border-top: 2px dashed var(--mumu-blue);
+}
+.lvBar {
+  display: flex;
+  align-items: flex-end;
+  width: 28%;
+  height: 100%;
+}
+.lvBar span {
+  display: block;
+  width: 100%;
+  border: 2px solid var(--mumu-blue);
+  border-bottom: 0;
+}
+.lvLabels {
+  display: flex;
+  justify-content: center;
+  gap: 4%;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.lvLabels span {
+  width: 46%;
+}
+.lvFoot {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-indent: 0;
+}
+/* つまみ */
+.dlRow + .dlRow {
+  margin-top: 16px;
+}
+.dlRow .shareName {
+  margin-bottom: 6px;
+}
+.dlTrack {
+  display: block;
+  height: 10px;
+  background: linear-gradient(to right, var(--mumu-pale), var(--mumu-blue));
+}
+.dlEnds {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  text-indent: 0;
+}
+.dlEnds strong {
+  font-weight: 700;
+  text-align: right;
+}
+
+/* ---------- 段2 第6弾（2026-11-29） ---------- */
+.convergeSub {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-indent: 0;
+}
+.defs {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  border-top: 2px solid var(--mumu-blue);
+}
+.defK,
+.defV {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mumu-pale);
+  line-height: 1.5;
+}
+.defK {
+  padding-right: 16px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.defV {
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+/* ---------- 段2 第5弾（2026-11-29） ---------- */
+.dotBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 52px;
+}
+.dot {
+  display: block;
+  border-radius: 50%;
+}
+.cols[data-m="1"] > .col:has(> .dotBox) {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+/* ---------- 段2 第4弾（2026-11-29） ---------- */
+.legendLine {
+  display: inline-block;
+  width: 28px;
+}
+/* 3×3の区分け */
+.g3Y {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-indent: 0;
+}
+.g3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas:
+    ". t ."
+    "l c r"
+    ". b .";
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-left: 2px solid var(--mumu-blue);
+  border-bottom: 2px solid var(--mumu-blue);
+}
+.g3Edge {
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+}
+.g3Edge[data-k="t"] {
+  grid-area: t;
+}
+.g3Edge[data-k="b"] {
+  grid-area: b;
+}
+.g3Side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+.g3Side[data-k="l"] {
+  grid-area: l;
+}
+.g3Side[data-k="r"] {
+  grid-area: r;
+}
+.g3Center {
+  grid-area: c;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 8px;
+  border: 2px dashed var(--mumu-blue);
+  background: var(--mumu-pale);
+  text-align: center;
+}
+.g3Center .colName {
+  font-size: 15px;
+}
+.g3X {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  text-indent: 0;
+}
+
+/* 軸の上の範囲 */
+.rgPlot {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding-top: 26px;
+}
+.rgRow {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.rgLabel {
+  font-family: var(--f-heading);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 22px;
+}
+.rgTrack {
+  position: relative;
+  display: block;
+  min-height: 46px;
+  background: linear-gradient(var(--mumu-pale), var(--mumu-pale)) 0 0 / 100% 22px no-repeat;
+}
+.rgBar {
+  position: absolute;
+  top: 0;
+  height: 22px;
+  background: var(--mumu-blue);
+}
+.rgText {
+  position: absolute;
+  top: 26px;
+  left: var(--from);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.rgAxis {
+  position: relative;
+  display: block;
+  height: 24px;
+  border-top: 2px solid var(--mumu-blue);
+}
+.rgTick {
+  position: absolute;
+  top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.rgTick[data-e="s"] {
+  transform: none;
+}
+.rgTick[data-e="e"] {
+  transform: translateX(-100%);
+}
+/* 縦の点線は、帯の列（ラベルの列 --lab のぶん右へずらす）の中の --a（0〜1）の位置に引く */
+.rgPlot {
+  --lab: 60px;
+}
+.rgMarker,
+.rgMarkerLabel {
+  position: absolute;
+  left: calc(var(--lab) + (100% - var(--lab)) * var(--a));
+}
+.rgMarker {
+  top: 18px;
+  bottom: 24px;
+  border-left: 2px dashed #8a5a2b;
+  pointer-events: none;
+}
+.rgMarkerLabel {
+  top: 0;
+  color: #8a5a2b;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-12px);
+}
+
+@media (min-width: 900px) {
+  .title {
+    margin-bottom: 26px;
+    font-size: 20px;
+  }
+  .note {
+    font-size: 14px;
+  }
+  .scaleSwatch {
+    height: 56px;
+  }
+  .scaleLabel {
+    font-size: 28px;
+  }
+  .scaleEnds {
+    font-size: 14px;
+  }
+  /* PC: 名前｜マス｜量 を1行に */
+  .unitRow {
+    grid-template-columns: 76px 1fr 150px;
+    grid-template-areas: "label track value";
+    align-items: center;
+    gap: 20px;
+  }
+  .unitValue {
+    font-size: 30px;
+    text-align: right;
+  }
+  .cups {
+    gap: 28px;
+  }
+  .cupWindow {
+    width: 120px;
+  }
+  .cupName {
+    font-size: 19px;
+  }
+  .cupValue {
+    font-size: 28px;
+  }
+  .cupSub {
+    font-size: 13px;
+  }
+  /* 比べる・分かれ道: PC は列を横に並べる */
+  .cols,
+  .cols[data-m="1"] {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 24px;
+  }
+  .cols[data-m="1"] > .col:has(> .drawing, > .foam) {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  /* list: PC でも1列のまま「絵｜文」 */
+  .cols[data-list] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .cols[data-list] > .col:has(> .drawing) {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+  }
+  .cols[data-list] > .col > .drawing {
+    margin: 0;
+  }
+  .cols[data-m="1"] > .col > .drawing {
+    margin-bottom: 6px;
+  }
+  .colName {
+    font-size: 18px;
+  }
+  .colLines,
+  .colStrong {
+    font-size: 14px;
+  }
+  .noteStrong {
+    font-size: 15px;
+  }
+  .legend {
+    font-size: 14px;
+  }
+  /* 手順: PC は同じ幅で左から右へ。間に矢印 */
+  .steps {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    column-gap: 26px;
+  }
+  .step {
+    position: relative;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "no"
+      "name"
+      "sub";
+    row-gap: 8px;
+    padding: 14px 0 0;
+    border-bottom: 0 !important;
+    text-align: left;
+  }
+  .stepNo {
+    font-size: 30px;
+  }
+  .step:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 18px;
+    right: -20px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .factors {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 14px;
+  }
+  /* 1本の軸: PC は横の軸。名前は上下交互に置いて重ならないようにする */
+  .spec {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "axis axis"
+      "s e";
+  }
+  .specEnd[data-end="s"] {
+    grid-area: s;
+  }
+  .specEnd[data-end="e"] {
+    grid-area: e;
+    text-align: right;
+  }
+  .specAxis,
+  .spec[data-n="2"] .specAxis {
+    grid-area: axis;
+    height: 22px;
+    margin: 64px 0 64px;
+  }
+  .spec[data-n="2"] .specAxis {
+    margin: 0 0 64px;
+  }
+  .specBand {
+    inset: 0;
+    width: auto;
+    background: linear-gradient(to right, var(--stops));
+  }
+  .specPt {
+    top: 50%;
+    left: var(--at);
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -50%);
+  }
+  .specPt .specText {
+    position: absolute;
+    left: 50%;
+    width: max-content;
+    max-width: 200px;
+    padding: 0;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+  .specPt[data-side="a"] .specText {
+    bottom: calc(100% + 14px);
+  }
+  .specPt[data-side="b"] .specText,
+  .spec[data-n="2"] .specPt .specText {
+    top: calc(100% + 14px);
+    bottom: auto;
+  }
+  .specPt[data-edge="s"] .specText {
+    left: -8px;
+    text-align: left;
+    transform: none;
+  }
+  .specPt[data-edge="e"] .specText {
+    left: auto;
+    right: -8px;
+    text-align: right;
+    transform: none;
+  }
+  .specDot {
+    width: 20px;
+    height: 20px;
+  }
+  .specName {
+    font-size: 17px;
+  }
+  .specSub {
+    font-size: 13px;
+  }
+  /* 2本の軸の地図: PC は横長に */
+  .mxPlot {
+    aspect-ratio: 16 / 10;
+  }
+  .mxLabel,
+  .mxX {
+    font-size: 13px;
+  }
+  /* 断面: PC は絵と説明を左右に */
+  .rings {
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: center;
+    gap: 36px;
+  }
+  .ringArt {
+    width: 100%;
+  }
+  .layerItems {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 28px;
+  }
+  .layerItem {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .layerText {
+    align-items: center;
+  }
+  .layerWindow {
+    width: 120px;
+  }
+  .shareCells {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .capWrap {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .capGauge {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+}
+
+/* 段2（2026-11-29 追加分）の PC */
+@media (min-width: 900px) {
+  .noteWarn {
+    font-size: 14px;
+  }
+  .scaleDotBox {
+    height: 56px;
+  }
+  .scaleLabel[data-jp] {
+    font-size: 20px;
+  }
+  .scaleSub {
+    font-size: 13px;
+  }
+  .pinText {
+    font-size: 13px;
+  }
+  .barRow {
+    grid-template-columns: 190px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+  .barTrack {
+    height: 18px;
+  }
+  /* 行ごとに左から右へ。名前は行の頭に1行で */
+  .flows {
+    grid-template-columns: repeat(var(--s), minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    gap: 10px 22px;
+  }
+  .flowName {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+  }
+  .flowName:first-child {
+    margin-top: 0;
+  }
+  .flowStep:not([data-last])::after {
+    content: "→";
+    top: 50%;
+    left: 100%;
+    width: 22px;
+    text-align: center;
+    transform: translateY(-50%);
+  }
+  /* 足し算: PC は「A ＋ B」を横に、その下に「＝ 結果」 */
+  .sum {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px 16px;
+  }
+  .sum > .sumOp {
+    align-self: center;
+  }
+  .sum > .sumOp:nth-last-child(2),
+  .sumResult {
+    grid-column: 1 / -1;
+  }
+  .sumPart {
+    justify-content: center;
+  }
+  /* 年表: PC は横の線。点の下に年と出来事 */
+  .tl {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 16px;
+    padding: 28px 0 0;
+    background: linear-gradient(var(--mumu-blue), var(--mumu-blue)) 0 7px / 100% 2px no-repeat;
+  }
+  .tlDot {
+    top: -28px;
+    left: 0;
+  }
+  .parts[data-side] {
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: center;
+    gap: 36px;
+  }
+  .parts:not([data-side]) .partList {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .partName {
+    font-size: 16px;
+  }
+  .pivot {
+    gap: 20px;
+  }
+  .pivotDir {
+    font-size: 19px;
+  }
+  .mapRow {
+    grid-template-columns: 96px 28px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .fam {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 24px;
+  }
+  .tier {
+    padding: 18px 20px;
+  }
+}
+
+/* 段2 第3弾の PC */
+@media (min-width: 900px) {
+  .intro {
+    font-size: 14px;
+  }
+  .partList[data-pc="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .tbl {
+    grid-template-columns: minmax(92px, max-content) repeat(var(--n), minmax(0, 1fr));
+    gap: 6px;
+  }
+  .tblHead {
+    font-size: 16px;
+  }
+  .tblLabel,
+  .tblCell {
+    font-size: 14px;
+  }
+  .chOpts {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 16px;
+  }
+  .ckItem {
+    padding: 16px 20px 14px;
+  }
+  .ckQ {
+    font-size: 17px;
+  }
+  /* 時間配分: PC は横の帯。時刻は箱の下の左端、最後の時刻は右端 */
+  .sch {
+    position: relative;
+    display: flex;
+    gap: 0;
+    padding-bottom: 28px;
+  }
+  .schItem {
+    flex: var(--w) 1 0;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 0;
+  }
+  .schItem + .schItem .schBox {
+    border-left: 0;
+  }
+  .schAt {
+    position: absolute;
+    bottom: 0;
+    font-size: 15px;
+  }
+  .schItem {
+    position: relative;
+  }
+  .schItem .schAt {
+    bottom: -28px;
+    left: 0;
+  }
+  .schBox {
+    height: 100%;
+  }
+  .schEnd {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-size: 15px;
+  }
+}
+
+/* 段2 第4弾の PC */
+@media (min-width: 900px) {
+  .g3Y,
+  .g3X {
+    font-size: 13px;
+  }
+  .g3 {
+    gap: 12px;
+    padding: 14px;
+  }
+  .g3Edge {
+    font-size: 16px;
+  }
+  .rgPlot {
+    --lab: 72px;
+  }
+  .rgRow {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .rgText,
+  .rgTick,
+  .rgMarkerLabel {
+    font-size: 13px;
+  }
+}
+
+/* 段2 第5弾の PC */
+@media (min-width: 900px) {
+  .cols[data-m="1"] > .col:has(> .dotBox) {
+    display: flex;
+    gap: 6px;
+  }
+  /* 手順を4つずつ折り返すとき、行の最後の矢印は出さない */
+  .steps[data-wrap="4"] .step:nth-child(4n)::after {
+    content: none;
+  }
+}
