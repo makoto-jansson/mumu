@@ -34,7 +34,7 @@ export function scale(o: {
   // dot: 色の帯の代わりに、その大きさ（px）の丸を置く（挽き目の粒の大きさなど）
   steps: { label: string; color: string; sub?: string; dot?: number }[];
   base?: { from: number; to: number; label: string }; // 0始まりの段の番号（両端を含む）
-  ends: [string, string];
+  ends?: [string, string];
   note?: string;
 }): string {
   const n = o.steps.length;
@@ -53,7 +53,7 @@ export function scale(o: {
     : "";
   return `<div class="${f.fig}">${title(o.title)}
 <div class="${f.scale}" style="--n:${n}"${o.base ? ' data-base=""' : ""}>${base}<div class="${f.scaleSteps}">${cells}</div></div>
-<p class="${f.scaleEnds}"><span>← ${esc(o.ends[0])}</span><span>${esc(o.ends[1])} →</span></p>${note(o.note)}</div>`;
+${o.ends ? `<p class="${f.scaleEnds}"><span>← ${esc(o.ends[0])}</span><span>${esc(o.ends[1])} →</span></p>` : ""}${note(o.note)}</div>`;
 }
 
 // ---------- 量の比べ（1マスを単位にして、何マスぶんかで量を見せる） ----------
@@ -126,7 +126,7 @@ export function drawing(
   const pins = (o.pins ?? [])
     .map((p) => {
       const pos = `left:${(((p.x - vx) / vw) * 100).toFixed(2)}%;top:${(((p.y - vy) / vh) * 100).toFixed(2)}%`;
-      if (p.no) return `<span class="${f.pin}" style="${pos}">${esc(p.no)}</span>`;
+      if (p.no) return `<span class="${f.pin}" style="${pos}${p.color ? `;background:${p.color}` : ""}">${esc(p.no)}</span>`;
       const color = p.color ? `;color:${p.color}` : "";
       return `<span class="${f.pinText}" data-a="${p.align ?? "middle"}" style="${pos}${color}">${esc(p.text ?? "")}</span>`;
     })
@@ -186,14 +186,16 @@ export function steps(o: {
   note?: string;
   warn?: string;
   goal?: string; // 手順の先にあるもの（札で出す）
+  noteStrong?: string;
+  pcCols?: number; // PC で1行に並べる数（多いときは折り返す）
 }): string {
   const items = o.items
     .map(
       (it, i) =>
-        `<div class="${f.step}"><span class="${f.stepNo}">${String(i + 1).padStart(2, "0")}</span><span class="${f.stepName}">${esc(it.name)}</span>${it.sub ? `<span class="${f.stepSub}">${esc(it.sub)}</span>` : ""}</div>`
+        `<div class="${f.step}"><span class="${f.stepNo}">${String(i + 1).padStart(2, "0")}</span><span class="${f.stepName}">${esc(it.name)}</span>${it.sub ? `<span class="${f.stepSub}">${esc(it.sub).replace(/\n/g, "<br>")}</span>` : ""}</div>`
     )
     .join("");
-  return `<div class="${f.fig}">${title(o.title)}<div class="${f.steps}" style="--n:${o.items.length}">${items}</div>${o.goal ? `<div class="${f.convergeArrow}" aria-hidden="true">↓</div><p class="${f.convergeResult}"><span class="${f.pill}">${esc(o.goal)}</span></p>` : ""}${note(o.note)}${warn(o.warn)}</div>`;
+  return `<div class="${f.fig}">${title(o.title)}<div class="${f.steps}" style="--n:${Math.min(o.items.length, o.pcCols ?? 99)}"${o.pcCols ? ` data-wrap="${o.pcCols}"` : ""}>${items}</div>${o.goal ? `<div class="${f.convergeArrow}" aria-hidden="true">↓</div><p class="${f.convergeResult}"><span class="${f.pill}">${esc(o.goal)}</span></p>` : ""}${o.noteStrong ? `<p class="${f.noteStrong}">${esc(o.noteStrong)}</p>` : ""}${note(o.note)}${warn(o.warn)}</div>`;
 }
 
 // ---------- 要素が集まって結果になる（4つの要素 → 結果） ----------
@@ -360,7 +362,7 @@ const paren = (t: string) => {
 // 段の数はどの行も同じにすること（スマホで横の段がそろうように）
 export function flows(o: {
   title?: string;
-  rows: { name: string; steps: { name: string; hot?: boolean }[] }[];
+  rows: { name: string; steps: { name: string; sub?: string; hot?: boolean }[] }[];
   noteStrong?: string;
   note?: string;
 }): string {
@@ -372,7 +374,7 @@ export function flows(o: {
         r.steps
           .map(
             (st, i) =>
-              `<span class="${f.flowStep}"${st.hot ? ' data-hot=""' : ""}${i === r.steps.length - 1 ? ' data-last=""' : ""}>${paren(st.name)}</span>`
+              `<span class="${f.flowStep}"${st.hot ? ' data-hot=""' : ""}${i === r.steps.length - 1 ? ' data-last=""' : ""}>${paren(st.name)}${st.sub ? `<small>${esc(st.sub)}</small>` : ""}</span>`
           )
           .join("")
     )
@@ -496,12 +498,12 @@ export function family(o: {
 }
 
 // ---------- 段（上ほど狭い山の形。標高の帯など。上の段から並べる） ----------
-export function tiers(o: { title?: string; rows: { name: string; range: string; sub?: string }[]; note?: string }): string {
+export function tiers(o: { title?: string; rows: { name: string; range?: string; sub?: string }[]; note?: string }): string {
   const n = o.rows.length;
   const rows = o.rows
     .map(
       (r, i) =>
-        `<div class="${f.tier}" style="--w:${Math.round(100 - ((n - 1 - i) * 36) / Math.max(1, n - 1))}%"${i === 0 ? ' data-top=""' : ""}><span class="${f.colName}">${esc(r.name)}<span class="${f.tierRange}">${esc(r.range)}</span></span>${r.sub ? `<span class="${f.colLines}">${esc(r.sub)}</span>` : ""}</div>`
+        `<div class="${f.tier}" style="--w:${Math.round(100 - ((n - 1 - i) * 36) / Math.max(1, n - 1))}%"${i === 0 ? ' data-top=""' : ""}><span class="${f.colName}">${esc(r.name)}${r.range ? `<span class="${f.tierRange}">${esc(r.range)}</span>` : ""}</span>${r.sub ? `<span class="${f.colLines}">${esc(r.sub)}</span>` : ""}</div>`
     )
     .join("");
   return `<div class="${f.fig}">${title(o.title)}<div class="${f.tiers}">${rows}</div>${note(o.note)}</div>`;
@@ -606,3 +608,7 @@ export function ranges(o: {
     : "";
   return `<div class="${f.fig}">${title(o.title)}<div class="${f.rg}"><div class="${f.rgPlot}">${marker}${rows}<div class="${f.rgRow}"><span class="${f.rgLabel}"></span><span class="${f.rgAxis}">${ticks}</span></div></div></div>${note(o.note)}</div>`;
 }
+
+// ---------- 大きさで見せる丸（豆の大きさの等級など。比べるの visual に使う） ----------
+export const dot = (size: number, color: string = COFFEE[2]) =>
+  `<span class="${f.dotBox}" aria-hidden="true"><span class="${f.dot}" style="width:${size}px;height:${size}px;background:${color}"></span></span>`;

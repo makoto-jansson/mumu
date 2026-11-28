@@ -18,6 +18,7 @@ import {
   compare,
   converge,
   cups,
+  dot,
   drawing,
   family,
   flows,
@@ -1785,6 +1786,487 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
             { name: "豆・焙煎度", sub: "好みの方向へ" },
           ],
           note: "動かすのは一度に1つ。変えた数字はメモに残す",
+        }),
+    },
+  },
+  // ===== 2026-11-29 第5弾（産地の記事） =====
+  // 地図は元の図から輪郭だけを切り出し、産地の点に番号を重ねて、名前は下に並べる。
+  // 横棒の長さは元の図の棒の長さ（帯に対する割合）。コーヒーそのものの味（チョコ・ナッツ・キャラメル・コク・苦味）だけ茶色
+
+  // ---------- エチオピア ----------
+  "ethiopia-coffee": {
+    0: {
+      guard: "エチオピアの主な産地の位置関係",
+      html: (orig) =>
+        parts({
+          art: drawing(orig, {
+            viewBox: "80 24 488 252",
+            keep: noText,
+            pins: [
+              { x: 470, y: 150, no: "1" },
+              { x: 205, y: 150, no: "2" },
+              { x: 315, y: 205, no: "3" },
+              { x: 270, y: 228, no: "4" },
+              { x: 372, y: 226, no: "5" },
+            ],
+          }),
+          cols: 2,
+          pcCols: 2,
+          items: [
+            { no: "1", name: "ハラー", desc: "東部・ナチュラル中心" },
+            { no: "2", name: "リム／ジンマ", desc: "西部" },
+            { no: "3", name: "シダモ" },
+            { no: "4", name: "イルガチェフェ" },
+            { no: "5", name: "グジ" },
+          ],
+          noteStrong: "南部——華やかな香りで知られる産地が集まる",
+          notes: ["エチオピア（模式図・位置は目安）"],
+        }),
+    },
+    1: {
+      guard: "精製の違いで、同じ産地でも味の方向が変わります",
+      html: () =>
+        compare({
+          items: [
+            { name: "ウォッシュド（水洗式）", lines: ["果肉を除いて洗い、乾かす", "コーヒーの実 → 洗って乾燥"], strong: ["クリーン／花・柑橘・紅茶"] },
+            { name: "ナチュラル（乾燥式）", lines: ["実をつけたまま天日で乾かす", "実ごと乾燥 → 甘みが移る"], strong: ["甘い／ベリー・完熟果実"] },
+          ],
+          mobileCols: 1,
+        }),
+    },
+    2: {
+      guard: "mumuのシダモ（浅煎り）に感じるフレーバー",
+      html: () =>
+        bars({
+          title: "エチオピア シダモ（浅煎り）のフレーバー",
+          rows: [
+            { label: "柑橘（グレープフルーツ）", value: 90.5, color: "var(--mumu-blue)" },
+            { label: "花（ベルガモット）", value: 82.1, color: "var(--mumu-blue)" },
+            { label: "果実（アプリコット・グァバ）", value: 76.2, color: "#4343fe" },
+            { label: "優しい甘み", value: 71.4, color: "#4343fe" },
+            { label: "明るい酸", value: 85.7, color: "var(--mumu-blue)" },
+          ],
+          note: "※ mumuの焙煎での傾向。強さは相対的な目安で、数値化した測定値ではありません。",
+        }),
+    },
+  },
+
+  // ---------- ケニア ----------
+  "kenya-coffee": {
+    0: {
+      guard: "ケニアの主な産地の位置関係",
+      html: (orig) =>
+        parts({
+          art: drawing(orig, {
+            viewBox: "76 28 498 250",
+            keep: noText,
+            pins: [
+              { x: 376, y: 84, text: "ケニア山" },
+              { x: 330, y: 150, no: "1" },
+              { x: 392, y: 158, no: "2" },
+              { x: 348, y: 188, no: "3" },
+              { x: 418, y: 192, no: "4" },
+              { x: 300, y: 212, no: "5" },
+              { x: 170, y: 175, no: "6" },
+            ],
+          }),
+          cols: 2,
+          items: [
+            { no: "1", name: "ニエリ" },
+            { no: "2", name: "キリニャガ" },
+            { no: "3", name: "ムランガ" },
+            { no: "4", name: "エンブ" },
+            { no: "5", name: "キアンブ" },
+            { no: "6", name: "キシイ", desc: "西部" },
+          ],
+          noteStrong: "中央高地——ケニア山の火山性土壌で育つ産地が集まる",
+          notes: ["ケニア（模式図・位置は目安）"],
+        }),
+    },
+    1: {
+      guard: "鮮やかな酸と果実感が前に出やすく",
+      html: () =>
+        bars({
+          title: "ケニアの風味の傾向",
+          rows: [
+            { label: "鮮やかな酸", value: 94.1, color: "var(--mumu-blue)" },
+            { label: "カシス（黒すぐり）", value: 85.9, color: "#4343fe" },
+            { label: "ベリーの果実感", value: 80.5, color: "#4343fe" },
+            { label: "トマトのような旨み", value: 52.4, color: "#d4380a" },
+            { label: "味の複雑さ", value: 90.7, color: "var(--mumu-blue)" },
+          ],
+        }),
+    },
+    2: {
+      guard: "ケニア式の精製の一例",
+      html: () =>
+        steps({
+          title: "ケニア式ダブルウォッシュド（一例）",
+          pcCols: 4,
+          items: [
+            { name: "収穫" },
+            { name: "果肉除去" },
+            { name: "一次発酵", sub: "（乾式）" },
+            { name: "水洗" },
+            { name: "清水に浸す", sub: "（ソーキング）" },
+            { name: "再度の水洗" },
+            { name: "アフリカンベッドで", sub: "ゆっくり天日乾燥" },
+          ],
+          note: "発酵と水洗を分け、清水に浸す工程が、澄んだ酸の一因とされます",
+        }),
+    },
+    3: {
+      guard: "ケニアの等級は「豆の大きさ」の区分",
+      html: () =>
+        compare({
+          title: "等級＝豆の大きさ（ふるいで選別）",
+          intro: "大きなふるいの網目から順に落として選別する",
+          items: [
+            { visual: dot(40), name: "AA", lead: "大粒", lines: ["スクリーン約17〜18"] },
+            { visual: dot(32), name: "AB", lead: "中粒", lines: ["スクリーン約15〜16"] },
+            { visual: dot(30), name: "PB", lead: "丸い豆", lines: ["ピーベリー"] },
+          ],
+          note: "大きさ≠味の良し悪し",
+          noteStrong: true,
+        }),
+    },
+  },
+
+  // ---------- コロンビア ----------
+  "colombia-coffee": {
+    0: {
+      guard: "酸・甘み・コクが近い高さで並び",
+      html: () =>
+        bars({
+          title: "コロンビアの風味の傾向",
+          rows: [
+            { label: "きれいな酸（柑橘・りんご）", value: 77.3, color: "var(--mumu-blue)" },
+            { label: "甘み（キャラメル・ナッツ）", value: 81.1, color: COFFEE[2] },
+            { label: "バランスの良さ", value: 90, color: "var(--mumu-blue)" },
+            { label: "コク（中くらい）", value: 60, color: COFFEE[2] },
+            { label: "苦味（控えめ）", value: 35.1, color: "#8282fe" },
+          ],
+        }),
+    },
+    1: {
+      guard: "アンデス沿いに広がる主な産地",
+      html: (orig) =>
+        parts({
+          art: drawing(orig, {
+            viewBox: "120 20 388 280",
+            keep: noText,
+            maxWidth: 420,
+            pins: [
+              { x: 236, y: 120, text: "アンデス山脈", align: "end", color: "#8a5a2b" },
+              { x: 300, y: 108, no: "1" },
+              { x: 320, y: 168, no: "2" },
+              { x: 322, y: 205, no: "3" },
+              { x: 286, y: 235, no: "4" },
+              { x: 300, y: 262, no: "5" },
+            ],
+          }),
+          cols: 2,
+          pcCols: 2,
+          items: [
+            { no: "1", name: "アンティオキア", desc: "中部" },
+            { no: "2", name: "トリマ" },
+            { no: "3", name: "ウイラ" },
+            { no: "4", name: "カウカ" },
+            { no: "5", name: "ナリーニョ" },
+          ],
+          notes: ["コロンビア（模式図・位置は目安）"],
+        }),
+    },
+    2: {
+      guard: "ウォッシュドは果肉を洗ってから乾かす",
+      html: () =>
+        steps({
+          title: "コロンビアで主流のウォッシュド（水洗式）",
+          items: [{ name: "収穫" }, { name: "果肉除去" }, { name: "発酵・水洗" }, { name: "乾燥" }, { name: "脱殻" }],
+          noteStrong: "果肉を洗い流すので、雑味が少なくクリーン",
+          note: "産地の酸と甘みが、そのまま素直に表れやすい",
+        }),
+    },
+    3: {
+      guard: "明るいシダモと重厚なマンデリンの",
+      // 位置は元の図の横位置（軸 70〜570 の中の割合）
+      html: () =>
+        spectrum({
+          title: "明るさ ↔ 重厚さ で見る位置関係",
+          ends: ["明るい・華やか", "重厚・どっしり"],
+          stops: `var(--mumu-blue), ${COFFEE[2]}`,
+          points: [
+            { at: 12, name: "シダモ（浅煎り）", sub: "柑橘・花・明るい酸" },
+            { at: 50, name: "コロンビア", sub: "酸と甘みのバランス", color: "#4343fe" },
+            { at: 88, name: "マンデリン（深煎り）", sub: "アーシー・重厚なコク", color: COFFEE[2] },
+          ],
+        }),
+    },
+  },
+
+  // ---------- ブラジル ----------
+  "brazil-coffee": {
+    0: {
+      guard: "ナッツやチョコの香ばしさと甘み",
+      html: () =>
+        bars({
+          title: "ブラジルコーヒーの風味の傾向",
+          rows: [
+            { label: "ナッツの香ばしさ", value: 89.3, color: COFFEE[2] },
+            { label: "チョコ・キャラメル", value: 83.9, color: COFFEE[1] },
+            { label: "甘み・まろやかさ", value: 80, color: "var(--mumu-blue)" },
+            { label: "コク（ボディ）", value: 74.9, color: "var(--mumu-blue)" },
+            { label: "酸味（控えめ）", value: 28, color: "#8282fe" },
+          ],
+          note: "※ 一般的に語られる傾向。強さは相対的な目安で、測定値ではありません。",
+        }),
+    },
+    1: {
+      guard: "ブラジルで多い二つの乾燥式",
+      html: () =>
+        compare({
+          items: [
+            { name: "ナチュラル（乾燥式）", lines: ["実をつけたまま天日で乾かす", "実ごと乾燥 → 甘みが移る"], strong: ["甘み・コクが強い／ナッツ・チョコ"] },
+            { name: "パルプドナチュラル", lines: ["果肉を除き粘液質を残して乾かす", "粘液を残し乾燥 → 甘さと澄み"], strong: ["甘さとクリーンさが両立しやすい"] },
+          ],
+          mobileCols: 1,
+        }),
+    },
+    2: {
+      guard: "ブラジルの主な産地の位置関係",
+      html: (orig) =>
+        parts({
+          art: drawing(orig, {
+            viewBox: "78 34 496 250",
+            keep: noText,
+            pins: [
+              { x: 250, y: 150, no: "1" },
+              { x: 300, y: 220, no: "2" },
+              { x: 400, y: 180, no: "3" },
+              { x: 430, y: 110, no: "4" },
+              { x: 470, y: 200, no: "5" },
+            ],
+          }),
+          cols: 1,
+          pcCols: 2,
+          items: [
+            { no: "1", name: "セラード・ミネイロ", desc: "内陸高原・均一で明快" },
+            { no: "2", name: "スルデミナス", desc: "南部・甘くまろやか" },
+            { no: "3", name: "モジアナ", desc: "山地・コク" },
+            { no: "4", name: "バイーア", desc: "北東・新興" },
+            { no: "5", name: "エスピリトサント" },
+          ],
+          notes: ["ブラジル南東部（模式図・位置は目安）。区分は流通上の目安で、境界は厳密なものではありません"],
+        }),
+    },
+    3: {
+      guard: "静かな土台があると",
+      html: () =>
+        tiers({
+          rows: [
+            { name: "まとまった一杯" },
+            { name: "華やかな酸／個性的な香り" },
+            { name: "土台：ブラジル", sub: "甘み・コク・低い酸" },
+          ],
+          note: "（イメージ図）",
+        }),
+    },
+  },
+
+  // ---------- グアテマラ ----------
+  "guatemala-coffee": {
+    0: {
+      guard: "火山性土壌と高地の寒暖差",
+      html: () =>
+        steps({
+          items: [
+            { name: "火山・高地", sub: "火山灰の土／大きな寒暖差" },
+            { name: "土と気候の働き", sub: "水はけがよい\nミネラルが豊か\n実がゆっくり熟す" },
+          ],
+          goal: "複雑な味わい（甘み・酸・コク）",
+        }),
+    },
+    1: {
+      guard: "甘い苦味と華やかな酸が同居しやすく",
+      html: () =>
+        bars({
+          title: "グアテマラの風味の傾向（中煎りの目安）",
+          rows: [
+            { label: "チョコレートの甘い苦味", value: 88.9, color: COFFEE[1] },
+            { label: "重厚なコク", value: 79.9, color: "var(--mumu-blue)" },
+            { label: "スパイス・ナッツの香ばしさ", value: 70.9, color: COFFEE[2] },
+            { label: "華やかな酸（柑橘・果実）", value: 68, color: "var(--mumu-blue)" },
+            { label: "後味のなめらかさ", value: 82, color: "var(--mumu-blue)" },
+          ],
+        }),
+    },
+    2: {
+      guard: "グアテマラの主な産地区分の位置関係",
+      html: (orig) =>
+        parts({
+          art: drawing(orig, {
+            viewBox: "48 54 550 222",
+            keep: noText,
+            pins: [
+              { x: 130, y: 132, no: "1" },
+              { x: 150, y: 200, no: "2" },
+              { x: 240, y: 188, no: "3" },
+              { x: 285, y: 150, no: "4" },
+              { x: 320, y: 185, no: "5", color: "#d4380a" },
+              { x: 360, y: 222, no: "6" },
+              { x: 400, y: 120, no: "7" },
+              { x: 500, y: 175, no: "8" },
+            ],
+          }),
+          cols: 2,
+          pcCols: 2,
+          items: [
+            { no: "1", name: "ウエウエテナンゴ" },
+            { no: "2", name: "サンマルコス" },
+            { no: "3", name: "アティトラン" },
+            { no: "4", name: "アカテナンゴ" },
+            { no: "5", name: "アンティグア" },
+            { no: "6", name: "フライハネス" },
+            { no: "7", name: "コバン" },
+            { no: "8", name: "ヌエボオリエンテ" },
+          ],
+          notes: ["赤=アンティグア（看板産地）／区分・境界は流通上の目安です", "グアテマラ（模式図・位置は目安）"],
+        }),
+    },
+    3: {
+      guard: "ウォッシュドは後味が澄み",
+      html: () =>
+        steps({
+          items: [{ name: "収穫" }, { name: "果肉除去" }, { name: "発酵・水洗" }, { name: "乾燥" }, { name: "生豆", sub: "クリーン" }],
+          note: "果肉を除いて洗うことで雑味が減り、産地本来の華やかさが素直に出る\n→ グアテマラの複雑さ・明るい酸が、澄んだ形で味わえる",
+        }),
+    },
+  },
+
+  // ---------- タンザニア ----------
+  "tanzania-coffee": {
+    0: {
+      guard: "タンザニアの主な産地の位置関係",
+      html: (orig) =>
+        parts({
+          art: drawing(orig, {
+            viewBox: "78 40 490 240",
+            keep: noText,
+            pins: [
+              { x: 464, y: 62, text: "キリマンジャロ山" },
+              { x: 440, y: 120, no: "1" },
+              { x: 250, y: 222, no: "2" },
+              { x: 150, y: 120, no: "3" },
+            ],
+          }),
+          cols: 1,
+          pcCols: 2,
+          items: [
+            { no: "1", name: "アルーシャ／モシ", desc: "北東部・山麓" },
+            { no: "2", name: "ムベヤ／ムボジ", desc: "南部高地" },
+            { no: "3", name: "ブコバ", desc: "ビクトリア湖畔" },
+          ],
+          noteStrong: "高原・火山のふもとに産地が点在する",
+          notes: ["タンザニア（模式図・位置は目安）"],
+        }),
+    },
+    1: {
+      guard: "AAは最も大きなクラス",
+      html: () =>
+        compare({
+          title: "スクリーンサイズによる等級（イメージ）",
+          items: [
+            { visual: dot(40), name: "AA", lines: ["最も大きい"] },
+            { visual: dot(34), name: "A", lines: ["大きい"] },
+            { visual: dot(28), name: "AB", lines: ["中くらい"] },
+            { visual: dot(28), name: "PB", lines: ["丸い豆（別枠）"] },
+          ],
+          note: "※ 大きさの等級で、味の優劣を直接示すものではありません。PBは形による区分です。",
+          mobileCols: 2,
+        }),
+    },
+    2: {
+      guard: "明るい酸とコクが前に出やすい",
+      html: () =>
+        bars({
+          title: "キリマンジャロの風味の傾向",
+          rows: [
+            { label: "明るい酸味", value: 90.8, color: "var(--mumu-blue)" },
+            { label: "柑橘（レモン・オレンジ）", value: 78.9, color: "var(--mumu-blue)" },
+            { label: "しっかりしたコク", value: 84.2, color: "var(--mumu-blue)" },
+            { label: "ベリー・果実の甘い香り", value: 60.5, color: "#4343fe" },
+            { label: "苦味（焙煎で変わる）", value: 44.7, color: COFFEE[2] },
+          ],
+        }),
+    },
+    3: {
+      guard: "ピーベリーは、実の中に1粒だけ",
+      html: (orig) =>
+        compare({
+          items: [
+            { visual: drawing(orig, { viewBox: "20 56 290 116", keep: noText }), name: "通常の豆（フラットビーン）", lines: ["平らな面を持つ豆が2粒"] },
+            { visual: drawing(orig, { viewBox: "330 56 290 116", keep: noText }), name: "ピーベリー（PB）", lines: ["1粒だけが丸く育つ"] },
+          ],
+          mobileCols: 2,
+        }),
+    },
+  },
+
+  // ---------- コスタリカ ----------
+  "costa-rica-coffee": {
+    0: {
+      guard: "ハニープロセスがコスタリカで育った背景",
+      html: () =>
+        steps({
+          items: [
+            { name: "ブラジル生まれの発想", sub: "パルプドナチュラル\n果肉を除き、ぬめりを残して乾かす" },
+            { name: "コスタリカの事情", sub: "水を守る規制が厳しい\n→ 水を使わない精製へ\n価格低迷で小さな農園が「自分の味」を探した" },
+            { name: "ハニープロセス", sub: "ホワイト→ブラックの細かな体系に発展\n農園の看板の味に" },
+          ],
+          noteStrong: "発想はブラジル、育てたのはコスタリカ——と語られることが多い流れです",
+        }),
+    },
+    1: {
+      guard: "ハニーの度合い",
+      html: () =>
+        scale({
+          title: "ハニーの度合い（残すぬめりの量で呼び分け）",
+          steps: [
+            // 色は元の図のグラデーションの4点（ぬめりの色）
+            { label: "ホワイト", color: "#f3eede" },
+            { label: "イエロー", color: "#e9d9a6" },
+            { label: "レッド", color: "#d98f6a" },
+            { label: "ブラック", color: "#6b4423" },
+          ],
+        }) +
+        compare({
+          items: [
+            { name: "← ぬめり：少なめ", lines: ["乾燥：速い", "味：クリーン・軽やか"] },
+            { name: "ぬめり：多め →", strong: ["乾燥：日陰でゆっくり", "味：甘み・コク・果実感"] },
+          ],
+          note: "境界は農園ごとの目安で、厳密な規格ではありません",
+          mobileCols: 2,
+        }),
+    },
+    2: {
+      guard: "共同精製とマイクロミルの違い",
+      html: () =>
+        flows({
+          rows: [
+            {
+              name: "従来：大きな工場に集めて精製",
+              steps: [{ name: "農家A・B・C" }, { name: "大きな精製工場", sub: "豆が混ざる" }, { name: "「地域の味」として出荷" }],
+            },
+            {
+              name: "マイクロミル：農園ごとに精製",
+              steps: [
+                { name: "農園A" },
+                { name: "自前の小さな精製所", sub: "ハニーの度合いも自分で決める" },
+                { name: "農園の味がそのまま残る", sub: "作り手をたどれる・精製の実験ができる" },
+              ],
+            },
+          ],
+          note: "2000年代に広がったこの動きは「マイクロミル革命」とも呼ばれるとされます",
         }),
     },
   },

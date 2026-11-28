@@ -1375,6 +1375,25 @@
   font-size: 12px;
 }
 
+/* ---------- 段2 第5弾（2026-11-29） ---------- */
+.dotBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 52px;
+}
+.dot {
+  display: block;
+  border-radius: 50%;
+}
+.cols[data-m="1"] > .col:has(> .dotBox) {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
 /* ---------- 段2 第4弾（2026-11-29） ---------- */
 .legendLine {
   display: inline-block;
@@ -1962,5 +1981,17 @@
   .rgTick,
   .rgMarkerLabel {
     font-size: 13px;
+  }
+}
+
+/* 段2 第5弾の PC */
+@media (min-width: 900px) {
+  .cols[data-m="1"] > .col:has(> .dotBox) {
+    display: flex;
+    gap: 6px;
+  }
+  /* 手順を4つずつ折り返すとき、行の最後の矢印は出さない */
+  .steps[data-wrap="4"] .step:nth-child(4n)::after {
+    content: none;
   }
 }
