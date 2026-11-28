@@ -1,6 +1,7 @@
-// ブランドOGP画像の生成（next/og）。
-// 指示書「og:imageはcup.pngベースで1200×630」に対応。
-// 文言はすべて手書き画像素材（tagline / mumu-script）を使うためフォント読込は不要。
+// ブランドOGP画像の生成（next/og・1200×630）。
+// 2026-11-29 v3（青×白）に作り直し: 青い地に、ヘッダーのロゴと同じ「白いアーチの窓に灯台の線画」＋白い手書きロゴ。
+// ★灯台の線画は色を変えない（窓の画像 public/og/og-arch.png は元の黒い線画を白い窓に入れただけ）。
+// 文言はすべて手書き画像素材（白に塗った版）を使うためフォント読込は不要。
 // ローカル画像は公式docs準拠で node:fs/promises により base64 data URI 化して埋め込む
 // （呼び出し側ルートで runtime="nodejs" を明示。edgeバンドルでの fs 解決不能を回避）。
 
@@ -15,14 +16,14 @@ async function dataUri(relPath: string, mime = "image/png"): Promise<string> {
 }
 
 export const OG_SIZE = { width: 1200, height: 630 };
-export const OG_ALT = "灯台の珈琲焙煎所 mumu — 感性が、ふと、戻ってくる場所";
+export const OG_ALT = "灯台の珈琲焙煎所 mumu";
 export const OG_CONTENT_TYPE = "image/png";
 
 export async function createBrandOg(): Promise<ImageResponse> {
-  const [cup, tagline, script] = await Promise.all([
-    dataUri("public/v2/cup.png"),
-    dataUri("public/v2/tagline.png"), // 灯台の珈琲焙煎所（401×47）
-    dataUri("public/v2/mumu-script.png"), // mumu 筆記体（611×100）
+  const [arch, tagline, script] = await Promise.all([
+    dataUri("public/og/og-arch.png"), // 白いアーチの窓＋灯台の線画（330×412）
+    dataUri("public/og/tagline-kasure-white.png"), // 灯台の珈琲焙煎所（401×47・白）
+    dataUri("public/og/mumu-script-white.png"), // mumu 筆記体（611×100・白。共有画像は縮小されるので細い版でなく元の太さ）
   ]);
 
   return new ImageResponse(
@@ -32,30 +33,20 @@ export async function createBrandOg(): Promise<ImageResponse> {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#f7f9f7",
+          gap: 72,
+          background: "#0404fe",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={cup} width={188} height={188} alt="" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={tagline}
-          width={300}
-          height={35}
-          alt=""
-          style={{ marginTop: 34 }}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={script}
-          width={396}
-          height={65}
-          alt=""
-          style={{ marginTop: 16 }}
-        />
+        <img src={arch} width={330} height={412} alt="" />
+        <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={tagline} width={420} height={49} alt="" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={script} width={500} height={82} alt="" />
+        </div>
       </div>
     ),
     { ...OG_SIZE }
