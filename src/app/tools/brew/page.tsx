@@ -122,24 +122,29 @@ export default async function BrewToolPage() {
               <div className={g.itemBody}>
                 <dl className={g.faq}>
                   {FAQ.map((f) => (
-                    <div key={f.q}>
-                      <dt>
-                        <span className={g.q} aria-hidden="true">
-                          Q.
+                    <div key={f.q} className={g.faqItem}>
+                      <dt className={g.faqQ}>
+                        <span className={g.faqMark} aria-hidden="true">
+                          Q
                         </span>
-                        <span className={g.question}>{f.q}</span>
+                        <span>{f.q}</span>
                       </dt>
-                      <dd>
-                        {f.a.includes("コーヒーの濃さを調整する方法") ? (
-                          <>
-                            粉の量はそのままに、湯量を20〜30mlずつ動かすのが簡単です。挽き目で直す方法は
-                            <Link href="/column/coffee-strength">コーヒーの濃さを調整する方法</Link>
-                            にまとめています。比率の考え方は
-                            <Link href="/column/coffee-water-ratio">コーヒーの粉と湯の比率</Link>へ。
-                          </>
-                        ) : (
-                          f.a
-                        )}
+                      <dd className={g.faqA}>
+                        <span className={g.faqMark} aria-hidden="true">
+                          A
+                        </span>
+                        <span className={g.faqAnswer}>
+                          {f.a.includes("コーヒーの濃さを調整する方法") ? (
+                            <>
+                              粉の量はそのままに、湯量を20〜30mlずつ動かすのが簡単です。挽き目で直す方法は
+                              <Link href="/column/coffee-strength">コーヒーの濃さを調整する方法</Link>
+                              にまとめています。比率の考え方は
+                              <Link href="/column/coffee-water-ratio">コーヒーの粉と湯の比率</Link>へ。
+                            </>
+                          ) : (
+                            f.a
+                          )}
+                        </span>
                       </dd>
                     </div>
                   ))}

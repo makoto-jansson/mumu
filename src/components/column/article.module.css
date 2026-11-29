@@ -644,9 +644,19 @@
   text-align: left !important;
 }
 
-/* 表（横にはみ出す表は、箱の中で横にすべらせる） */
+/* 表（横にはみ出す表は、箱の中で横にすべらせる）
+   スマホ幅では列が細くなりすぎて文字が縦に1文字ずつ並ぶので、列ごとに最小の幅を持たせ、
+   収まらない表は横スクロールにする。続きがあることは右端の影で知らせる（スクロールすると影が動く） */
 .tableWrap {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--mumu-white) 30%, transparent) left / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--mumu-white) 30%, transparent) right / 24px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--mumu-blue) 30%, transparent), transparent)
+      left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--mumu-blue) 30%, transparent), transparent)
+      right / 12px 100% no-repeat scroll;
 }
 .body table {
   width: 100%;
@@ -654,6 +664,17 @@
   font-size: 13px;
   line-height: 1.7;
   letter-spacing: 0;
+  /* 本文の両端そろえ・1文字単位の折り返しを表には持ち込まない */
+  text-align: left;
+  overflow-wrap: normal;
+  text-wrap: wrap;
+}
+/* セルは最小幅を持たせたうえで、語の切れ目（文節）で折り返す（「エチオピ／ア」のような切れ方を防ぐ。
+   word-break: auto-phrase は Chrome 系のみ。ほかのブラウザでは通常の折り返しになる） */
+.body th,
+.body td {
+  min-width: 8em;
+  word-break: auto-phrase;
 }
 .body th {
   padding: 11px 10px;
@@ -667,7 +688,6 @@
   color: var(--mumu-white);
 }
 .body td {
-  min-width: 6em;
   padding: 11px 10px;
   border-bottom: 2px solid var(--mumu-blue);
   vertical-align: top;

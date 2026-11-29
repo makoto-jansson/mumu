@@ -227,14 +227,19 @@ export default function GuidePage() {
           <Item id="faq" en="FAQ" title="よくある質問">
             <dl className={g.faq}>
               {FAQ.map((f) => (
-                <div key={f.q}>
-                  <dt>
-                    <span className={g.q} aria-hidden="true">
-                      Q.
+                <div key={f.q} className={g.faqItem}>
+                  <dt className={g.faqQ}>
+                    <span className={g.faqMark} aria-hidden="true">
+                      Q
                     </span>
-                    <span className={g.question}>{f.q}</span>
+                    <span>{f.q}</span>
                   </dt>
-                  <dd>{f.a}</dd>
+                  <dd className={g.faqA}>
+                    <span className={g.faqMark} aria-hidden="true">
+                      A
+                    </span>
+                    <span className={g.faqAnswer}>{f.a}</span>
+                  </dd>
                 </div>
               ))}
             </dl>

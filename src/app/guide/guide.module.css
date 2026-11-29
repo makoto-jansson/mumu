@@ -142,8 +142,7 @@
 .itemBody p {
   margin: 0;
 }
-.itemBody p,
-.faq dd {
+.itemBody p {
   text-align: justify;
   text-justify: inter-character;
 }
@@ -270,65 +269,98 @@
   }
 }
 
-/* よくある質問 */
+/* よくある質問 — 記事（components/column/article.module.css の .faq〜）と同じ「1問ずつの淡い青の箱＋Q・Aの丸印」。
+   記事側の見た目を変えたら、ここも合わせる（/tools/brew・/tools/shindan もこのクラスを使う） */
 .faq {
+  display: grid;
+  gap: 12px;
   margin: 0;
 }
-.faq div {
-  padding-block: 18px;
-  border-top: 2px solid var(--mumu-blue);
+.faqItem {
+  padding: 18px 18px 20px;
+  border-radius: 20px;
+  background: var(--mumu-pale);
 }
-.faq div:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-.faq div:last-child {
-  padding-bottom: 0;
-}
-.faq dt {
+.faqQ {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 12px;
-}
-.q {
-  flex: none;
-  width: 29px;
-  font-family: var(--f-display);
-  font-weight: 900;
-  font-size: 26px;
-  line-height: 1;
-  letter-spacing: 0;
-}
-.question {
+  margin: 0;
   font-family: var(--f-heading);
   font-weight: 900;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
 }
-.faq dd {
-  margin: 6px 0 0 41px;
-  font-size: 13px;
-  line-height: 1.8;
+/* Q・A の丸い印（Q＝青地に白、A＝白地に青） */
+.faqMark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: -1px;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 999px;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.faqA {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 2px solid var(--mumu-white);
+}
+.faqA .faqMark {
+  background: var(--mumu-white);
+  color: var(--mumu-blue);
+}
+.faqAnswer {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.9;
+  text-align: justify;
+  text-justify: inter-character;
+}
+.faqAnswer a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 @media (min-width: 900px) {
-  .faq div {
-    padding-block: 22px;
+  .faq {
+    gap: 16px;
   }
-  .faq dt {
-    gap: 20px;
+  .faqItem {
+    padding: 24px 28px 26px;
+    border-radius: 24px;
   }
-  .q {
-    width: 38px;
-    font-size: 34px;
+  .faqQ {
+    gap: 14px;
+    font-size: 18px;
+    line-height: 1.6;
   }
-  .question {
-    font-size: 20px;
-    letter-spacing: 0.02em;
+  .faqMark {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
   }
-  .faq dd {
-    margin: 8px 0 0 58px;
+  .faqA {
+    gap: 14px;
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+  .faqAnswer {
     font-size: 15px;
-    line-height: 1.85;
+    line-height: 1.95;
   }
 }
 
