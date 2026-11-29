@@ -24,7 +24,7 @@ const NOTE_URL = "https://note.com/mumu_coffee";
 export const metadata: Metadata = {
   title: "mumuのストーリー",
   description:
-    "「感性が、ふと、戻ってくるような珈琲を届けたい」灯台の珈琲焙煎所mumu（ムーム）のコンセプトとストーリー。",
+    "「感性が、ふと、戻ってくるような珈琲を届けたい」自家焙煎コーヒー豆のオンラインショップ、灯台の珈琲焙煎所mumu（ムーム）のコンセプトとストーリー。",
   openGraph: {
     title: "mumuのストーリー | 灯台の珈琲焙煎所mumu",
     description: "感性が、ふと、戻ってくるような珈琲を届けたい。",
@@ -158,7 +158,7 @@ export default async function AboutPage() {
             </h2>
             <div className={s.text}>
               <p>
-                灯台の珈琲焙煎所mumu（ムーム）は「感性が、ふと、戻ってくるような瞬間を届ける」をコンセプトに珈琲豆を焙煎しています。
+                灯台の珈琲焙煎所mumu（ムーム）は、自家焙煎コーヒー豆のオンラインショップです。「感性が、ふと、戻ってくるような瞬間を届ける」をコンセプトに珈琲豆を焙煎しています。
               </p>
               <Lines
                 lines={[

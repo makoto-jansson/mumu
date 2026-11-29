@@ -123,7 +123,9 @@ export default function Home({ beans = [], readings = [] }: { beans?: BeanView[]
               mumu（ムーム）のこと。
             </h2>
             <p className={h.aboutBody}>
-              mumuは、小さな焙煎機で、少しずつ豆を煎っているお店です。
+              mumuは、自家焙煎コーヒー豆のオンラインショップです。
+              <br className={h.brPc} />
+              小さな焙煎機で、少しずつ豆を煎っています。
               <br className={h.brPc} />
               香りや味のちがいに、ふと気づく。そんな小さな楽しみが、
               <br className={h.brPc} />
