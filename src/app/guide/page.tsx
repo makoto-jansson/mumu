@@ -7,6 +7,7 @@
 //    BASE側の条件を変えたら、ここも必ず合わせて直すこと（食い違うと信頼を損なう）。
 
 import type { Metadata } from "next";
+import { SITE_OG_IMAGES } from "@/lib/siteOg";
 import Link from "next/link";
 import SiteChrome from "@/components/site/SiteChrome";
 import Breadcrumbs from "@/components/site/Breadcrumbs";
@@ -25,7 +26,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION, url: `${BASE_URL}/guide` },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: `${BASE_URL}/guide`, images: SITE_OG_IMAGES },
   alternates: { canonical: `${BASE_URL}/guide` },
 };
 

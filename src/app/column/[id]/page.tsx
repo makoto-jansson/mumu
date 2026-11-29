@@ -6,6 +6,7 @@
 // 豆カードの組み直し・旧デザインの色の置き換え・表の横すべり）。原稿は書き換えない。
 
 import type { Metadata } from "next";
+import { SITE_OG_IMAGES } from "@/lib/siteOg";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       description,
       url: `${BASE_URL}/column/${id}`,
       type: "article",
-      images: post.eyecatch ? [{ url: post.eyecatch.url }] : undefined,
+      images: post.eyecatch ? [{ url: post.eyecatch.url }] : SITE_OG_IMAGES,
     },
   };
 }

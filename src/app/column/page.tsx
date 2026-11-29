@@ -6,6 +6,7 @@
 // SEO/AIO: カテゴリ分類・構造化データ(CollectionPage/ItemList/Breadcrumb)。microCMS「columns」を limit100 で全件取得。
 
 import type { Metadata } from "next";
+import { SITE_OG_IMAGES } from "@/lib/siteOg";
 import Link from "next/link";
 import Image from "next/image";
 import SiteChrome from "@/components/site/SiteChrome";
@@ -32,6 +33,7 @@ export const metadata: Metadata = {
     title: "コーヒーの読みもの一覧 | 灯台の珈琲焙煎所mumu",
     description: "コーヒーの基礎知識と産地・豆図鑑。焙煎度・挽き方・保存・淹れ方・産地の特徴を図解つきで解説。",
     url: `${BASE_URL}/column`,
+    images: SITE_OG_IMAGES,
   },
   alternates: { canonical: `${BASE_URL}/column` },
 };

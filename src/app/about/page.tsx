@@ -6,6 +6,7 @@
 //    2026-11-28 ユーザー判断で、プロフィールから音楽制作・瞑想アプリの話を外した（珈琲の話だけにする）。
 
 import type { Metadata } from "next";
+import { SITE_OG_IMAGES } from "@/lib/siteOg";
 import Image from "next/image";
 import Link from "next/link";
 import SiteChrome from "@/components/site/SiteChrome";
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
     title: "mumuのストーリー | 灯台の珈琲焙煎所mumu",
     description: "感性が、ふと、戻ってくるような珈琲を届けたい。",
     url: `${BASE_URL}/about`,
+    images: SITE_OG_IMAGES,
   },
   alternates: {
     canonical: `${BASE_URL}/about`,
