@@ -80,7 +80,8 @@ export const NODES: Record<NodeId, QNode> = {
     title: "香りの好みは？",
     note: "深煎りの香りで、惹かれるのは。",
     choices: [
-      { label: "土やハーブ", hint: "野性的", short: "土やハーブ", to: 5 },
+      // 「土」は選びにくいので、記事の「樹木」「濡れた森」から言い換え（2026-11-29 ユーザー判断）
+      { label: "木や森の香り", hint: "しっとり落ち着いた", short: "木や森の香り", to: 5 },
       { label: "ダークチョコやスパイス", short: "ダークチョコやスパイス", to: 6 },
     ],
   },
