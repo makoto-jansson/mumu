@@ -102,18 +102,25 @@ function steam(x: number, y: number, t: number): number {
   return v;
 }
 
-// 灯台の光：濃い夜の青に、まわる光の扇（中心ほど白い）と、下の海
+// 灯台の光：濃い夜の青に、回り続ける光の扇（中心ほど白い）と、下の海
+// 灯台のレンズは背中合わせに2つの光を出しながら一方向に回る。折り返して止まることはなく、
+// 1本が右へ抜けると、すぐ反対側の1本が回ってくる（2026-11-30「光はずっと動いていてほしい」）
+const BEAM_SPEED = 0.45; // 1秒あたりの回転（ラジアン）
 function beam(x: number, y: number, t: number): number {
+  const rot = t * BEAM_SPEED;
   if (y > 0.7) {
     const v = (y - 0.7) * 20 + 0.5 * Math.sin(x * 6 + t * 0.9);
     const f = v - Math.floor(v);
-    // 光の当たる海面（扇の真下）は線が細い
-    const lit = band(x - (0.5 + 0.35 * Math.sin(t * 0.55)), 0.08, 0.25);
+    // 光の当たる海面は線が細い（いま見えている光の向きに合わせて、海面の明るみも流れる）
+    const a = ((rot % Math.PI) + Math.PI) % Math.PI; // 0〜π
+    const toward = a < Math.PI / 2 ? a : a - Math.PI; // 右向き（-π/2〜π/2）にそろえる
+    const lit = band(x - (0.55 + 0.5 * Math.sin(toward)), 0.08, 0.25);
     return clamp01(Math.pow(Math.sin(f * Math.PI), 1.4) * (1 - 0.6 * lit));
   }
   const ang = Math.atan2(y - 0.42, x - 0.16);
-  const target = 0.38 * Math.sin(t * 0.55);
-  const d = Math.abs(ang - target);
+  // 背中合わせの2本の光のうち、近いほうとの角度の差
+  const m = (((ang - rot) % Math.PI) + Math.PI) % Math.PI;
+  const d = Math.min(m, Math.PI - m);
   // 夜空は上ほど濃い
   const sky = 0.85 + 0.15 * (1 - y / 0.7);
   return clamp01(sky * (1 - band(d, 0.04, 0.22) * 0.98));
@@ -175,12 +182,13 @@ function tone(pattern: ScanPattern, x: number, y: number, t: number, lv: number)
 }
 
 // 絵ごとの崩し方（amp＝横のうねりの大きさ、lag＝行ごとの時間差）。形が読めなくならないよう、火・湯気・しずくは控えめ
-const TUNE: Record<ScanPattern, { amp: number; lag: number }> = {
+// steady＝時計を止めない（固まるグリッチなし・速さのゆらぎも小さめ）。灯台の光は止まると心地よくないため
+const TUNE: Record<ScanPattern, { amp: number; lag: number; steady?: boolean }> = {
   swoosh: { amp: 1, lag: 1 },
   wave: { amp: 0.9, lag: 0.9 },
   flame: { amp: 0.35, lag: 0.25 },
   steam: { amp: 0.28, lag: 0.25 },
-  beam: { amp: 0.7, lag: 0.7 },
+  beam: { amp: 0.7, lag: 0.7, steady: true },
   drip: { amp: 0.35, lag: 0.25 },
   sediment: { amp: 0.55, lag: 0.45 },
 };
@@ -220,12 +228,13 @@ function gap() {
   return Math.random() < 0.3 ? 0.05 + Math.random() * 0.25 : 0.4 + Math.pow(Math.random(), 1.6) * 3;
 }
 
-function schedule(st: ScanState, t: number, rows: number) {
+function schedule(st: ScanState, t: number, rows: number, steady: boolean) {
   // 終わった出来事を捨てる
   st.events = st.events.filter((e) => e.end > t);
   while (st.next <= t) {
     const r = Math.random();
-    const kind: GlitchKind = r < 0.34 ? "shift" : r < 0.55 ? "smear" : r < 0.7 ? "jitter" : r < 0.85 ? "drop" : "freeze";
+    let kind: GlitchKind = r < 0.34 ? "shift" : r < 0.55 ? "smear" : r < 0.7 ? "jitter" : r < 0.85 ? "drop" : "freeze";
+    if (steady && kind === "freeze") kind = "shift";
     // 太い帯（たまに全体の半分）から、数行だけの細い帯まで
     const span = Math.max(1, Math.round(rows * (Math.random() < 0.15 ? 0.25 + Math.random() * 0.35 : 0.01 + Math.pow(Math.random(), 2) * 0.12)));
     const r0 = Math.floor(Math.random() * Math.max(1, rows - span));
@@ -256,8 +265,12 @@ export function drawScan(
   // 時計の速さがゆらぐ（0.4〜1.9倍）。固まる出来事の間は止まる
   const dt = st.lastT === null ? 0 : Math.max(0, Math.min(0.2, t - st.lastT));
   st.lastT = t;
-  schedule(st, t, rows);
-  const speed = t < st.hold ? 0 : 0.4 + 1.5 * Math.pow(noise1(t * 0.23 + 3), 1.3);
+  schedule(st, t, rows, !!tune.steady);
+  const speed = tune.steady
+    ? 0.8 + 0.4 * noise1(t * 0.23 + 3)
+    : t < st.hold
+      ? 0
+      : 0.4 + 1.5 * Math.pow(noise1(t * 0.23 + 3), 1.3);
   st.tw += dt * speed;
   const tw = st.tw;
 
