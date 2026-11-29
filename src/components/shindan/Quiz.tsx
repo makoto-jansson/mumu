@@ -5,7 +5,7 @@
 // 今いる分かれ道からは、選べる数だけ点線の枝（先は「?」）を出す。結果に着いたら道全体が光り直して、結果のページへ。
 // 「動きを減らす」設定では、道は一度に描き、点滅や光り直しはしない。仕様は docs/shindan.md 5.
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { NODES, pad2, questionCount, resultPath, type NodeId, type Target } from "@/lib/shindan";
 import { FAN, PC, cellsAlong, fanEdge, fanLayout, pcEdge, pcPos, squaresPath, type Pt } from "@/lib/shindanRoute";
@@ -32,6 +32,14 @@ function chain(picks: number[]): Target[] {
 // 選ばなかった枝は、先を見せずに途中（半分ほど）まで
 const partial = (pts: Pt[]) => pts.slice(0, Math.ceil(pts.length * 0.5));
 const qLabel = (t: Target) => (typeof t === "number" ? pad2(t) : `Q${NODES[t].depth + 1}`);
+// 選択肢へ移る（画面に入りきっていないときだけスクロール）
+function scrollToChoices(smooth: boolean) {
+  const el = document.getElementById("shindan-choices");
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  if (r.top < 96 || r.bottom > window.innerHeight - 16) el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" });
+}
+
 // 長い答えは2行に（「や」「と」のあとで切る）
 function twoLines(t: string): string[] {
   if (t.length <= 7) return [t];
@@ -44,6 +52,7 @@ export default function Quiz() {
   const reduced = useReducedMotion();
   const [picks, setPicks] = useState<number[]>([]);
   const [phase, setPhase] = useState<Phase>({ kind: "ask" });
+  const [nudge, setNudge] = useState(0); // 選択肢の「ここから選んでね」の動きをやり直す合図
 
   const path = chain(picks);
   const cur = path[path.length - 1] as NodeId; // 「ask」のあいだは必ず分かれ道
@@ -81,7 +90,11 @@ export default function Quiz() {
           if (typeof to === "number") {
             track("shindan_result", { result: to });
             setPhase({ kind: "arrive", no: to });
-          } else setPhase({ kind: "ask" });
+          } else {
+            setPhase({ kind: "ask" });
+            // ルート図を見に行った人を、次の選択肢へ戻す
+            scrollToChoices(!reduced);
+          }
         },
         reduced ? 0 : BLINK
       );
@@ -101,6 +114,11 @@ export default function Quiz() {
     const map = document.getElementById("shindan-route");
     if (map && map.getBoundingClientRect().top < 0) map.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
+  // YOU ARE HERE・案内文を押したら、選択肢へ移って「ここから選んでね」の動きをもう一度
+  const toChoices = () => {
+    scrollToChoices(!reduced);
+    setNudge((n) => n + 1);
+  };
   const back = () => {
     if (phase.kind !== "ask" || picks.length === 0) return;
     setPicks((p) => p.slice(0, -1));
@@ -119,9 +137,21 @@ export default function Quiz() {
           <h2 className={s.h2}>あなたのルート</h2>
           <p className={s.crumbs}>{crumbs.join("  >  ")}</p>
         </div>
-        <PcRoute picks={picks} phase={phase} growing={growing} reduced={reduced} />
-        <SpRoute picks={picks} phase={phase} growing={growing} reduced={reduced} />
-        <p className={s.routeNote}>道は、選ぶたびにその場で伸びます。この先どこへ着くかは、最後までわかりません。</p>
+        <PcRoute picks={picks} phase={phase} growing={growing} reduced={reduced} onHere={toChoices} />
+        <SpRoute picks={picks} phase={phase} growing={growing} reduced={reduced} onHere={toChoices} />
+        {!arrived && (
+          <a
+            href="#shindan-choices"
+            className={s.routeNote}
+            onClick={(e) => {
+              e.preventDefault();
+              toChoices();
+            }}
+          >
+            <span className={s.spInline}>↓ 下の選択肢から、いちばん近いものを選んでください</span>
+            <span className={s.pcInline}>→ 右の選択肢から、いちばん近いものを選んでください</span>
+          </a>
+        )}
       </Win>
 
       <Win title="SHINDAN.EXE" live>
@@ -143,12 +173,17 @@ export default function Quiz() {
             </p>
             <h2 className={s.qTitle}>{node.title}</h2>
             <p className={s.qNote}>{node.note}</p>
-            <div className={s.choices}>
+            <p className={s.pickHint} aria-hidden="true">
+              <span className={s.pickArrow}>▼</span> ここから選んでください
+            </p>
+            {/* 質問が変わるたび・案内を押すたびに、選択肢が順にぴょんと跳ねる（key を変えて動きをやり直す） */}
+            <div className={s.choices} id="shindan-choices" key={`${picks.length}-${nudge}`}>
               {node.choices.map((c, i) => (
                 <PixelButton
                   key={c.label}
                   size="l"
                   className={s.choice}
+                  style={{ animationDelay: `${120 + i * 110}ms` }}
                   aria-disabled={busy}
                   selected={phase.kind !== "ask" && "choice" in phase && phase.choice === i}
                   onClick={() => choose(i)}
@@ -175,7 +210,25 @@ type RouteProps = {
   phase: Phase;
   growing: { to: Target; pc: Pt[]; sp: Pt[] } | null;
   reduced: boolean;
+  onHere: () => void;
 };
+
+// 点滅している YOU ARE HERE は押せる（選択肢へ移る）
+function HereLink({ onHere, children }: { onHere: () => void; children: ReactNode }) {
+  return (
+    <a
+      href="#shindan-choices"
+      className={s.hereLink}
+      aria-label="質問の選択肢へ移る"
+      onClick={(e) => {
+        e.preventDefault();
+        onHere();
+      }}
+    >
+      {children}
+    </a>
+  );
+}
 
 // 伸びている道（先頭のマスは点滅）
 function Growing({ pts, n, size, reduced }: { pts: Pt[]; n: number; size: number; reduced: boolean }) {
@@ -190,7 +243,7 @@ function Growing({ pts, n, size, reduced }: { pts: Pt[]; n: number; size: number
 }
 
 // ---------- PC: 木の全体の位置に、見えているところだけ ----------
-function PcRoute({ picks, phase, growing, reduced }: RouteProps) {
+function PcRoute({ picks, phase, growing, reduced, onHere }: RouteProps) {
   const path = chain(picks);
   const cur = path[path.length - 1];
   const NS = PC.NS;
@@ -261,14 +314,16 @@ function PcRoute({ picks, phase, growing, reduced }: RouteProps) {
             </text>
             {last && phase.kind === "ask" && (
               // 右端の近くでは、はみ出さないように左側に出す
-              <text
-                x={x > PC.W - 260 ? x - NS / 2 - 10 : x + NS / 2 + 10}
-                y={by + NS / 2 + 6}
-                textAnchor={x > PC.W - 260 ? "end" : "start"}
-                className={s.here}
-              >
-                {x > PC.W - 260 ? "YOU ARE HERE >" : "< YOU ARE HERE"}
-              </text>
+              <HereLink onHere={onHere}>
+                <text
+                  x={x > PC.W - 260 ? x - NS / 2 - 10 : x + NS / 2 + 10}
+                  y={by + NS / 2 + 6}
+                  textAnchor={x > PC.W - 260 ? "end" : "start"}
+                  className={s.here}
+                >
+                  {x > PC.W - 260 ? "YOU ARE HERE >" : "< YOU ARE HERE"}
+                </text>
+              </HereLink>
             )}
           </g>
         );
@@ -278,7 +333,7 @@ function PcRoute({ picks, phase, growing, reduced }: RouteProps) {
 }
 
 // ---------- スマホ: 扇形（今いる分かれ道から選べる枝を出す） ----------
-function SpRoute({ picks, phase, growing, reduced }: RouteProps) {
+function SpRoute({ picks, phase, growing, reduced, onHere }: RouteProps) {
   const { path, kids, pastKids } = fanLayout(picks);
   const NS = FAN.NS;
   const flashing = phase.kind === "arrive" && !reduced;
@@ -338,9 +393,11 @@ function SpRoute({ picks, phase, growing, reduced }: RouteProps) {
               {qLabel(k.target)}
             </text>
             {last && phase.kind === "ask" && (
-              <text x={k.x + NS / 2 + 8} y={k.y + 4} className={s.hereSp}>
-                {"< YOU ARE HERE"}
-              </text>
+              <HereLink onHere={onHere}>
+                <text x={k.x + NS / 2 + 8} y={k.y + 4} className={s.hereSp}>
+                  {"< YOU ARE HERE"}
+                </text>
+              </HereLink>
             )}
           </g>
         );

@@ -82,6 +82,72 @@
   font-size: 11px;
   line-height: 1.7;
 }
+/* 図の下の案内（押すと選択肢へ移る）。スマホは「下の」、PCは「右の」選択肢 */
+a.routeNote {
+  align-self: flex-start;
+  color: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  text-underline-offset: 4px;
+}
+.pcInline {
+  display: none;
+}
+@media (min-width: 900px) {
+  .spInline {
+    display: none;
+  }
+  .pcInline {
+    display: inline;
+  }
+}
+/* 点滅している YOU ARE HERE は押せる */
+.hereLink {
+  cursor: pointer;
+}
+.hereLink:hover text,
+.hereLink:focus-visible text {
+  text-decoration: underline;
+}
+
+/* 「ここから選んでください」の案内（矢印がぴょこぴょこ動く） */
+.pickHint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 -8px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.pickArrow {
+  display: inline-block;
+  font-size: 11px;
+  animation: arrowBob 0.9s steps(2, end) infinite;
+}
+@keyframes arrowBob {
+  50% {
+    transform: translateY(3px);
+  }
+}
+/* 質問が出るたびに、選択肢が順に2回ぴょんと跳ねる（コマ送り）。遅れ時間は1つずつずらす */
+.choices .choice {
+  animation: hop 0.6s steps(6, end) 2 both;
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-7px);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-3px);
+  }
+}
 
 /* ---------- 質問中 ---------- */
 /* スマホは上下（ルート図→質問）。PCは左にルート図・右に質問を並べて、図を見ながら選べるようにする（2026-11-29 ユーザー要望） */
@@ -1008,7 +1074,9 @@ a.card:focus-visible {
   .here,
   .hereSp,
   .mapHot,
-  .arrive {
+  .arrive,
+  .pickArrow,
+  .choices .choice {
     animation: none;
   }
 }
