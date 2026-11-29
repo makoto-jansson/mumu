@@ -7,6 +7,7 @@
 // 購入ボタンはファーストビュー内と、スマホでそれを過ぎたら画面下に固定で出す。
 
 import type { Metadata } from "next";
+import { SITE_OG_IMAGES } from "@/lib/siteOg";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title,
       description,
       url,
-      images: bean.image ? [{ url: bean.image.url }] : undefined,
+      images: bean.image ? [{ url: bean.image.url }] : SITE_OG_IMAGES,
     },
   };
 }

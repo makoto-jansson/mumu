@@ -5,6 +5,7 @@
 // 各行から BASE の個別商品ページ（購入）と豆の詳細（/beans/[slug]）の両方へ進める。
 
 import type { Metadata } from "next";
+import { SITE_OG_IMAGES } from "@/lib/siteOg";
 import SiteChrome from "@/components/site/SiteChrome";
 import Breadcrumbs from "@/components/site/Breadcrumbs";
 import PageHead from "@/components/site/PageHead";
@@ -23,7 +24,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION, url: `${BASE_URL}/beans` },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: `${BASE_URL}/beans`, images: SITE_OG_IMAGES },
   alternates: { canonical: `${BASE_URL}/beans` },
 };
 
