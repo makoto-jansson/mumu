@@ -1,0 +1,137 @@
+/* コーヒー豆診断へのおすすめカード（ShindanPromo）。トップ・はじめての方へで使う */
+
+.section {
+  padding-block: 48px;
+  color: var(--mumu-blue);
+}
+@media (min-width: 900px) {
+  .section {
+    padding-block: 64px;
+  }
+}
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+.tag {
+  margin: 0;
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.4em;
+}
+.title {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1.4;
+}
+.lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.85;
+}
+.btn {
+  margin-top: 6px;
+  width: calc(100% - 6px); /* 影のぶん */
+}
+
+/* 右の小窓: 10通りの結果のドット絵がコマ送りで入れ替わる */
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 14px;
+  border: 2px dashed var(--mumu-blue);
+}
+.slides {
+  display: grid;
+  width: 100%;
+}
+.slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  animation: slide 16s steps(1, end) infinite;
+}
+@keyframes slide {
+  0% {
+    opacity: 1;
+  }
+  10%,
+  100% {
+    opacity: 0;
+  }
+}
+.art {
+  display: block;
+  width: 180px;
+  max-width: 70%;
+  height: auto;
+  color: var(--mumu-blue);
+}
+.caption {
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+}
+.count {
+  font-family: var(--pixel);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+}
+
+/* スマホだけ「あなたに合う／コーヒー豆は？」で改行 */
+@media (min-width: 900px) {
+  .brSp {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .inner {
+    flex-direction: row;
+    align-items: center;
+    gap: 48px;
+    padding: 12px 16px;
+  }
+  .text {
+    flex: 1;
+    gap: 16px;
+  }
+  .title {
+    font-size: 32px;
+  }
+  .btn {
+    width: auto;
+  }
+  .stage {
+    flex: none;
+    width: 300px;
+  }
+  .art {
+    width: 200px;
+  }
+}
+
+/* 「動きを減らす」設定では、1枚目で止める */
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation: none;
+  }
+  .slide:first-child {
+    opacity: 1;
+  }
+}

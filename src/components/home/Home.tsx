@@ -16,6 +16,7 @@ import StickyCta from "@/components/site/StickyCta";
 import { buttonClass, siteStyles as s } from "@/components/site/ui";
 import type { BeanView } from "@/lib/beans";
 import h from "./home.module.css";
+import ShindanPromo from "@/components/shindan/ShindanPromo";
 
 export default function Home({ beans = [], readings = [] }: { beans?: BeanView[]; readings?: ReadingItem[] }) {
   return (
@@ -106,6 +107,9 @@ export default function Home({ beans = [], readings = [] }: { beans?: BeanView[]
           </div>
         </section>
       )}
+
+      {/* ---------- コーヒー豆診断のおすすめ（読みものの下） ---------- */}
+      <ShindanPromo />
 
       {/* ---------- mumuについて ---------- */}
       <section className={`${h.section} ${h.pale}`} aria-labelledby="about-title">

@@ -17,6 +17,7 @@ import { SHOP_URL } from "@/components/home-v2/links";
 import { buttonClass } from "@/components/site/ui";
 import site from "@/components/site/site.module.css";
 import g from "./guide.module.css";
+import ShindanPromo from "@/components/shindan/ShindanPromo";
 
 const BASE_URL = "https://www.mumucoffee-feel.com";
 const TITLE = "はじめての方へ｜送料・お届け・豆の選び方";
@@ -245,6 +246,9 @@ export default function GuidePage() {
             </dl>
           </Item>
         </div>
+
+        {/* ---------- コーヒー豆診断のおすすめ（Q&Aを読んでも迷う人へ） ---------- */}
+        <ShindanPromo />
 
         {/* ---------- 豆をえらぶ ---------- */}
         <section className={g.next} aria-labelledby="next-title">

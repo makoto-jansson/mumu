@@ -3,6 +3,7 @@
 export const NAV_ITEMS = [
   { href: "/beans", ja: "珈琲豆", en: "Beans" },
   { href: "/guide", ja: "はじめての方へ", en: "Guide" },
+  { href: "/tools/shindan", ja: "コーヒー豆診断", en: "Bean Finder" },
   { href: "/column", ja: "読みもの", en: "Reading" },
   { href: "/about", ja: "mumuについて", en: "About" },
 ] as const;
