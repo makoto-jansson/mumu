@@ -9,7 +9,7 @@ import RollerPicker from "./RollerPicker";
 import StepBar, { FOCUS_STEPS } from "./StepBar";
 import { playClick, preloadClick, playZyunnbi } from "@/lib/playSound";
 import { useAudioStore } from "@/store/audioStore";
-import { AppHead, BackLink, Group, PixelButton, appStyles as a } from "@/components/app/ui/parts";
+import { AppHead, BackLink, Group, PixelButton, PixelIcon, appStyles as a } from "@/components/app/ui/parts";
 
 export type FocusConfig = {
   duration: number; // 5〜60の任意の分数
@@ -18,49 +18,54 @@ export type FocusConfig = {
 };
 
 // ─────────────────────────────────────────────────
-// BGMアイコン（Endel / TE OP-1 風ミニマルSVG）
+// BGMアイコン（ドット絵・1マス1.5px）。色は文字色なので、選ぶと白で出る
 // ─────────────────────────────────────────────────
-function IconWave() {
-  return (
-    <svg width="22" height="13" viewBox="0 0 22 13" fill="none"
-      stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-      <path d="M1 4 C3.5 1.5 5.5 1.5 8 4 C10.5 6.5 12.5 6.5 15 4 C17.5 1.5 19.5 1.5 21 4" />
-      <path d="M1 9 C3.5 6.5 5.5 6.5 8 9 C10.5 11.5 12.5 11.5 15 9 C17.5 6.5 19.5 6.5 21 9" />
-    </svg>
-  );
-}
-
-function IconFire() {
-  return (
-    <svg width="12" height="16" viewBox="0 0 12 16" fill="none"
-      stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M6 1 C3.5 4 2 7 2 10 C2 12.5 3.8 14.5 6 14.5 C8.2 14.5 10 12.5 10 10 C10 7 8.5 4 6 1 Z" />
-    </svg>
-  );
-}
-
-function IconCafe() {
-  return (
-    <svg width="20" height="14" viewBox="0 0 20 14" fill="none"
-      stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 3 L15 3 L13 12 L4 12 Z" />
-      <path d="M15 5 C19 5 19 10 15 10" />
-    </svg>
-  );
-}
-
-function IconMusic() {
-  return (
-    <svg width="16" height="14" viewBox="0 0 16 14" fill="none"
-      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-      <line x1="1.5"  y1="11" x2="1.5"  y2="8" />
-      <line x1="4.5"  y1="13" x2="4.5"  y2="4" />
-      <line x1="7.5"  y1="12" x2="7.5"  y2="2" />
-      <line x1="10.5" y1="13" x2="10.5" y2="5" />
-      <line x1="13.5" y1="11" x2="13.5" y2="8" />
-    </svg>
-  );
-}
+const ART_WAVE = [
+  ".##....##...",
+  "#..#..#..#..",
+  "....##....##",
+  "............",
+  ".##....##...",
+  "#..#..#..#..",
+  "....##....##",
+];
+const ART_FIRE = [
+  "....#...",
+  "...##...",
+  "...###..",
+  "..####..",
+  ".######.",
+  ".###.##.",
+  "####..##",
+  "###...##",
+  "##....##",
+  ".##..##.",
+  "..####..",
+];
+const ART_CAFE = [
+  "#########...",
+  "#.......###.",
+  "#.......#..#",
+  "#.......#..#",
+  "#.......###.",
+  ".#.....#....",
+  "..#####.....",
+];
+const ART_MUSIC = [
+  "....#....",
+  "....#....",
+  "..#.#....",
+  "..#.#.#..",
+  "..#.#.#..",
+  "#.#.#.#.#",
+  "#.#.#.#.#",
+  "#.#.#.#.#",
+  "#.#.#.#.#",
+];
+const IconWave = () => <PixelIcon art={ART_WAVE} cell={1.5} />;
+const IconFire = () => <PixelIcon art={ART_FIRE} cell={1.5} />;
+const IconCafe = () => <PixelIcon art={ART_CAFE} cell={1.5} />;
+const IconMusic = () => <PixelIcon art={ART_MUSIC} cell={1.5} />;
 
 
 const AMBIENTS: { value: FocusConfig["ambient"]; Icon: () => React.ReactElement }[] = [

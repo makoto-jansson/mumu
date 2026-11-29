@@ -8,45 +8,56 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { stopZyunnbi } from "@/lib/playSound";
 import a from "@/components/app/ui/app.module.css";
+import { PixelIcon } from "@/components/app/ui/parts";
 
-// アイコンは currentColor で描く（塗りの切り替えは親の文字色で）
+// アイコンはドット絵（12×12マス・1マス2px）。色は文字色（currentColor）なので、いまのタブは白で出る
+const ART_HOME = [
+  ".....##.....",
+  "....####....",
+  "...##..##...",
+  "..##....##..",
+  ".##......##.",
+  "##........##",
+  ".#........#.",
+  ".#..####..#.",
+  ".#..#..#..#.",
+  ".#..#..#..#.",
+  ".#..#..#..#.",
+  ".####..####.",
+];
+const ART_CUP = [
+  "...#..#.....",
+  "..#..#......",
+  "...#..#.....",
+  "............",
+  "#########...",
+  "#.......####",
+  "#.......#..#",
+  "#.......#..#",
+  "#.......####",
+  "#.......#...",
+  ".#.....#....",
+  "..#####.....",
+];
+const ART_CALENDAR = [
+  "..#......#..",
+  "############",
+  "#.#......#.#",
+  "############",
+  "#..........#",
+  "#.##.##.##.#",
+  "#.##.##.##.#",
+  "#..........#",
+  "#.##.##....#",
+  "#.##.##....#",
+  "#..........#",
+  "############",
+];
+
 const navItems = [
-  {
-    href: "/app",
-    label: "ホーム",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M3 12L12 4L21 12V21H15V16H9V21H3V12Z"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinejoin="miter"
-        />
-      </svg>
-    ),
-  },
-  {
-    href: "/app/dashboard",
-    label: "My cup",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M18 9H21V14H18" stroke="currentColor" strokeWidth="2" />
-        <rect x="3" y="8" width="15" height="13" stroke="currentColor" strokeWidth="2" />
-        <path d="M7 2V5M11 2V5" stroke="currentColor" strokeWidth="2" />
-      </svg>
-    ),
-  },
-  {
-    href: "/app/routine",
-    label: "ルーティン",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="3" y="5" width="18" height="16" stroke="currentColor" strokeWidth="2" />
-        <path d="M16 2V7M8 2V7M3 10H21" stroke="currentColor" strokeWidth="2" />
-        <path d="M7 13h2v2H7zM11 13h2v2h-2zM15 13h2v2h-2zM7 17h2v2H7zM11 17h2v2h-2z" fill="currentColor" />
-      </svg>
-    ),
-  },
+  { href: "/app", label: "ホーム", icon: <PixelIcon art={ART_HOME} /> },
+  { href: "/app/dashboard", label: "My cup", icon: <PixelIcon art={ART_CUP} /> },
+  { href: "/app/routine", label: "ルーティン", icon: <PixelIcon art={ART_CALENDAR} /> },
 ];
 
 export default function BottomNav() {
