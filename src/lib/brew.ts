@@ -117,18 +117,23 @@ export function makeRecipe({ device, cups, strength, roast }: BrewState): Recipe
   const dark = roast === "dark";
   const bloomSec = dark ? 60 : 40;
   const many = cups >= 3;
+  // 各回に「合計何mlまで」注ぐか。mumuの配分（粉15gのとき）を、湯の総量に対する割合で掛け直す（5ml単位）
+  //   浅煎り 240ml: 蒸らし30 → 100 → 160 → 240 / 深煎り 180ml: 蒸らし30 → 100 → 140 → 180
+  const upTo = (frac: number) => Math.max(bloom + 5, Math.round((water * frac) / 5) * 5);
   const steps: Step[] = dark
     ? [
         { at: 0, title: "蒸らし", text: `湯${bloom}mlを全体に回しかけて、1分待つ` },
-        { at: 60, title: "注ぐ", text: "1:30まで注ぐ" },
-        { at: 90, title: "注ぎきる", text: `残りを全部注いで合計${water}mlに。2:30で落としきる` },
+        { at: 60, title: "注ぐ", text: `合計${upTo(100 / 180)}mlまで注ぐ` },
+        { at: 90, title: "注ぐ", text: `合計${upTo(140 / 180)}mlまで注ぐ` },
+        // ★最後の注ぐ時刻（1:45）は聞き取り前の仮
+        { at: 105, title: "注ぎきる", text: `合計${water}mlまで注ぎきり、2:30で落としきる` },
       ]
     : [
         { at: 0, title: "蒸らし", text: `湯${bloom}mlを全体に回しかけて、40秒待つ` },
-        { at: 40, title: "注ぐ", text: "1:00ごろまで注ぐ" },
-        { at: 60, title: "注ぐ", text: "1:30まで注ぐ" },
-        { at: 90, title: "注ぐ", text: "1:45ごろまで注ぐ" },
-        { at: 105, title: "注ぎきる", text: `合計${water}mlまで注ぎきり、2:30で落としきる` },
+        { at: 40, title: "注ぐ", text: `一気に合計${upTo(100 / 240)}mlまで注ぐ` },
+        { at: 60, title: "注ぐ", text: `合計${upTo(160 / 240)}mlまで注ぐ` },
+        { at: 90, title: "注ぎきる", text: `合計${water}mlまで注ぎきる` },
+        { at: 105, title: "待つ", text: "2:30で落としきるのを待つ" },
       ];
   return {
     summary: `ハンドドリップ・${cups}杯・${st.label}（1:${st.ratio}）・${roastLabel}`,
