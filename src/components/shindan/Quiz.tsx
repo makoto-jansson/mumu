@@ -52,7 +52,6 @@ export default function Quiz() {
   const reduced = useReducedMotion();
   const [picks, setPicks] = useState<number[]>([]);
   const [phase, setPhase] = useState<Phase>({ kind: "ask" });
-  const [nudge, setNudge] = useState(0); // 選択肢の「ここから選んでね」の動きをやり直す合図
 
   const path = chain(picks);
   const cur = path[path.length - 1] as NodeId; // 「ask」のあいだは必ず分かれ道
@@ -114,11 +113,8 @@ export default function Quiz() {
     const map = document.getElementById("shindan-route");
     if (map && map.getBoundingClientRect().top < 0) map.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
-  // YOU ARE HERE・案内文を押したら、選択肢へ移って「ここから選んでね」の動きをもう一度
-  const toChoices = () => {
-    scrollToChoices(!reduced);
-    setNudge((n) => n + 1);
-  };
+  // YOU ARE HERE・青いQのブロック・案内文を押したら、選択肢へ移る
+  const toChoices = () => scrollToChoices(!reduced);
   const back = () => {
     if (phase.kind !== "ask" || picks.length === 0) return;
     setPicks((p) => p.slice(0, -1));
@@ -167,7 +163,7 @@ export default function Quiz() {
               Q{step} / {total}
               <span className={s.qDots} aria-hidden="true">
                 {Array.from({ length: total }, (_, i) => (
-                  <i key={i} className={i < step ? s.qDotOn : undefined} />
+                  <i key={i} className={i < step - 1 ? s.qDotOn : i === step - 1 ? `${s.qDotOn} ${s.qDotNow}` : undefined} />
                 ))}
               </span>
             </p>
@@ -176,14 +172,12 @@ export default function Quiz() {
             <p className={s.pickHint} aria-hidden="true">
               <span className={s.pickArrow}>▼</span> ここから選んでください
             </p>
-            {/* 質問が変わるたび・案内を押すたびに、選択肢が順にぴょんと跳ねる（key を変えて動きをやり直す） */}
-            <div className={s.choices} id="shindan-choices" key={`${picks.length}-${nudge}`}>
+            <div className={s.choices} id="shindan-choices">
               {node.choices.map((c, i) => (
                 <PixelButton
                   key={c.label}
                   size="l"
                   className={s.choice}
-                  style={{ animationDelay: `${120 + i * 110}ms` }}
                   aria-disabled={busy}
                   selected={phase.kind !== "ask" && "choice" in phase && phase.choice === i}
                   onClick={() => choose(i)}
@@ -308,13 +302,13 @@ function PcRoute({ picks, phase, growing, reduced, onHere }: RouteProps) {
         const isResult = typeof t === "number";
         return (
           <g key={`node-${i}`} className={blink ? s.blink2 : isResult && flashing ? s.arriveBox : undefined}>
-            <rect x={x - NS / 2} y={by} width={NS} height={NS} className={s.nodeOn} />
-            <text x={x} y={by + NS / 2 + 6} textAnchor="middle" className={s.nodeTextOn}>
-              {qLabel(t)}
-            </text>
-            {last && phase.kind === "ask" && (
-              // 右端の近くでは、はみ出さないように左側に出す
+            {last && phase.kind === "ask" ? (
+              // 今いる箱（青いQのブロック）も YOU ARE HERE も、押すと選択肢へ。右端の近くでは文字を左側に出す
               <HereLink onHere={onHere}>
+                <rect x={x - NS / 2} y={by} width={NS} height={NS} className={s.nodeOn} />
+                <text x={x} y={by + NS / 2 + 6} textAnchor="middle" className={s.nodeTextOn}>
+                  {qLabel(t)}
+                </text>
                 <text
                   x={x > PC.W - 260 ? x - NS / 2 - 10 : x + NS / 2 + 10}
                   y={by + NS / 2 + 6}
@@ -324,6 +318,13 @@ function PcRoute({ picks, phase, growing, reduced, onHere }: RouteProps) {
                   {x > PC.W - 260 ? "YOU ARE HERE >" : "< YOU ARE HERE"}
                 </text>
               </HereLink>
+            ) : (
+              <>
+                <rect x={x - NS / 2} y={by} width={NS} height={NS} className={s.nodeOn} />
+                <text x={x} y={by + NS / 2 + 6} textAnchor="middle" className={s.nodeTextOn}>
+                  {qLabel(t)}
+                </text>
+              </>
             )}
           </g>
         );
@@ -388,16 +389,24 @@ function SpRoute({ picks, phase, growing, reduced, onHere }: RouteProps) {
         const isResult = typeof k.target === "number";
         return (
           <g key={`node-${i}`} className={blink ? s.blink2 : isResult && flashing ? s.arriveBox : undefined}>
-            <rect x={k.x - NS / 2} y={k.y - NS / 2} width={NS} height={NS} className={s.nodeOn} />
-            <text x={k.x} y={k.y + 4} textAnchor="middle" className={s.nodeTextOnSp}>
-              {qLabel(k.target)}
-            </text>
-            {last && phase.kind === "ask" && (
+            {last && phase.kind === "ask" ? (
+              // 今いる箱（青いQのブロック）も YOU ARE HERE も、押すと選択肢へ
               <HereLink onHere={onHere}>
+                <rect x={k.x - NS / 2} y={k.y - NS / 2} width={NS} height={NS} className={s.nodeOn} />
+                <text x={k.x} y={k.y + 4} textAnchor="middle" className={s.nodeTextOnSp}>
+                  {qLabel(k.target)}
+                </text>
                 <text x={k.x + NS / 2 + 8} y={k.y + 4} className={s.hereSp}>
                   {"< YOU ARE HERE"}
                 </text>
               </HereLink>
+            ) : (
+              <>
+                <rect x={k.x - NS / 2} y={k.y - NS / 2} width={NS} height={NS} className={s.nodeOn} />
+                <text x={k.x} y={k.y + 4} textAnchor="middle" className={s.nodeTextOnSp}>
+                  {qLabel(k.target)}
+                </text>
+              </>
             )}
           </g>
         );

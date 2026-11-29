@@ -129,25 +129,7 @@ a.routeNote {
     transform: translateY(3px);
   }
 }
-/* 質問が出るたびに、選択肢が順に2回ぴょんと跳ねる（コマ送り）。遅れ時間は1つずつずらす */
-.choices .choice {
-  animation: hop 0.6s steps(6, end) 2 both;
-}
-@keyframes hop {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  30% {
-    transform: translateY(-7px);
-  }
-  55% {
-    transform: translateY(0);
-  }
-  75% {
-    transform: translateY(-3px);
-  }
-}
+
 
 /* ---------- 質問中 ---------- */
 /* スマホは上下（ルート図→質問）。PCは左にルート図・右に質問を並べて、図を見ながら選べるようにする（2026-11-29 ユーザー要望） */
@@ -212,6 +194,10 @@ a.routeNote {
 }
 .qDots .qDotOn {
   background: var(--mumu-blue);
+}
+/* 今の質問の四角は点滅する */
+.qDots .qDotNow {
+  animation: blink 0.9s steps(1, end) infinite;
 }
 .qTitle {
   margin: 0;
@@ -1076,7 +1062,7 @@ a.card:focus-visible {
   .mapHot,
   .arrive,
   .pickArrow,
-  .choices .choice {
+  .qDotNow {
     animation: none;
   }
 }
