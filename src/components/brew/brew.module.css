@@ -312,7 +312,7 @@
 }
 .details > div {
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 72px 1fr;
   gap: 12px;
   padding-block: 12px;
   border-bottom: 1px solid var(--mumu-blue);
@@ -620,6 +620,252 @@
   }
   .stepAt {
     font-size: 13px;
+  }
+}
+
+/* ---------- タブ（簡単レシピ／カスタマイズ） ---------- */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  max-width: calc(1280px - var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 24px;
+  box-sizing: content-box;
+}
+
+/* ---------- カスタマイズ ---------- */
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+.sharedNote {
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px dashed var(--mumu-blue);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 0;
+  background: var(--mumu-white);
+  color: var(--mumu-blue);
+  font-family: var(--f-body);
+  font-weight: 500;
+  font-size: 16px; /* iPhone で入力時に拡大されないよう16px以上 */
+  line-height: 1.4;
+  appearance: none;
+}
+.field::placeholder {
+  color: var(--mumu-blue);
+  opacity: 0.4;
+}
+.field:focus {
+  outline: none;
+  box-shadow: 4px 3px 0 var(--mumu-blue);
+}
+.fieldNum {
+  font-family: var(--pixel);
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+.fieldShort {
+  width: 110px;
+}
+.fieldGrow {
+  flex: 1;
+}
+.fieldRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+.fieldLabel {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 15px;
+}
+.unitField {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.unitField .field {
+  width: 96px;
+  padding-right: 34px;
+}
+.unitField .fieldWide {
+  width: 116px;
+}
+.fieldUnit {
+  position: absolute;
+  right: 10px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  pointer-events: none;
+}
+.ratio {
+  font-family: var(--pixel);
+  font-size: 15px;
+}
+.selectWrap {
+  position: relative;
+  display: inline-flex;
+}
+.selectWrap .field {
+  padding-right: 28px;
+  cursor: pointer;
+}
+.selectWrap::after {
+  content: "▼";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  pointer-events: none;
+}
+/* 手順の表（スマホは1行ずつのカード、PCは横に並ぶ表） */
+.stepTable {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stepHead {
+  display: none;
+}
+.stepRow {
+  display: grid;
+  grid-template-columns: 64px 1fr 88px 20px;
+  grid-template-areas: "at kind ml del" "memo memo memo memo";
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  border: 2px solid var(--mumu-blue);
+}
+/* 行の中の入力欄は余白を詰める（スマホで「蒸らし」が切れないように） */
+.stepRow .field {
+  padding: 9px 8px;
+}
+.stepRow .selectWrap .field {
+  padding-right: 22px;
+}
+.stepRow .unitField .field {
+  padding-right: 28px;
+}
+.stepRow .selectWrap::after {
+  right: 7px;
+}
+.cAt { grid-area: at; }
+.cKind { grid-area: kind; }
+.cKind .field { width: 100%; }
+.cMl { grid-area: ml; }
+.cMl .field { width: 100%; }
+.cMemo { grid-area: memo; }
+.cDel { grid-area: del; }
+.rowDel {
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mumu-blue);
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+}
+.msg {
+  margin: 0;
+  font-weight: 700;
+  font-size: 13px;
+}
+.shareBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+.shareBox .field {
+  font-size: 12px;
+}
+.timerLink {
+  align-self: flex-start;
+}
+.textBtn {
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--mumu-blue);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.savedList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.savedList li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 6px 12px 0;
+  border-bottom: 1px solid var(--mumu-blue);
+}
+.savedName {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.savedMeta {
+  font-family: var(--pixel);
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 900px) {
+  .tabs {
+    padding-bottom: 32px;
+  }
+  .calcGrid > .rightCol {
+    flex: none;
+    width: 500px;
+  }
+  .stepHead {
+    display: grid;
+    grid-template-columns: 76px 110px 104px 1fr 24px;
+    gap: 10px;
+    padding: 0 0 4px;
+    border-bottom: 2px solid var(--mumu-blue);
+    font-size: 11px;
+  }
+  .stepTable {
+    gap: 0;
+  }
+  .stepRow {
+    grid-template-columns: 76px 110px 104px 1fr 24px;
+    grid-template-areas: "at kind ml memo del";
+    gap: 10px;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--mumu-blue);
   }
 }
 
