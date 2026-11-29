@@ -14,28 +14,28 @@ import { PixelInner, pixelClass } from "@/components/brew/PixelPill";
 import TodayRoutine from "@/components/app/TodayRoutine";
 
 // ─── モードの絵（走査線）─────────────────────────────
-// 2026-11-30 作り直し：小さなアイコンではなく、アニメと同じ感性の絵を、カードの右側いっぱいに置く。
-// 横の線、濃さ＝線の太さ、行ごとのずれ（グリッチ）。形は真ん中に置かず、カードの外へはみ出させる
+// 2026-11-30：アニメと同じ感性の走査線の絵を、カードの右上の隅に置く。上と右の外へはみ出し、
+// 隅ほど濃い線、文字の側（左下）へいくほど細い線になって溶けていく。行ごとのずれ（グリッチ）つき
 const sm = (a: number, b: number, x: number) => {
   const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return k * k * (3 - 2 * k);
 };
+// 右上の隅からの距離で、だんだん薄くする（0〜1）
+const corner = (u: number, v: number, ar: number) => 1 - sm(0.35, 1.05, Math.hypot((1 - u) * ar * 0.75, v));
 
-// Focus：右下の外にある中心から広がる同心円の的。中心に近いほど線が太い
+// Focus：隅の近くに中心がある同心円の的。中心は塗りつぶし
 const toneFocus = (u: number, v: number, ar: number) => {
-  const d = Math.hypot((u - 0.85) * ar, v - 0.85);
-  if (d < 0.14) return 1;
-  const ring = (d * 4.2) % 1 < 0.45 ? 1 : 0;
-  return ring * (1 - 0.6 * sm(0.15, 1.3, d));
+  const d = Math.hypot((u - 0.74) * ar, v - 0.36);
+  if (d < 0.12) return 1;
+  return ((d * 5) % 1 < 0.45 ? 1 : 0) * corner(u, v, ar);
 };
-// Relax：呼吸の絵の縮図。青いかたまりに白い流線、下へいくほど細い線へ。右上は白くえぐれる
-const toneRelax = (u: number, v: number) => {
-  if (u > 1.02 - 0.3 * Math.exp(-((v - 0.18) ** 2) / 0.02)) return 0;
-  let t = 1 - 0.55 * sm(0.3, 1, v);
+// Relax：呼吸の絵の縮図。青いかたまりに白い流線が斜めに流れる
+const toneRelax = (u: number, v: number, ar: number) => {
+  let t = 1;
   for (const [c0, k, w] of [
-    [0.12, 0.35, 0.05],
-    [0.42, 0.3, 0.035],
-    [0.62, 0.25, 0.06],
+    [0.2, 0.3, 0.05],
+    [0.5, 0.25, 0.035],
+    [0.75, 0.2, 0.06],
   ]) {
     const c = c0 + k * Math.pow(v, 0.8) - 0.07 * Math.exp(-v * 8);
     const d = Math.abs(u - c);
@@ -43,37 +43,37 @@ const toneRelax = (u: number, v: number) => {
     if (d < wd) t = 0;
     else if (d < wd + 0.03) t = Math.min(t, 0.3);
   }
-  return t;
+  return t * corner(u, v, ar);
 };
-// Spark：左下の一点から、右上へ扇のように光の線がほとばしる。線ごとに長さが違い、根元は太く先は細い
+// Spark：右上の隅の一点から、左下へ扇のように光の線がほとばしる。線ごとに長さが違う
 const toneSpark = (u: number, v: number, ar: number) => {
-  const x = (u - 0.06) * ar;
-  const y = 0.95 - v;
-  if (x < 0 || y < -0.02) return 0;
+  const x = (0.98 - u) * ar;
+  const y = v - 0.02;
+  if (x < 0 || y < 0) return 0;
   const d = Math.hypot(x, y);
-  const ang = Math.atan2(y, x); // 0（右）〜π/2（上）
-  const N = 11;
+  const ang = Math.atan2(y, x); // 0（左）〜π/2（下）
+  const N = 10;
   const k = Math.floor((ang / (Math.PI / 2)) * N);
   const f = (ang / (Math.PI / 2)) * N - k;
   const h = Math.sin(k * 91.7) * 43758.5453;
-  const len = 0.45 + 1.05 * (h - Math.floor(h));
-  if (f > 0.42 || d > len) return 0;
-  return 1 - 0.75 * sm(0.05, len, d);
+  const len = 0.35 + 0.9 * (h - Math.floor(h));
+  if (f > 0.45 || d > len) return 0;
+  return 1 - 0.8 * sm(0.05, len, d);
 };
-// Reclaim：右下の角から、内側へ寄せてくる弧の層（感性が戻ってくる）。角に近いほど太い
+// Reclaim：右上の角の外から、内側へ寄せてくる弧の層
 const toneReclaim = (u: number, v: number, ar: number) => {
-  const d = Math.hypot((u - 1.05) * ar, v - 1.05);
-  return (d * 3.6) % 1 < 0.5 ? 1 - 0.65 * sm(0.1, 1.6, d) : 0;
+  const d = Math.hypot((u - 1.04) * ar, v + 0.04);
+  return ((d * 4.4) % 1 < 0.5 ? 1 : 0) * corner(u, v, ar);
 };
 
 const ART: Record<string, { tone: (u: number, v: number, ar: number) => number; shifts: Record<number, number> }> = {
-  Focus: { tone: toneFocus, shifts: { 8: -9, 9: -9, 10: -9, 24: 6 } },
-  Relax: { tone: toneRelax, shifts: { 17: 9, 18: 9, 19: 9, 20: -4 } },
-  Spark: { tone: toneSpark, shifts: { 5: 6, 6: 6, 22: -6 } },
-  Reclaim: { tone: toneReclaim, shifts: { 4: 9, 14: -6, 15: -6 } },
+  Focus: { tone: toneFocus, shifts: { 6: -6, 7: -6, 18: 4 } },
+  Relax: { tone: toneRelax, shifts: { 12: 6, 13: 6, 14: -3 } },
+  Spark: { tone: toneSpark, shifts: { 4: -5, 5: -5, 17: 3 } },
+  Reclaim: { tone: toneReclaim, shifts: { 3: 6, 10: -4, 11: -4 } },
 };
-const ART_W = 136;
-const ART_H = 120;
+const ART_W = 108;
+const ART_H = 78;
 
 // 音が出るモードの印：スピーカーと音の線（12×8マス・1マス1.5px）
 const ART_SOUND = [
@@ -152,19 +152,19 @@ export default function AppHome() {
                 <Link
                   href={mode.href}
                   className={`${a.card} flex flex-col gap-1.5 px-4 py-3`}
-                  style={{ position: "relative", overflow: "hidden", minHeight: ART_H }}
+                  style={{ position: "relative", overflow: "hidden" }}
                 >
-                  {/* モードの絵：カードの右側いっぱいに置き、右と下の外へはみ出させる */}
+                  {/* モードの絵：カードの右上の隅に置き、上と右の外へはみ出させる */}
                   <ScanIcon
                     tone={ART[mode.name].tone}
                     shifts={ART[mode.name].shifts}
-                    fray={14}
+                    fray={10}
                     width={ART_W}
                     height={ART_H}
-                    style={{ position: "absolute", right: -6, top: 0, pointerEvents: "none" }}
+                    style={{ position: "absolute", right: -4, top: -2, pointerEvents: "none" }}
                   />
-                  {/* 番号・音（絵に重ならないよう、左の6割に収める） */}
-                  <span className="flex items-center gap-3" style={{ position: "relative", maxWidth: "62%" }}>
+                  {/* 番号・音・名前は、右上の絵に重ならない幅に収める */}
+                  <span className="flex items-center gap-3" style={{ position: "relative", maxWidth: `calc(100% - ${ART_W - 8}px)` }}>
                     <span className={`${a.num} text-[12px]`}>{String(index + 1).padStart(2, "0")}</span>
                     {mode.hasSound && (
                       <span className="inline-flex items-center gap-1" aria-label="音が出ます">
@@ -173,11 +173,12 @@ export default function AppHome() {
                       </span>
                     )}
                   </span>
-                  <span className="flex flex-col gap-1" style={{ position: "relative", maxWidth: "62%" }}>
+                  <span className="flex flex-col gap-1" style={{ position: "relative", maxWidth: `calc(100% - ${ART_W - 8}px)` }}>
                     <span className={a.modeName}>{mode.name}</span>
                     <span className={a.h2} style={{ fontSize: 14 }}>{mode.nameJa}</span>
-                    <span className="text-[12px] leading-relaxed">{mode.description}</span>
                   </span>
+                  {/* 説明は絵の下なので、横いっぱいに使う */}
+                  <span className="text-[12px] leading-relaxed" style={{ position: "relative" }}>{mode.description}</span>
                 </Link>
               </li>
             ))}
