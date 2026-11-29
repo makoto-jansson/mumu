@@ -108,7 +108,7 @@ export const metadata: Metadata = {
     template: "%s | 灯台の珈琲焙煎所mumu",
   },
   description:
-    "灯台の珈琲焙煎所mumu（ムーム）の自家焙煎コーヒー豆。スペシャルティコーヒーを100gから販売しています。淹れ方や産地の読みものも。",
+    "灯台の珈琲焙煎所mumu（ムーム）は自家焙煎コーヒー豆のオンラインショップ。スペシャルティコーヒーを100gから販売しています。淹れ方や産地の読みものも。",
   metadataBase: new URL(BASE_URL),
 
   // OGP（SNSシェア時の表示）
@@ -150,7 +150,8 @@ export const metadata: Metadata = {
 // @id で Person (/about#mako) と相互リンクする
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  // OnlineStore は Organization の一種。「ネットで豆を売る店」だと検索エンジン・AIに伝える
+  "@type": "OnlineStore",
   "@id": `${BASE_URL}/#organization`,
   name: "灯台の珈琲焙煎所mumu",
   // 同名の別店舗と区別できるよう、読み・英字表記も列挙する（指名検索対策）
@@ -158,7 +159,7 @@ const jsonLd = {
   url: BASE_URL,
   logo: `${BASE_URL}/opengraph-image`,
   description:
-    "自家焙煎のスペシャルティコーヒー豆を100gから販売する珈琲焙煎所。淹れ方や産地の読みものも発信しています。",
+    "自家焙煎のスペシャルティコーヒー豆を100gから販売する、珈琲焙煎所のオンラインショップ。淹れ方や産地の読みものも発信しています。",
   founder: {
     "@type": "Person",
     "@id": `${BASE_URL}/about#mako`,
