@@ -5,7 +5,7 @@
 import { useState, useMemo, useRef, useCallback } from "react";
 import { motion, useMotionValue, useTransform, animate, AnimatePresence } from "framer-motion";
 import StepBar, { SPARK_STEPS } from "@/components/focus/StepBar";
-import SparkAmbient from "./SparkAmbient";
+import { AppHead, PixelButton, appStyles as a } from "@/components/app/ui/parts";
 import sparkData from "@/data/sparkCardsV2.json";
 import { playClick } from "@/lib/playSound";
 
@@ -25,18 +25,6 @@ const CATEGORY_LABEL: Record<OsborneCategory, string> = {
   rearrange:  "再配置",
   reverse:    "逆転",
   combine:    "結合",
-};
-
-const CATEGORY_COLOR: Record<OsborneCategory, string> = {
-  adapt:      "text-amber-400/70",
-  apply:      "text-teal-300/70",
-  modify:     "text-sky-400/70",
-  magnify:    "text-orange-300/70",
-  minify:     "text-violet-400/70",
-  substitute: "text-pink-400/70",
-  rearrange:  "text-lime-400/70",
-  reverse:    "text-rose-400/70",
-  combine:    "text-cyan-400/70",
 };
 
 const CATEGORIES: OsborneCategory[] = [
@@ -91,6 +79,7 @@ function pickKeywords(theme: Theme): Record<OsborneCategory, string> {
 }
 
 // ---- 1マスのフリップセル ----
+// 表＝白地にカテゴリ名、裏＝青地に白いキーワード
 function FlipCell({
   cat,
   keyword,
@@ -103,9 +92,12 @@ function FlipCell({
   onFlip: () => void;
 }) {
   return (
-    <div
-      className="relative min-h-[82px] cursor-pointer"
-      style={{ perspective: 600 }}
+    <button
+      type="button"
+      className={`${a.bare} relative min-h-[82px] cursor-pointer`}
+      style={{ perspective: 600, background: "var(--mumu-blue)" }}
+      aria-pressed={isFlipped}
+      aria-label={isFlipped ? `${CATEGORY_LABEL[cat]}：${keyword}` : `${CATEGORY_LABEL[cat]}（タップで裏返す）`}
       onClick={() => { playClick(); onFlip(); }}
     >
       <motion.div
@@ -115,30 +107,18 @@ function FlipCell({
         className="min-h-[82px]"
       >
         {/* 表面：カテゴリ名のみ */}
-        <div
-          className="absolute inset-0 flex flex-col items-center justify-center bg-[#141414] min-h-[82px]"
-          style={{ backfaceVisibility: "hidden" }}
-        >
-          <span className={`text-[11px] font-light tracking-wider ${CATEGORY_COLOR[cat]}`}>
-            {CATEGORY_LABEL[cat]}
-          </span>
-          <span className="text-white/10 text-[8px] mt-1.5 tracking-widest">tap</span>
+        <div className={`${a.cell} absolute inset-0`} style={{ backfaceVisibility: "hidden" }}>
+          <span className={a.cellCat}>{CATEGORY_LABEL[cat]}</span>
+          <span className={a.cellTap}>TAP</span>
         </div>
 
         {/* 裏面：キーワード */}
-        <div
-          className="absolute inset-0 flex flex-col items-center justify-center bg-[#1a1a1a] min-h-[82px] px-2"
-          style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
-        >
-          <span className={`text-[9px] font-light tracking-wider mb-1.5 ${CATEGORY_COLOR[cat]}`}>
-            {CATEGORY_LABEL[cat]}
-          </span>
-          <span className="text-[#e8e6e1]/80 text-[11px] font-light leading-snug text-center">
-            {keyword}
-          </span>
+        <div className={`${a.cell} ${a.cellOn} absolute inset-0`} style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+          <span className={a.cellTap}>{CATEGORY_LABEL[cat]}</span>
+          <span className="text-[12px] font-bold leading-snug">{keyword}</span>
         </div>
       </motion.div>
-    </div>
+    </button>
   );
 }
 
@@ -221,20 +201,19 @@ export default function SparkShuffle({ sceneId, onDone }: Props) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.5 }}
-        className="fixed inset-0 bg-[#0e0e0e] flex flex-col"
+        transition={{ duration: 0.4 }}
+        className={a.sheet}
       >
-        <StepBar steps={SPARK_STEPS} current="shuffle" />
-        <div className="flex-1 flex flex-col items-center justify-center gap-6 px-8">
-          <p className="text-[#e8e6e1]/50 text-sm font-light text-center">
-            {kept.length > 0 ? `${kept.length}テーマをキープしました` : "カードが終わりました"}
-          </p>
-          <button
-            onClick={() => { playClick(); onDone(kept); }}
-            className="px-8 py-3 border border-[#a3a957]/40 text-[#a3a957]/80 text-sm font-light tracking-wider hover:bg-[#a3a957]/10 transition-all duration-300"
-          >
-            次のステップへ →
-          </button>
+        <div className={a.sheetInner}>
+          <StepBar steps={SPARK_STEPS} current="shuffle" />
+          <div className={`${a.stack} pt-10`}>
+            <AppHead tag="SHUFFLE END" h1={kept.length > 0 ? `${kept.length}テーマをキープしました` : "カードが終わりました"} />
+            <div className={a.actions}>
+              <PixelButton size="l" selected onClick={() => { playClick(); onDone(kept); }}>
+                次のステップへ
+              </PixelButton>
+            </div>
+          </div>
         </div>
       </motion.div>
     );
@@ -245,43 +224,35 @@ export default function SparkShuffle({ sceneId, onDone }: Props) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
-      className="fixed inset-0 bg-[#0e0e0e] flex flex-col"
+      transition={{ duration: 0.4 }}
+      className={`${a.sheet} flex flex-col overflow-hidden`}
     >
-      <SparkAmbient />
-
-      <div className="relative z-10 flex flex-col h-full">
+      <div className={a.shuffleWrap}>
         <StepBar steps={SPARK_STEPS} current="shuffle" />
 
-        {/* kept カウンター */}
-        <div className="flex justify-end px-6 max-w-sm mx-auto w-full h-5">
-          {kept.length > 0 && (
-            <span className="text-[#a3a957]/50 text-[10px] font-light tracking-wider">
-              {kept.length} kept
-            </span>
-          )}
+        {/* 何枚目か + キープ数 */}
+        <div className="flex items-center justify-between h-6 mt-1">
+          <span className={a.num + " text-[12px]"}>
+            CARD {idx + 1}/{themes.length}
+          </span>
+          {kept.length > 0 && <span className={`${a.code} ${a.codeOn}`}>{kept.length} KEPT</span>}
         </div>
 
         {/* カードエリア */}
-        <div className="flex-1 flex items-center justify-center relative px-4">
+        <div className="flex-1 flex items-center justify-center relative">
 
-          {/* 次のカード（奥に薄く）*/}
+          {/* 次のカード（奥に、ずらして重ねる）*/}
           {next && (
-            <div
-              className="absolute w-full max-w-[320px]"
-              style={{ transform: "scale(0.95) translateY(10px)" }}
-            >
-              <div className="bg-[#111111] border border-white/5 p-4">
+            <div className={`${a.card} absolute w-full max-w-[320px]`} style={{ transform: "translate(8px, 8px)" }} aria-hidden="true">
+              <div className="p-4">
                 <div className="flex flex-col items-center gap-1 mb-3">
-                  <span className="text-[#e8e6e1]/10 text-[9px] font-light tracking-[0.35em]">テーマ</span>
-                  <span className="text-[#e8e6e1]/20 text-sm font-light">{next.label}</span>
+                  <span className={a.miniLabel}>THEME</span>
+                  <span className={a.h2}>{next.label}</span>
                 </div>
-                <div className="grid grid-cols-3 gap-px bg-white/4">
+                <div className={a.grid9}>
                   {CATEGORIES.map((cat) => (
-                    <div key={cat} className="bg-[#111111] flex items-center justify-center min-h-[82px]">
-                      <span className={`text-[10px] font-light tracking-wider opacity-30 ${CATEGORY_COLOR[cat]}`}>
-                        {CATEGORY_LABEL[cat]}
-                      </span>
+                    <div key={cat} className={a.cell}>
+                      <span className={a.cellCat}>{CATEGORY_LABEL[cat]}</span>
                     </div>
                   ))}
                 </div>
@@ -299,33 +270,27 @@ export default function SparkShuffle({ sceneId, onDone }: Props) {
                 onDragEnd={handleDragEnd}
                 dragMomentum={false}
                 dragElastic={0.05}
-                className="absolute w-full max-w-[320px] bg-[#111111] border border-white/8 select-none cursor-grab active:cursor-grabbing"
+                className={`${a.card} absolute w-full max-w-[320px] select-none cursor-grab active:cursor-grabbing`}
               >
                 {/* KEEP スタンプ */}
-                <motion.div
-                  style={{ opacity: keepOp }}
-                  className="absolute top-4 right-4 border-2 border-[#4ade80] text-[#4ade80] text-[10px] font-bold tracking-widest px-2 py-0.5 rotate-[-15deg] z-10 pointer-events-none"
-                >
+                <motion.div style={{ opacity: keepOp, right: 14, rotate: -12 }} className={a.stamp}>
                   KEEP
                 </motion.div>
 
                 {/* PASS スタンプ */}
-                <motion.div
-                  style={{ opacity: skipOp }}
-                  className="absolute top-4 left-4 border-2 border-[#f87171] text-[#f87171] text-[10px] font-bold tracking-widest px-2 py-0.5 rotate-[15deg] z-10 pointer-events-none"
-                >
+                <motion.div style={{ opacity: skipOp, left: 14, rotate: 12 }} className={a.stamp}>
                   PASS
                 </motion.div>
 
                 <div className="p-4">
                   {/* テーマ名 */}
                   <div className="flex flex-col items-center gap-1 mb-3">
-                    <span className="text-[#e8e6e1]/20 text-[9px] font-light tracking-[0.35em]">テーマ</span>
-                    <span className="text-[#e8e6e1]/70 text-sm font-light tracking-wide">{current.label}</span>
+                    <span className={a.miniLabel}>THEME</span>
+                    <span className={a.h2}>{current.label}</span>
                   </div>
 
                   {/* 9マスグリッド */}
-                  <div className="grid grid-cols-3 gap-px bg-white/6">
+                  <div className={a.grid9}>
                     {CATEGORIES.map((cat) => (
                       <FlipCell
                         key={cat}
@@ -336,13 +301,6 @@ export default function SparkShuffle({ sceneId, onDone }: Props) {
                       />
                     ))}
                   </div>
-
-                  {/* カード番号 */}
-                  <div className="text-center mt-3">
-                    <span className="text-[#e8e6e1]/20 text-[10px] font-light tracking-widest">
-                      {idx + 1} / {themes.length}
-                    </span>
-                  </div>
                 </div>
               </motion.div>
             )}
@@ -350,49 +308,31 @@ export default function SparkShuffle({ sceneId, onDone }: Props) {
         </div>
 
         {/* 操作ボタン */}
-        <div className="pb-20 px-6 max-w-sm mx-auto w-full">
-          <div className="flex gap-3">
-            <button
-              onClick={() => { playClick(); swipe("skip"); }}
-              className="flex-1 py-3 border border-white/12 text-[#e8e6e1]/35 text-sm font-light tracking-wider hover:border-white/25 hover:text-[#e8e6e1]/60 transition-all duration-200"
-            >
-              ← パス
-            </button>
-            <button
-              onClick={() => { playClick(); swipe("keep"); }}
-              className="flex-1 py-3 border border-[#4ade80]/25 text-[#4ade80]/50 text-sm font-light tracking-wider hover:border-[#4ade80]/45 hover:text-[#4ade80]/80 transition-all duration-200"
-            >
-              キープ →
-            </button>
+        <div className="pb-24 pt-4 flex flex-col gap-3">
+          <div className={a.chips} style={{ flexWrap: "nowrap", justifyContent: "center" }}>
+            <PixelButton onClick={() => { playClick(); swipe("skip"); }}>
+              {"< パス"}
+            </PixelButton>
+            <PixelButton selected onClick={() => { playClick(); swipe("keep"); }}>
+              {"キープ >"}
+            </PixelButton>
           </div>
 
           {/* 初回ヒント */}
           <AnimatePresence>
             {showHint && (
-              <motion.p
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="text-center text-[#e8e6e1]/20 text-[10px] font-light mt-3 tracking-wider"
-              >
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`${a.small} ${a.center}`}>
                 マスをタップして裏返す / スワイプでキープ or パス
               </motion.p>
             )}
           </AnimatePresence>
 
           {/* 途中で完了 */}
-          <AnimatePresence>
-            {kept.length >= 2 && (
-              <motion.button
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                onClick={() => { playClick(); onDone(kept); }}
-                className="w-full mt-3 py-2 text-[#a3a957]/50 text-xs font-light tracking-wider hover:text-[#a3a957]/80 transition-colors duration-200"
-              >
-                {kept.length}テーマキープ — 次のステップへ →
-              </motion.button>
-            )}
-          </AnimatePresence>
+          {kept.length >= 2 && (
+            <button className={a.textLink} onClick={() => { playClick(); onDone(kept); }}>
+              {kept.length}テーマキープ — 次のステップへ
+            </button>
+          )}
         </div>
       </div>
     </motion.div>

@@ -1,0 +1,860 @@
+/* 瞑想アプリ（/app）の見た目 — 2026-11 に青×白（診断・分量計算と同じ系統）へ揃えた
+   色は青・白・淡い青の3色だけ。英数字のラベルと数字はドット書体 Silkscreen（--font-pixel・app/layout.tsx で読み込む）。
+   日本語の見出しは Zen Old Mincho 900、本文は Zen Kaku Gothic New。ボタンは分量計算のドットの丸ボタン（brew/PixelPill）を使う。 */
+
+.root {
+  --pixel: var(--font-pixel), "Silkscreen", monospace;
+  --f-display: var(--font-playfair), "Playfair Display", serif;
+  --f-heading: var(--font-old-mincho), "Zen Old Mincho", serif;
+  --f-body: var(--font-gothic), "Zen Kaku Gothic New", sans-serif;
+  --gutter: 20px;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--mumu-white);
+  color: var(--mumu-blue);
+  font-family: var(--f-body);
+  font-weight: 400;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+}
+.root :focus-visible {
+  outline: 2px solid var(--mumu-blue);
+  outline-offset: 3px;
+}
+.root ::selection {
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+}
+
+/* ---------- 画面の器 ---------- */
+/* ふつうの画面（下のナビの分だけ下を空ける） */
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 24px var(--gutter) 120px;
+}
+/* 画面いっぱいに重ねる画面（セッション・完了など） */
+.sheet {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--mumu-white);
+  color: var(--mumu-blue);
+}
+.sheetInner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 0 var(--gutter) 120px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.stackS {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- ページの頭 ---------- */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tag {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.5em;
+}
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+.label {
+  margin: 0;
+  padding-top: 4px;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 50px;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+.h1 {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1.55;
+}
+.h2 {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 1.55;
+}
+.lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.9;
+}
+.small {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.center {
+  text-align: center;
+}
+
+/* 戻る */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin: 4px 0 20px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--mumu-blue);
+  font: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.back::before {
+  content: "<";
+  font-family: var(--pixel);
+  font-weight: 400;
+}
+
+/* 見出しつきのまとまり（分量計算の「01 器具」と同じ形） */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.legend {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 2px;
+  padding: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.no {
+  font-family: var(--pixel);
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.miniLabel {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.3em;
+}
+
+/* ドットボタンを並べる */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+  padding: 0 6px 4px 0; /* 影のぶん */
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  padding-right: 6px;
+}
+.actions > button,
+.actions > a {
+  width: 100%;
+}
+.textLink {
+  align-self: center;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--mumu-blue);
+  font: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.textLink:hover {
+  text-decoration: none;
+}
+
+/* ---------- 入力欄 ---------- */
+.field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 2px solid var(--mumu-blue);
+  border-radius: 0;
+  background: var(--mumu-white);
+  color: var(--mumu-blue);
+  font-family: var(--f-body);
+  font-weight: 500;
+  font-size: 16px; /* iPhone で入力時に拡大されないよう16px以上 */
+  line-height: 1.6;
+  appearance: none;
+}
+.field::placeholder {
+  color: var(--mumu-blue);
+  opacity: 0.4;
+}
+.field:focus {
+  outline: none;
+  box-shadow: 4px 3px 0 var(--mumu-blue);
+}
+textarea.field {
+  resize: none;
+}
+
+/* ---------- 枠 ---------- */
+/* 点線の小さな注意書き */
+.note {
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px dashed var(--mumu-blue);
+  font-size: 13px;
+  line-height: 1.8;
+}
+/* 影つきの箱（押せるものは沈む） */
+/* 並べ方（flex など）は使う側の Tailwind で決める（ここで display を書くと上書きしてしまう） */
+.card {
+  box-sizing: border-box;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-white);
+  color: var(--mumu-blue);
+  box-shadow: 6px 4px 0 var(--mumu-blue);
+  text-decoration: none;
+}
+a.card,
+button.card {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+a.card:active,
+button.card:active {
+  transform: translate(6px, 4px);
+  box-shadow: none;
+}
+.cardPale {
+  background: var(--mumu-pale);
+}
+.rule {
+  border: 0;
+  border-top: 2px solid var(--mumu-blue);
+  margin: 0;
+}
+
+/* 項目と値の表（線で区切る） */
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-top: 2px solid var(--mumu-blue);
+}
+.rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--mumu-blue);
+}
+.rows dt {
+  font-size: 13px;
+}
+.rows dd {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 17px;
+  text-align: right;
+}
+.num {
+  font-family: var(--pixel);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* 進み具合のマス（分量計算のタイマーと同じ） */
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 3px;
+  width: 100%;
+}
+.blocks i {
+  aspect-ratio: 1;
+  border: 2px solid var(--mumu-blue);
+}
+.blocks i.on {
+  background: var(--mumu-blue);
+}
+
+/* ---------- ステップの道のり ---------- */
+.steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  margin: 0;
+  padding: 28px 0 8px;
+  list-style: none;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 44px;
+}
+.stepBox {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-white);
+}
+.stepDone .stepBox {
+  background: var(--mumu-blue);
+}
+.stepNow .stepBox {
+  background: var(--mumu-blue);
+  box-shadow: 3px 2px 0 var(--mumu-pale), 3px 2px 0 2px var(--mumu-blue);
+  animation: stepBlink 1.2s steps(1, end) infinite;
+}
+@keyframes stepBlink {
+  50% {
+    background: var(--mumu-white);
+  }
+}
+.stepName {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.stepNow .stepName {
+  font-weight: 700;
+}
+.stepLine {
+  flex: none;
+  width: 14px;
+  margin-top: 6px;
+  border-top: 2px dotted var(--mumu-blue);
+}
+.stepLineDone {
+  border-top-style: solid;
+}
+
+/* ---------- セッション画面（時計＋絵） ---------- */
+.session {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px var(--gutter) 80px;
+  background: var(--mumu-white);
+  color: var(--mumu-blue);
+}
+.clock {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: clamp(56px, 18vw, 84px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.clockS {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.2em;
+}
+.phase {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em; /* 字間ぶん中央に寄せる */
+}
+.art {
+  width: 100%;
+  max-width: 400px;
+}
+.artFrame {
+  width: 100%;
+  max-width: 400px;
+  border: 2px solid var(--mumu-blue);
+}
+.sessionBlocks {
+  width: 100%;
+  max-width: 400px;
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  padding-right: 6px;
+}
+.task {
+  margin: 0;
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+}
+.bgm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-align: center;
+  transition: bottom 0.3s;
+}
+/* セッション中、下のナビを白で隠す板 */
+.navCover {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  z-index: 60;
+  background: var(--mumu-white);
+}
+
+/* ---------- 下のナビ ---------- */
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  border-top: 2px solid var(--mumu-blue);
+  background: var(--mumu-white);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.navInner {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  height: 62px;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 7px 12px;
+  box-sizing: border-box;
+}
+.navItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 84px;
+  color: var(--mumu-blue);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.navOn {
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+}
+
+/* 再生中の帯 */
+.playing {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 64px;
+  z-index: 55;
+  padding: 0 var(--gutter) 10px;
+}
+.playingBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 400px;
+  margin-inline: auto;
+  padding: 10px 14px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  box-shadow: 6px 4px 0 var(--mumu-pale), 6px 4px 0 2px var(--mumu-blue);
+  cursor: pointer;
+}
+.eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.eq i {
+  width: 4px;
+  background: var(--mumu-white);
+  animation: eq 0.9s steps(4, end) infinite;
+}
+.eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes eq {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 14px;
+  }
+}
+.playingLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.playingBack {
+  font-family: var(--pixel);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.playingStop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--mumu-white);
+  background: none;
+  color: var(--mumu-white);
+  cursor: pointer;
+}
+
+/* ---------- ロール式の時間ピッカー ---------- */
+.rollerWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 240px;
+  padding-right: 6px; /* 影のぶん */
+  box-sizing: border-box;
+}
+.roller {
+  position: relative;
+  width: 100%;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-white);
+  box-shadow: 6px 4px 0 var(--mumu-blue);
+}
+.rollerBand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  background: var(--mumu-blue);
+  pointer-events: none;
+}
+.rollerScroll {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  overflow-y: scroll;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 66%, transparent 100%);
+}
+.rollerScroll::-webkit-scrollbar {
+  display: none;
+}
+.rollerItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.rollerNum {
+  font-family: var(--pixel);
+  font-size: 22px;
+  line-height: 1;
+}
+.rollerUnit {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 13px;
+}
+.rollerOn {
+  color: var(--mumu-white);
+}
+
+/* ---------- 9マス ---------- */
+.grid9 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  border: 2px solid var(--mumu-blue);
+  background: var(--mumu-blue);
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 82px;
+  padding: 8px 6px;
+  background: var(--mumu-white);
+  text-align: center;
+}
+.cellOn {
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+}
+.cellCat {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.cellSub {
+  font-size: 10px;
+  line-height: 1.4;
+}
+.cellTap {
+  font-family: var(--pixel);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+}
+
+/* スタンプ（KEEP / PASS） */
+.stamp {
+  position: absolute;
+  top: 14px;
+  z-index: 3;
+  padding: 3px 8px;
+  border: 3px solid var(--mumu-blue);
+  background: var(--mumu-white);
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  pointer-events: none;
+}
+
+/* ---------- タブ ---------- */
+.tabs {
+  display: flex;
+  gap: 14px;
+  padding: 0 6px 4px 0;
+}
+
+/* ---------- 数字の札（記録） ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding-right: 6px;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 4px 10px;
+}
+.statLabel {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.statNum {
+  font-family: var(--pixel);
+  font-size: 34px;
+  line-height: 1;
+}
+.statUnit {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 12px;
+}
+
+/* モードの小さな札（色の代わりに2文字の略号で見分ける） */
+.code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 26px;
+  height: 18px;
+  padding: 0 3px;
+  border: 2px solid var(--mumu-blue);
+  font-family: var(--pixel);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+.codeOn {
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+}
+
+/* ---------- 下から出る窓（ルーティンの追加） ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(238, 240, 255, 0.92);
+}
+.sheetPanel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  padding: 0 var(--gutter) 96px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepNow .stepBox,
+  .eq i {
+    animation: none;
+  }
+}
+
+/* ホームのモード名（欧文の太いセリフ） */
+.modeName {
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1;
+}
+
+/* ボタンの下の文字リンクは真ん中に（.actions > a の幅100%を打ち消す） */
+.actions > .textLink {
+  width: auto;
+  align-self: center;
+}
+
+/* ---------- 小さな道具（Tailwind の任意値の代わり） ---------- */
+/* 押せる文字だけのボタン（枠・余白・地を消す） */
+.bare {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.m0 {
+  margin: 0;
+}
+.lh1 {
+  line-height: 1;
+}
+/* 影つきの箱を並べたとき、影の分だけ右と下を空ける */
+.shadowRoom {
+  padding: 0 6px 4px 0;
+}
+.fs16 { font-size: 16px; }
+.fs18 { font-size: 18px; }
+.fs26 { font-size: 26px; }
+.fs34 { font-size: 34px; }
+.fs40 { font-size: 40px; }
+/* 9マスの中の入力欄 */
+.cellInput {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid currentColor;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+.cellInput:focus {
+  outline: none;
+}
+/* Spark のカード画面の器 */
+.shuffleWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  box-sizing: border-box;
+}
+
+/* 表の値は行間を詰める（ドットの大きな数字が入っても行が間延びしないように） */
+.rows dd {
+  line-height: 1.3;
+}
+.rows > div {
+  align-items: center;
+}

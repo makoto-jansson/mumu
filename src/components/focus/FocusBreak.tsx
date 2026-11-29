@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { useTimer } from "@/hooks/useTimer";
 import { getDailyPrompt } from "@/lib/getDailyPrompt";
-import ButtonOrb from "@/components/animations/ButtonOrb";
+import StepBar, { FOCUS_STEPS } from "./StepBar";
+import { AppHead, PixelButton, Win, appStyles as a } from "@/components/app/ui/parts";
 
 const BREAK_SEC = 5 * 60;
 
@@ -24,56 +25,29 @@ export default function FocusBreak({ onNextSet, onFinish }: Props) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.8 }}
-      className="fixed inset-0 z-[30] bg-[#0e0e0e] flex flex-col items-center justify-center px-8 pb-16"
+      transition={{ duration: 0.6 }}
+      className={`${a.sheet} z-[30]`}
     >
-      <motion.p
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="text-[#e8e6e1] text-xl font-light tracking-wide mb-12"
-      >
-        お疲れさまでした。
-      </motion.p>
+      <div className={a.sheetInner}>
+        <StepBar steps={FOCUS_STEPS} current="break" />
+        <div className={`${a.stack} pt-6`}>
+          <AppHead tag="BREAK TIME" label="Break" title="Pause." h1="お疲れさまでした。" />
 
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-        className="border border-white/10 px-8 py-6 max-w-xs text-center mb-12"
-      >
-        <p className="text-[#e8e6e1]/70 text-sm font-light leading-[2]">{prompt}</p>
-      </motion.div>
+          <Win title="BREAK.APP">
+            <p className={a.clock}>{formatted}</p>
+            <p className={a.note}>{prompt}</p>
+          </Win>
 
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8 }}
-        className="text-[#e8e6e1]/30 text-2xl font-light tracking-widest tabular-nums mb-14"
-      >
-        {formatted}
-      </motion.p>
-
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1 }}
-        className="flex flex-col gap-4 w-full max-w-xs"
-      >
-        <button
-          onClick={onNextSet}
-          className="relative overflow-hidden w-full py-4 bg-[#a3a957]/10 border border-[#a3a957]/40 text-[#a3a957] text-sm font-light tracking-[0.2em] hover:bg-[#a3a957]/20 transition-all duration-300"
-        >
-          <ButtonOrb />
-          <span className="relative z-10">もう1セット集中する</span>
-        </button>
-        <button
-          onClick={onFinish}
-          className="w-full py-4 border border-white/10 text-[#e8e6e1]/50 text-sm font-light tracking-[0.2em] hover:border-white/25 hover:text-[#e8e6e1]/70 transition-all duration-300"
-        >
-          今日はここまで
-        </button>
-      </motion.div>
+          <div className={a.actions}>
+            <PixelButton size="l" selected onClick={onNextSet}>
+              もう1セット集中する
+            </PixelButton>
+            <button className={a.textLink} onClick={onFinish}>
+              今日はここまで
+            </button>
+          </div>
+        </div>
+      </div>
     </motion.div>
   );
 }

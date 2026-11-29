@@ -3,15 +3,8 @@
 // 今日のルーティン（ホーム画面上部）
 // 今日の曜日に設定されたルーティンを表示
 
-import Link from "next/link";
+import { PixelNavLink, appStyles as a } from "@/components/app/ui/parts";
 import { useRoutineStore } from "@/store/routineStore";
-
-const MODE_COLORS: Record<string, string> = {
-  focus:   "#a3a957",
-  relax:   "#38BDF8",
-  spark:   "#A78BFA",
-  reclaim: "#34D399",
-};
 
 const MODE_LABEL: Record<string, string> = {
   focus:   "Focus",
@@ -42,30 +35,18 @@ export default function TodayRoutine() {
   if (todayEntries.length === 0) return null;
 
   return (
-    <div className="mb-2 pt-2">
-      <p className="text-[#e8e6e1]/25 text-[10px] font-light tracking-[0.35em] mb-2.5">
-        今日のルーティン
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {todayEntries.map((entry) => {
-          const color = MODE_COLORS[entry.mode];
-          return (
-            <Link
-              key={entry.id}
-              href={MODE_HREF[entry.mode]}
-              className="flex items-center gap-2 px-3 py-1.5 border transition-all duration-200 hover:opacity-80"
-              style={{ borderColor: `${color}30`, backgroundColor: `${color}0a` }}
-            >
-              <span className="text-[10px] font-light" style={{ color: `${color}80` }}>
-                {entry.slot}
-              </span>
-              <span className="text-[11px] font-light" style={{ color }}>
-                {MODE_LABEL[entry.mode]}
-              </span>
-            </Link>
-          );
-        })}
+    <section className="flex flex-col gap-2">
+      <p className={a.miniLabel}>TODAY ROUTINE</p>
+      <div className={a.chips}>
+        {todayEntries.map((entry) => (
+          <PixelNavLink key={entry.id} href={MODE_HREF[entry.mode]} size="s">
+            <span className="inline-flex items-center gap-2">
+              <span>{entry.slot}</span>
+              <span className={a.num}>{MODE_LABEL[entry.mode]}</span>
+            </span>
+          </PixelNavLink>
+        ))}
       </div>
-    </div>
+    </section>
   );
 }

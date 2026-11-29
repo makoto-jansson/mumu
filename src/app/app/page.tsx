@@ -2,93 +2,103 @@
 
 // アプリホーム画面
 // - 今日のルーティン（上部）
-// - 灯台アニメーション
+// - 灯台の光の走査線（青×白・2026-11）
 // - 4つのモードカード（全て有効）
 // - 下部にBASEへのリンク
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import Lighthouse from "@/components/animations/LighthouseThin";
-import Waves from "@/components/animations/WavesThin";
+import ScanlineArt from "@/components/app/ui/ScanlineArt";
+import { AppHead, Group, PixelIcon, ScanIcon, Win, appStyles as a } from "@/components/app/ui/parts";
+import { PixelInner, pixelClass } from "@/components/brew/PixelPill";
 import TodayRoutine from "@/components/app/TodayRoutine";
 
-// ─── モードアイコン ───────────────────────────────────
-// Focus brew: 同心楕円の干渉パターン（集中・深度）
-function IconFocus() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-      stroke="#e8e6e1" strokeWidth="1.1" strokeLinecap="round">
-      <circle cx="12" cy="12" r="1.5" fill="#e8e6e1" stroke="none" />
-      <ellipse cx="12" cy="12" rx="4.5" ry="3" transform="rotate(20 12 12)" />
-      <ellipse cx="12" cy="12" rx="8.5" ry="5.5" transform="rotate(-15 12 12)" />
-    </svg>
-  );
-}
+// ─── モードの絵（走査線）─────────────────────────────
+// 2026-11-30：カードの右上の隅に置く、小さな走査線の絵。上と右の外へ少しはみ出す。
+// ミニマルに：形は少なく、線は細い（1〜2px）。べた塗りは芯の1点だけ。ずれ（グリッチ）は2行だけ、ちょっと
+// 濃さの目安：0.4＝1px の線、0.6＝2px の線、1＝すき間なしのべた
+const LINE1 = 0.4;
+const LINE2 = 0.6;
 
-// Slow drip: 有機的な波線（流れ・弛緩）
-function IconRelax() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-      stroke="#e8e6e1" strokeWidth="1.2" strokeLinecap="round">
-      <path d="M2 9 C5 5.5 7 12.5 10 9 C13 5.5 15 12.5 18 9 C19.5 7.2 21 8 22 9" />
-      <path d="M2 15 C5 11.5 7 18.5 10 15 C13 11.5 15 18.5 18 15 C19.5 13.2 21 14 22 15"
-        opacity="0.45" />
-    </svg>
-  );
-}
+// Focus：まるい惑星と、その左上に浮かぶ小さな衛星（一点に意識が向く）
+// 惑星はべた塗りで、左上に小さな白い光、右下だけ細い線にして丸みの陰影を出す
+const toneFocus = (u: number, v: number, ar: number) => {
+  const X = (u - 0.68) * ar;
+  const Y = v - 0.52;
+  // 衛星
+  if (Math.hypot(X + 0.4, Y + 0.28) < 0.075) return 1;
+  const R = 0.27;
+  const d = Math.hypot(X, Y);
+  if (d >= R) return 0;
+  if (Math.hypot(X + 0.1, Y + 0.1) < 0.05) return 0; // 光
+  return (X + Y) / R > 0.7 ? LINE2 : 1;
+};
+// Relax：隅に寄せた横線のかたまりを、白い流線が1本ゆるやかに横切る
+const toneRelax = (u: number, v: number, ar: number) => {
+  if ((1 - u) * ar * 0.7 + v > 0.95) return 0;
+  const c = 0.5 + 0.3 * v + 0.05 * Math.sin(v * 7);
+  const d = Math.abs(u - c);
+  if (d < 0.05) return 0;
+  if (d < 0.08) return LINE1;
+  return v < 0.2 ? 1 : LINE2;
+};
+// Spark：隅の一点から、長さの違う細い光の線が5本
+const toneSpark = (u: number, v: number, ar: number) => {
+  const x = (0.97 - u) * ar;
+  const y = v - 0.06;
+  if (x < -0.02 || y < -0.02) return 0;
+  if (Math.hypot(x, y) < 0.1) return 1;
+  const d = Math.hypot(x, y);
+  const ang = Math.atan2(y, x) / (Math.PI / 2); // 0（左）〜1（下）
+  const LEN = [0.75, 1.05, 0.55, 0.9, 0.6];
+  for (let i = 0; i < 5; i++) {
+    const a = (i + 0.5) / 5;
+    if (Math.abs(ang - a) < 0.05 && d > 0.17 && d < LEN[i]) return d < LEN[i] * 0.55 ? LINE2 : LINE1;
+  }
+  return 0;
+};
+// Reclaim：三日月と、小さな星がひとつ（夜の静けさに、感性が戻ってくる）
+const toneReclaim = (u: number, v: number, ar: number) => {
+  const X = (u - 0.7) * ar;
+  const Y = v - 0.44;
+  const d = Math.hypot(X, Y);
+  const cut = Math.hypot(X + 0.15, Y + 0.1);
+  if (d < 0.34 && cut > 0.3) return d > 0.29 ? LINE2 : 1;
+  // 星（左下に小さな十字）
+  const sx = (u - 0.2) * ar;
+  const sy = v - 0.72;
+  if ((Math.abs(sx) < 0.035 && Math.abs(sy) < 0.11) || (Math.abs(sy) < 0.04 && Math.abs(sx) < 0.1)) return 1;
+  return 0;
+};
 
-// Spark: 樹状・ニューラルな枝分かれ（ひらめき・発火）
-function IconSpark() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-      stroke="#e8e6e1" strokeWidth="1.1" strokeLinecap="round">
-      <circle cx="12" cy="12" r="1.2" fill="#e8e6e1" stroke="none" />
-      <line x1="12" y1="10.8" x2="12" y2="4" />
-      <line x1="12" y1="4" x2="9" y2="1.5" />
-      <line x1="12" y1="4" x2="15" y2="1.5" />
-      <line x1="11.4" y1="11.3" x2="5.5" y2="16" />
-      <line x1="5.5" y1="16" x2="3" y2="15" />
-      <line x1="5.5" y1="16" x2="4.5" y2="19" />
-      <line x1="12.6" y1="11.3" x2="18.5" y2="16" />
-      <line x1="18.5" y1="16" x2="21" y2="15" />
-      <line x1="18.5" y1="16" x2="19.5" y2="19" />
-    </svg>
-  );
-}
+// ずれは、それぞれ2行だけ、3px
+const ART: Record<string, { tone: (u: number, v: number, ar: number) => number; shifts: Record<number, number> }> = {
+  Focus: { tone: toneFocus, shifts: { 5: -3 } },
+  Relax: { tone: toneRelax, shifts: { 11: 3, 12: 3 } },
+  Spark: { tone: toneSpark, shifts: { 5: -3, 6: -3 } },
+  Reclaim: { tone: toneReclaim, shifts: { 9: 3, 10: 3 } },
+};
+const ART_W = 90;
+const ART_H = 66;
 
-// Reclaim: フィボナッチ螺旋（内側へ・感性の回帰）
-function IconReclaim() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-      stroke="#e8e6e1" strokeWidth="1.2" strokeLinecap="round">
-      <path d="M12 12
-        C12 10 14 8 16 10
-        C18 12 16 16 12 16
-        C8 16 5 12 7 8
-        C9 4 15 3 19 7
-        C22 10 21 17 17 20"
-      />
-    </svg>
-  );
-}
+// 音が出るモードの印：スピーカーと音の線（12×8マス・1マス1.5px）
+const ART_SOUND = [
+  "....#.......",
+  "...##..#....",
+  "#####...#...",
+  "#####.#..#..",
+  "#####.#..#..",
+  "#####...#...",
+  "...##..#....",
+  "....#.......",
+];
+
+const IconSound = () => <PixelIcon art={ART_SOUND} cell={1.5} />;
 
 // ─── モードカードの定義 ───────────────────────────────
-// 音が出るモードに表示するアイコン
-function IconSound() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"
-      strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M1 4.5v3l2.5 1.5V3L1 4.5Z" />
-      <path d="M6 2.5C7.5 3.5 8.5 4.7 8.5 6S7.5 8.5 6 9.5" />
-      <path d="M7.5 1C9.5 2.3 11 4 11 6s-1.5 3.7-3.5 5" opacity="0.5" />
-    </svg>
-  );
-}
-
 const modes = [
   {
     href: "/app/focus",
-    icon: <IconFocus />,
     name: "Focus",
     nameJa: "集中する",
     description: "深く集中する時間をつくる",
@@ -97,7 +107,6 @@ const modes = [
   },
   {
     href: "/app/relax",
-    icon: <IconRelax />,
     name: "Relax",
     nameJa: "リラックスする",
     description: "呼吸を整え、脳のゴミを排出する時間",
@@ -106,7 +115,6 @@ const modes = [
   },
   {
     href: "/app/spark",
-    icon: <IconSpark />,
     name: "Spark",
     nameJa: "アイデアを爆発させる",
     description: "思考をかき混ぜてクリエイティブを生む",
@@ -115,7 +123,6 @@ const modes = [
   },
   {
     href: "/app/reclaim",
-    icon: <IconReclaim />,
     name: "Reclaim",
     nameJa: "感性を取り戻す",
     description: "感性のメンテナンスをする",
@@ -126,144 +133,75 @@ const modes = [
 
 export default function AppHome() {
   return (
-    <div className="min-h-screen flex flex-col items-center px-5 pt-4">
-
-      {/* 今日のルーティン */}
-      <div className="w-full max-w-sm">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+      className={a.page}
+    >
+      <div className={a.stack}>
+        {/* 今日のルーティン */}
         <TodayRoutine />
-      </div>
 
-      {/* 灯台アニメーション + キャッチコピー + 波 */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1, ease: "easeOut" }}
-        className="relative w-full flex flex-col items-center"
-      >
-        <Lighthouse />
+        {/* 頭 + 灯台の光の走査線 */}
+        <AppHead tag="MUMU APP" label="App" title="Feel again." h1="感性を、取り戻す。" lead="つくる人の、集中とひらめきのアプリ" />
 
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
-          className="text-center mt-6"
-        >
-          <p className="text-[#e8e6e1] text-xl font-light tracking-[0.2em] mb-2">
-            感性を、取り戻す。
-          </p>
-          <p className="text-[#e8e6e1]/50 text-sm font-light tracking-wider leading-relaxed">
-            つくる人の、集中とひらめきのアプリ
-          </p>
-        </motion.div>
+        <Win title="LIGHTHOUSE.SCN">
+          <ScanlineArt pattern="beam" level={0.25} ratio={0.6} label="灯台の光がまわる、走査線の絵" />
+        </Win>
 
-        <div className="relative w-full h-40 -mt-7">
-          <Waves />
-        </div>
-      </motion.div>
-
-      {/* すべてのモード */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.3 }}
-        className="w-full max-w-sm mt-4"
-      >
-        <p className="text-[#e8e6e1]/40 text-xs font-light tracking-[0.3em] mb-4">
-          すべてのモード
-        </p>
-
-        <div className="flex flex-col gap-3">
-          {modes.map((mode, index) => (
-            <motion.div
-              key={mode.name}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 + index * 0.08, ease: "easeOut" }}
-            >
-              {mode.available ? (
+        {/* すべてのモード */}
+        <Group no="00" title="すべてのモード">
+          <ul className={`flex flex-col gap-4 ${a.shadowRoom}`}>
+            {modes.map((mode, index) => (
+              <li key={mode.name}>
                 <Link
                   href={mode.href}
-                  className="group flex items-center gap-4 border border-white/10 px-5 py-4 hover:border-white/25 hover:bg-white/[0.02] transition-all duration-300"
+                  className={`${a.card} flex flex-col gap-1.5 px-4 py-3`}
+                  style={{ position: "relative", overflow: "hidden" }}
                 >
-                  <span className="w-6 shrink-0 opacity-60 group-hover:opacity-90 transition-opacity duration-300">
-                    {mode.icon}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-[#e8e6e1] text-sm font-light tracking-wide">
-                        {mode.name}
-                      </span>
-                      <span className="text-[#e8e6e1]/40 text-xs font-light">
-                        {mode.nameJa}
-                      </span>
-                    </div>
-                    <p className="text-[#e8e6e1]/40 text-xs font-light mt-0.5 leading-relaxed">
-                      {mode.description}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  {/* モードの絵：カードの右上の隅に置き、上と右の外へはみ出させる */}
+                  <ScanIcon
+                    tone={ART[mode.name].tone}
+                    shifts={ART[mode.name].shifts}
+                    width={ART_W}
+                    height={ART_H}
+                    style={{ position: "absolute", right: -2, top: -1, pointerEvents: "none" }}
+                  />
+                  {/* 番号・音・名前は、右上の絵に重ならない幅に収める */}
+                  <span className="flex items-center gap-3" style={{ position: "relative", maxWidth: `calc(100% - ${ART_W - 8}px)` }}>
+                    <span className={`${a.num} text-[12px]`}>{String(index + 1).padStart(2, "0")}</span>
                     {mode.hasSound && (
-                      <span className="text-[#e8e6e1]/25 group-hover:text-[#e8e6e1]/50 transition-colors duration-300">
+                      <span className="inline-flex items-center gap-1" aria-label="音が出ます">
                         <IconSound />
+                        <span className={`${a.num} text-[10px]`}>SOUND</span>
                       </span>
                     )}
-                    <span className="text-[#e8e6e1]/30 text-sm transition-transform duration-300 group-hover:translate-x-1">
-                      →
-                    </span>
-                  </div>
+                  </span>
+                  <span className="flex flex-col gap-1" style={{ position: "relative", maxWidth: `calc(100% - ${ART_W - 8}px)` }}>
+                    <span className={a.modeName}>{mode.name}</span>
+                    <span className={a.h2} style={{ fontSize: 14 }}>{mode.nameJa}</span>
+                  </span>
+                  {/* 説明は絵の下なので、横いっぱいに使う */}
+                  <span className="text-[12px] leading-relaxed" style={{ position: "relative" }}>{mode.description}</span>
                 </Link>
-              ) : (
-                <div className="flex items-center gap-4 border border-white/[0.06] px-5 py-4 opacity-40">
-                  <span className="w-6 shrink-0">
-                    {mode.icon}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-[#e8e6e1] text-sm font-light tracking-wide">
-                        {mode.name}
-                      </span>
-                      <span className="text-[#e8e6e1]/40 text-xs font-light">
-                        {mode.nameJa}
-                      </span>
-                    </div>
-                    <p className="text-[#e8e6e1]/40 text-xs font-light mt-0.5 leading-relaxed">
-                      {mode.description}
-                    </p>
-                  </div>
-                  <span className="text-[#e8e6e1]/20 text-[10px] font-light tracking-widest border border-white/10 px-2 py-0.5">
-                    soon
-                  </span>
-                </div>
-              )}
-            </motion.div>
-          ))}
-        </div>
+              </li>
+            ))}
+          </ul>
+        </Group>
 
         {/* BASEへのリンク + HPに戻る */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          className="mt-10 mb-4 text-center flex flex-col items-center gap-3"
-        >
-          <a
-            href="https://mumucoffee.theshop.jp/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[#e8e6e1]/30 text-xs font-light tracking-wider hover:text-[#e8e6e1]/60 transition-colors duration-300"
-          >
-            mumuの珈琲豆はこちら
-            <span>→</span>
+        <div className={a.actions}>
+          <a href="https://mumucoffee.theshop.jp/" target="_blank" rel="noopener noreferrer" className={pixelClass("l", true)}>
+            <PixelInner size="l" selected>
+              mumuの珈琲豆はこちら
+            </PixelInner>
           </a>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-[#e8e6e1]/20 text-xs font-light tracking-wider hover:text-[#e8e6e1]/45 transition-colors duration-300"
-          >
-            ← HPに戻る
+          <Link href="/" className={a.textLink}>
+            HPに戻る
           </Link>
-        </motion.div>
-
-      </motion.div>
-    </div>
+        </div>
+      </div>
+    </motion.div>
   );
 }
