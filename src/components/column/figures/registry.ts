@@ -59,6 +59,24 @@ export type FigureRedraw = { guard: string; html: (orig: string) => string };
 // 絵の切り出しで、文字は全部消す
 const noText = () => null;
 
+// ---------- 新しく描いた絵（元の図の絵が分かりにくいもの） ----------
+// 描き方はリソ版画風（線を減らし、粒の残るベタ）。2026-11-29 ユーザーが見本4通りからDを選び、横顔はD-2（淡い青の顔に青い矢印）。
+// filter の id は記事内で重ならない名前にすること。
+const RISO_FILTER = (id: string) =>
+  `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.5" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.8 1.45" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>`;
+
+// アロマとフレーバー: 横顔（淡い青）とカップ。湯気は鼻先へ、顔の中の矢印は口からのどの奥を回って鼻へ
+const ART_AROMA_FLAVOR = `<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg"><defs>${RISO_FILTER("riso-aroma")}</defs><g filter="url(#riso-aroma)">
+<path fill="#c9ccff" d="M372 44 C352 46 344 62 344 80 L340 90 C338 96 330 104 324 110 C322 113 326 116 334 116 L336 122 C332 125 332 128 336 130 L340 133 C333 136 334 141 339 143 C341 150 338 156 342 162 C346 170 356 172 372 172 L392 180 L396 236 L456 236 C450 214 448 200 454 186 C474 166 482 140 480 112 C478 70 446 42 400 40 C390 40 380 42 372 44 Z"/>
+<g fill="#0404fe" stroke="#0404fe"><ellipse cx="208" cy="219" rx="54" ry="6"/><path d="M172 170 h72 l-9 46 h-54 z"/><path d="M244 180 c18 0 18 22 -3 24" fill="none" stroke-width="5"/></g>
+<ellipse cx="208" cy="171" rx="35" ry="6" fill="${COFFEE[2]}"/>
+<g fill="none" stroke="${COFFEE[2]}" stroke-width="4" stroke-linecap="round"><path d="M196 160 C186 142 206 132 199 114 C194 100 210 90 230 92 C258 95 292 106 316 113"/><path d="M220 160 C212 144 232 136 226 120 C222 108 236 102 252 104 C274 107 298 114 314 119"/></g>
+<path d="M309 108 l14 7 l-14 8 z" fill="${COFFEE[2]}"/>
+<path d="M350 138 C374 148 398 144 400 124 C402 108 388 100 360 104" fill="none" stroke="#0404fe" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M364 96 l-15 9 l16 7 z" fill="#0404fe"/>
+<circle cx="360" cy="84" r="2.6" fill="#0404fe"/>
+</g></svg>`;
+
 export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
   // ---------- コーヒーの粉と湯の比率 ----------
   "coffee-water-ratio": {
@@ -3035,6 +3053,23 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
             { no: "1", name: "血中の濃度がピークになる頃" },
             { no: "2", name: "この幅のどこかで半分に減る（個人差があります）" },
           ],
+        }),
+    },
+  },
+
+  // ---------- コーヒーの味の言葉 ----------
+  "coffee-taste-vocabulary": {
+    1: {
+      guard: "香りの入口が違います",
+      // 元の図は横顔の線だけで顔に見えなかったので、絵は新しく描いた（ART_AROMA_FLAVOR）。文字は元の図のものだけ
+      html: () =>
+        compare({
+          top: drawing(ART_AROMA_FLAVOR, { viewBox: "160 32 330 212", keep: noText, maxWidth: 420 }),
+          items: [
+            { name: "アロマ", lines: ["カップから立ち上る香り"] },
+            { name: "フレーバー", lines: ["口の中から鼻へ抜ける香り"] },
+          ],
+          mobileCols: 2,
         }),
     },
   },
