@@ -163,7 +163,7 @@ export default function Quiz() {
               Q{step} / {total}
               <span className={s.qDots} aria-hidden="true">
                 {Array.from({ length: total }, (_, i) => (
-                  <i key={i} className={i < step - 1 ? s.qDotOn : i === step - 1 ? `${s.qDotOn} ${s.qDotNow}` : undefined} />
+                  <i key={i} className={i < step ? s.qDotOn : undefined} />
                 ))}
               </span>
             </p>

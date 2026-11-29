@@ -80,7 +80,8 @@ function Shape({ size, solid }: { size: Size; solid?: boolean }) {
   );
 }
 
-type Common = { size?: Size; selected?: boolean; children: ReactNode; className?: string };
+// poke: ときどき2回「ポチッ」と沈んで、押せることを知らせる（記事の図の「Fig.」札と同じ動き）
+type Common = { size?: Size; selected?: boolean; poke?: boolean; children: ReactNode; className?: string };
 
 function Inner({ size, selected, children }: { size: Size; selected?: boolean; children: ReactNode }) {
   return (
@@ -100,18 +101,19 @@ function Inner({ size, selected, children }: { size: Size; selected?: boolean; c
   );
 }
 
-const cls = (size: Size, selected?: boolean, extra?: string) =>
-  [b.pill, b[`pill_${size}`], selected ? b.pillOn : "", extra ?? ""].filter(Boolean).join(" ");
+const cls = (size: Size, selected?: boolean, extra?: string, poke?: boolean) =>
+  [b.pill, b[`pill_${size}`], selected ? b.pillOn : "", poke ? b.pillPoke : "", extra ?? ""].filter(Boolean).join(" ");
 
 export function PixelButton({
   size = "m",
   selected,
+  poke,
   children,
   className,
   ...rest
 }: Common & Omit<ComponentPropsWithoutRef<"button">, "children" | "className">) {
   return (
-    <button type="button" className={cls(size, selected, className)} {...rest}>
+    <button type="button" className={cls(size, selected, className, poke)} {...rest}>
       <Inner size={size} selected={selected}>
         {children}
       </Inner>
@@ -122,12 +124,13 @@ export function PixelButton({
 export function PixelLink({
   size = "m",
   selected,
+  poke,
   children,
   className,
   ...rest
 }: Common & Omit<ComponentPropsWithoutRef<"a">, "children" | "className">) {
   return (
-    <a className={cls(size, selected, className)} {...rest}>
+    <a className={cls(size, selected, className, poke)} {...rest}>
       <Inner size={size} selected={selected}>
         {children}
       </Inner>

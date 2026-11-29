@@ -195,10 +195,6 @@ a.routeNote {
 .qDots .qDotOn {
   background: var(--mumu-blue);
 }
-/* 今の質問の四角は点滅する */
-.qDots .qDotNow {
-  animation: blink 0.9s steps(1, end) infinite;
-}
 .qTitle {
   margin: 0;
   font-family: var(--f-heading);
@@ -1061,8 +1057,7 @@ a.card:focus-visible {
   .hereSp,
   .mapHot,
   .arrive,
-  .pickArrow,
-  .qDotNow {
+  .pickArrow {
     animation: none;
   }
 }
