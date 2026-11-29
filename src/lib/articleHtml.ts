@@ -6,6 +6,7 @@
 
 import type { BeanView } from "@/lib/beans";
 import { FIGURES } from "@/components/column/figures/registry";
+import { markPhrases } from "@/lib/articleMarks";
 
 // CSS Modules のクラス名（本文HTMLに埋め込むので、ページ側から受け取る）
 export type ArticleClasses = Record<string, string>;
@@ -318,6 +319,7 @@ export function renderArticle(
   h = linkBeanCards(h, beans);
   h = rebuildBeanCards(h, beans, classes);
   h = addShopUtm(h, slug);
+  h = markPhrases(h, slug);
   h = recolor(h, slug);
   h = redrawFigures(h, slug);
   h = wrapTables(h, classes);
