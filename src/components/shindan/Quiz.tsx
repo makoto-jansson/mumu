@@ -8,7 +8,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { NODES, pad2, questionCount, resultPath, type NodeId, type Target } from "@/lib/shindan";
-import { FAN, PC, cellsAlong, fanEdge, fanLayout, pcEdge, pcPos, squaresPath, type Pt } from "@/lib/shindanRoute";
+import { FAN, PC, cellsAlong, dotsAlong, fanEdge, fanLayout, pcEdge, pcPos, squaresPath, type Pt } from "@/lib/shindanRoute";
 import { Win, track, useReducedMotion } from "@/components/brew/shared";
 import { PixelButton } from "@/components/brew/PixelPill";
 import s from "./shindan.module.css";
@@ -251,7 +251,7 @@ function PcRoute({ picks, phase, growing, reduced, onHere }: RouteProps) {
       {path.slice(0, -1).map((t, i) =>
         NODES[t as NodeId].choices.map((c, j) =>
           j === picks[i] ? null : (
-            <path key={`${t}-${j}`} className={s.ghostStatic} d={squaresPath(partial(cellsAlong(pcEdge(t as NodeId, c.to), PC.STEP)), 3)} />
+            <path key={`${t}-${j}`} className={s.ghostStatic} d={squaresPath(partial(dotsAlong(pcEdge(t as NodeId, c.to), PC.STEP)), 3)} />
           )
         )
       )}
@@ -262,7 +262,7 @@ function PcRoute({ picks, phase, growing, reduced, onHere }: RouteProps) {
           const by = typeof c.to === "number" ? y : y - NS / 2;
           return (
             <g key={`stub-${j}`}>
-              <path className={s.ghostStatic} d={squaresPath(cellsAlong(pcEdge(cur, c.to), PC.STEP), 3)} />
+              <path className={s.ghostStatic} d={squaresPath(dotsAlong(pcEdge(cur, c.to), PC.STEP), 3)} />
               {choosing !== j && (
                 <>
                   <rect x={x - NS / 2} y={by} width={NS} height={NS} className={s.nodeQ} />
@@ -271,14 +271,26 @@ function PcRoute({ picks, phase, growing, reduced, onHere }: RouteProps) {
                   </text>
                 </>
               )}
-              {/* 結果の手前の枝は間隔が狭いので、長い答えは2行にする */}
-              <text x={x} y={by - 8 - (typeof c.to === "number" ? (twoLines(c.short).length - 1) * 17 : 0)} textAnchor="middle" className={s.edgeLabel}>
-                {(typeof c.to === "number" ? twoLines(c.short) : [c.short]).map((line, li) => (
-                  <tspan key={li} x={x} dy={li ? 17 : 0}>
-                    {line}
-                  </tspan>
-                ))}
-              </text>
+              {typeof c.to === "number" ? (
+                // 結果の手前の枝は間隔が狭いので、箱の上に置き、長い答えは2行にする
+                <text x={x} y={by - 8 - (twoLines(c.short).length - 1) * 17} textAnchor="middle" className={s.edgeLabel}>
+                  {twoLines(c.short).map((line, li) => (
+                    <tspan key={li} x={x} dy={li ? 17 : 0}>
+                      {line}
+                    </tspan>
+                  ))}
+                </text>
+              ) : (
+                // 分かれ道の箱は、点線に重ならないよう箱の横に置く（右端の近くでは左側）
+                <text
+                  x={x > PC.W - 200 ? x - NS / 2 - 8 : x + NS / 2 + 8}
+                  y={by + NS / 2 + 5}
+                  textAnchor={x > PC.W - 200 ? "end" : "start"}
+                  className={s.edgeLabel}
+                >
+                  {c.short}
+                </text>
+              )}
             </g>
           );
         })}
@@ -348,13 +360,13 @@ function SpRoute({ picks, phase, growing, reduced, onHere }: RouteProps) {
       {/* 選ばなかった枝（途中まで） */}
       {pastKids.map((ks, i) =>
         ks.map((k, j) =>
-          j === picks[i] ? null : <path key={`${i}-${j}`} className={s.ghostStatic} d={squaresPath(partial(cellsAlong(fanEdge(path[i], k), FAN.STEP)), 2.5)} />
+          j === picks[i] ? null : <path key={`${i}-${j}`} className={s.ghostStatic} d={squaresPath(partial(dotsAlong(fanEdge(path[i], k), FAN.STEP)), 2.5)} />
         )
       )}
       {/* 今いる分かれ道から選べる枝 */}
       {kids.map((k, j) => (
         <g key={`kid-${j}`}>
-          <path className={s.ghostStatic} d={squaresPath(cellsAlong(fanEdge(path[path.length - 1], k), FAN.STEP), 2.5)} />
+          <path className={s.ghostStatic} d={squaresPath(dotsAlong(fanEdge(path[path.length - 1], k), FAN.STEP), 2.5)} />
           {choosing !== j && (
             <>
               <rect x={k.x - NS / 2} y={k.y - NS / 2} width={NS} height={NS} className={s.nodeQ} />

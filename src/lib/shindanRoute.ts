@@ -21,6 +21,35 @@ export function cellsAlong(pts: Pt[], step: number): Pt[] {
   return out;
 }
 
+// 点線用: 点を「全体で共通のマス目」（step の倍数の位置）にそろえて置く。
+// 枝どうしが重なるところ（Q1から下りる縦の線、横に分かれる線）で、点の位置がずれて
+// ぐちゃぐちゃに見えないようにするため（2026-11-29）。角の点は必ず入れ、角に近すぎるマス目の点は省く。
+export function dotsAlong(pts: Pt[], step: number): Pt[] {
+  const out: Pt[] = [];
+  const near = (a: number, b: number) => Math.abs(a - b) < step * 0.6;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i],
+      [x2, y2] = pts[i + 1];
+    if (i === 0) out.push([x1, y1]);
+    if (y1 === y2 || x1 === x2) {
+      const horiz = y1 === y2;
+      const a = horiz ? x1 : y1,
+        b = horiz ? x2 : y2;
+      const dir = b >= a ? 1 : -1;
+      const first = dir > 0 ? Math.ceil(a / step) * step : Math.floor(a / step) * step;
+      for (let v = first; dir > 0 ? v <= b : v >= b; v += dir * step) {
+        if (near(v, a) || near(v, b)) continue;
+        out.push(horiz ? [v, y1] : [x1, v]);
+      }
+    } else {
+      // 斜めの線は無いはずだが、念のため等間隔で
+      out.push(...cellsAlong([pts[i], pts[i + 1]], step).slice(1, -1));
+    }
+    out.push([x2, y2]);
+  }
+  return out;
+}
+
 // その分かれ道（または結果）の下にある結果の番号
 function leavesUnder(t: Target): number[] {
   if (typeof t === "number") return [t];
