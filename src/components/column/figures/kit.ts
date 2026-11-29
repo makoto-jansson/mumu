@@ -92,6 +92,41 @@ const lines = (ls: string[] | undefined, cls: string) =>
   ls && ls.length ? `<span class="${cls}">${ls.map(esc).join("<br>")}</span>` : "";
 const pillOrSpace = (mark?: string) => (mark ? `<span class="${f.pill}">${esc(mark)}</span>` : "");
 
+// ---------- リソ版画風の質感（2026-11-29 ユーザーが手描き風4案から選んだD） ----------
+// 定規で引いたような均一な線とべた塗りは「機械で出した絵」に見えるので、
+// 線を少し太く・淡い塗りを少し濃くし、粒の残るインクの質感（SVGフィルター）をかける。
+// 文字・defs（矢印の先など）は質感の外に置く（文字が欠けて読めなくなるため）。
+const RISO_FILL: Record<string, string> = { "#eef0ff": "#c9ccff" };
+let risoSeq = 0;
+// 粒の抜け方: 不透明度 = offset − slope × ノイズ（ノイズは平均0.5前後）。新しく描いた太い絵は既定値（平均0.55＝しっかりかすれる）、
+// 元の図から切り出した細い線の絵は slope 2・offset 1.9（平均0.9＝線の青を保ち、ところどころ抜ける）
+export const risoFilter = (id: string, slope = 1.8, offset = 1.45) =>
+  `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.5" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -${slope} ${offset}" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>`;
+function riso(svg: string): string {
+  const open = svg.match(/^<svg\b[^>]*>/i)?.[0];
+  if (!open) return svg;
+  let body = svg.slice(open.length).replace(/<\/svg>\s*$/i, "");
+  // 文字と defs は取り出して、質感の外に置く
+  const keepOut: string[] = [];
+  body = body.replace(/<defs\b[\s\S]*?<\/defs>|<text\b[\s\S]*?<\/text>/gi, (m) => {
+    keepOut.push(m);
+    return "";
+  });
+  body = body
+    .replace(/stroke-width="([\d.]+)"/gi, (_m, w: string) => `stroke-width="${Math.max(1.8, Number(w) * 1.5).toFixed(1)}"`)
+    // 淡い塗りを少し濃く。ただし四角（rect）は背景や枠のことが多いので元の淡さのまま
+    .replace(/<(path|ellipse|circle|polygon)\b[^>]*>/gi, (tag) =>
+      tag.replace(/fill="(#[0-9a-fA-F]{6})"/i, (m, c: string) => {
+        const to = RISO_FILL[c.toLowerCase()];
+        return to ? `fill="${to}"` : m;
+      })
+    );
+  const id = `riso-d${++risoSeq}`;
+  const defs = keepOut.filter((m) => /^<defs/i.test(m)).join("");
+  const texts = keepOut.filter((m) => /^<text/i.test(m)).join("");
+  return `${open}<defs>${risoFilter(id, 2, 1.9)}</defs>${defs}<g filter="url(#${id})">${body}</g>${texts}</svg>`;
+}
+
 // ---------- 原稿の絵だけを切り出す（器具の絵など、HTML では描けない部分） ----------
 // 原稿の SVG の表示範囲（viewBox）を絵の部分に絞り、文字は消す。番号（①など）だけ残すときは keep で返す。
 // 消した文字の内容は、図の HTML 側に大きな文字で書き直す。
@@ -107,11 +142,13 @@ export function drawing(
     dropRect?: (attrs: string) => boolean; // 消す四角（文字だけの箱など）
     maxWidth?: number; // 最大幅（px）
     pins?: Pin[];
+    plain?: boolean; // true のときはリソ版画風の質感をかけない（元の線のまま）
   }
 ): string {
   const svg = orig.match(/<svg\b[\s\S]*?<\/svg>/i)?.[0];
   if (!svg) return "";
   let out = svg.replace(/viewBox="[^"]*"/i, `viewBox="${o.viewBox}"`);
+  if (!o.plain) out = riso(out);
   out = out.replace(/<text\b([^>]*)>([\s\S]*?)<\/text>/gi, (_all, attrs: string, inner: string) => {
     const num = (k: string) => Number(attrs.match(new RegExp(`\\b${k}="([\\d.-]+)"`))?.[1] ?? 0);
     const kept = o.keep?.({ x: num("x"), y: num("y"), text: inner.replace(/<[^>]+>/g, "").trim() });
