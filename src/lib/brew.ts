@@ -6,7 +6,7 @@
 // ★中煎りは聞き取りできていないので、湯温は浅煎りと深煎りの間（88℃）・手順は浅煎りと同じにしている（仮）。
 
 export type Device = "drip" | "press" | "aero";
-export type Strength = "strong" | "standard" | "light";
+export type Strength = "dark11" | "dark12" | "strong" | "standard" | "light";
 export type Roast = "light" | "medium" | "dark";
 
 export const DEVICES: { id: Device; label: string; column: string }[] = [
@@ -16,11 +16,16 @@ export const DEVICES: { id: Device; label: string; column: string }[] = [
 ];
 
 // 濃さ = 粉1に対する湯の量。標準は1:16（比率の記事の表と同じ）
-export const STRENGTHS: { id: Strength; label: string; ratio: number; aeroGram: number }[] = [
+// 1:11・1:12 は深煎り向き（mumuのマンデリンは1:12が多く、濃くするなら1:11。taizai/20261129_drip-timing.md）。
+// エアロプレスは公式の16〜18gの幅で濃さを決めるので、深煎り向きの2つは出さない（aeroGram: null）
+export const STRENGTHS: { id: Strength; label: string; ratio: number; aeroGram: number | null; dark?: boolean }[] = [
+  { id: "dark11", label: "より濃く", ratio: 11, aeroGram: null, dark: true },
+  { id: "dark12", label: "深煎り向き", ratio: 12, aeroGram: null, dark: true },
   { id: "strong", label: "しっかり", ratio: 15, aeroGram: 18 },
   { id: "standard", label: "標準", ratio: 16, aeroGram: 17 },
   { id: "light", label: "すっきり", ratio: 17, aeroGram: 16 },
 ];
+export const DARK_DEFAULT: Strength = "dark12"; // 深煎りを選んだら自動でこれにする
 
 export const ROASTS: { id: Roast; label: string }[] = [
   { id: "light", label: "浅煎り" },
@@ -56,14 +61,15 @@ export function mmss(sec: number): string {
 const m_ss = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
 export function makeRecipe({ device, cups, strength, roast }: BrewState): Recipe {
-  const st = STRENGTHS.find((s) => s.id === strength) ?? STRENGTHS[1];
+  const st = STRENGTHS.find((s) => s.id === strength) ?? STRENGTHS[3];
   const roastLabel = ROASTS.find((r) => r.id === roast)?.label ?? "";
 
   if (device === "aero") {
     // エアロプレスは公式の説明書どおり。1回1杯・湯は目盛り4まで。濃さは公式の幅16〜18gの中で動かす
-    const gram = st.aeroGram;
+    // （深煎り向きの濃さが選ばれていたら、公式の幅のいちばん濃い18gにする）
+    const gram = st.aeroGram ?? 18;
     return {
-      summary: `エアロプレス・1杯・${st.label}（${gram}g）`,
+      summary: `エアロプレス・1杯・${st.aeroGram === null ? "しっかり" : st.label}（${gram}g）`,
       gram,
       water: { value: "4", unit: "目盛り" },
       details: [

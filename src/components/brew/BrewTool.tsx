@@ -12,6 +12,7 @@ import {
   ROASTS,
   MAX_CUPS,
   DEFAULT_STATE,
+  DARK_DEFAULT,
   makeRecipe,
   mmss,
   stepIndexAt,
@@ -113,8 +114,18 @@ export default function BrewTool({ beans }: { beans: ToolBean[] }) {
     touched.current = true;
     setSt((s) => ({ ...s, ...patch }));
   };
+  // 焙煎度が変わるとき、濃さも合わせる: 深煎りにしたら1:12（mumuのマンデリンの淹れ方）、
+  // 深煎りをやめたら深煎り向きの濃さは標準に戻す。そのあとは自分で変えられる
+  const withRoast = (s: BrewState, roast: Roast): BrewState => {
+    if (roast === s.roast) return s;
+    const darkStrength = STRENGTHS.find((x) => x.id === s.strength)?.dark;
+    if (roast === "dark" && !darkStrength) return { ...s, roast, strength: DARK_DEFAULT };
+    if (roast !== "dark" && darkStrength) return { ...s, roast, strength: "standard" };
+    return { ...s, roast };
+  };
   const pickRoast = (roast: Roast) => {
-    update({ roast });
+    touched.current = true;
+    setSt((s) => withRoast(s, roast));
     const cur = beans.find((x) => x.slug === bean);
     if (cur && cur.roast !== roast) setBean(null);
   };
@@ -125,7 +136,7 @@ export default function BrewTool({ beans }: { beans: ToolBean[] }) {
       return;
     }
     setBean(x.slug);
-    setSt((s) => ({ ...s, roast: x.roast }));
+    setSt((s) => withRoast(s, x.roast));
   };
 
   const recipe = useMemo(() => makeRecipe(st), [st]);
@@ -240,15 +251,19 @@ export default function BrewTool({ beans }: { beans: ToolBean[] }) {
                 <span className={b.no}>03</span>濃さ
               </legend>
               <div className={b.chips} role="radiogroup" aria-label="濃さ">
-                {STRENGTHS.map((s) => (
-                  <PixelButton key={s.id} role="radio" aria-checked={st.strength === s.id} selected={st.strength === s.id} onClick={() => update({ strength: s.id })}>
-                    <span className={b.two}>
-                      {s.label}
-                      <span className={b.sub}>{isAero ? `${s.aeroGram}g` : `1:${s.ratio}`}</span>
-                    </span>
-                  </PixelButton>
-                ))}
+                {STRENGTHS.filter((s) => !isAero || s.aeroGram !== null).map((s) => {
+                  const on = st.strength === s.id || (isAero && s.id === "strong" && st.strength.startsWith("dark"));
+                  return (
+                    <PixelButton key={s.id} role="radio" aria-checked={on} selected={on} onClick={() => update({ strength: s.id })}>
+                      <span className={b.two}>
+                        {s.label}
+                        <span className={b.sub}>{isAero ? `${s.aeroGram}g` : `1:${s.ratio}`}</span>
+                      </span>
+                    </PixelButton>
+                  );
+                })}
               </div>
+              {!isAero && <p className={b.note}>1:11・1:12は深煎り向き。mumuのマンデリンは1:12で淹れることが多いです。</p>}
             </fieldset>
 
             <fieldset className={b.group}>
