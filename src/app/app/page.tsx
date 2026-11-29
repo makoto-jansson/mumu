@@ -19,15 +19,18 @@ import TodayRoutine from "@/components/app/TodayRoutine";
 // 濃さの目安：0.4＝1px の線、0.6＝2px の線、1＝すき間なしのべた
 const LINE1 = 0.4;
 const LINE2 = 0.6;
-const ring = (d: number, r: number, w: number) => Math.abs(d - r) < w;
 
-// Focus：小さな的。塗った芯のまわりに輪が3つ（外ほど細い）
+// Focus：ころんとした珈琲豆。まんなかに白いセンターラインがS字に入る。ふちは少し細い線
 const toneFocus = (u: number, v: number, ar: number) => {
-  const d = Math.hypot((u - 0.74) * ar, v - 0.38);
-  if (d < 0.1) return 1;
-  if (ring(d, 0.24, 0.045) || ring(d, 0.42, 0.045)) return LINE2;
-  if (ring(d, 0.6, 0.04)) return LINE1;
-  return 0;
+  const X = (u - 0.68) * ar;
+  const Y = v - 0.44;
+  const th = -0.75; // 斜めに傾ける
+  const x = X * Math.cos(th) + Y * Math.sin(th);
+  const y = -X * Math.sin(th) + Y * Math.cos(th);
+  const e = (x / 0.36) ** 2 + (y / 0.28) ** 2;
+  if (e > 1) return 0;
+  if (Math.abs(x) < 0.3 && Math.abs(y - 0.03 * Math.sin(x * 9)) < 0.045) return 0;
+  return e > 0.72 ? LINE2 : 1;
 };
 // Relax：隅に寄せた横線のかたまりを、白い流線が1本ゆるやかに横切る
 const toneRelax = (u: number, v: number, ar: number) => {
@@ -53,12 +56,17 @@ const toneSpark = (u: number, v: number, ar: number) => {
   }
   return 0;
 };
-// Reclaim：隅の外から寄せてくる弧が3本（内ほど太い）
+// Reclaim：三日月と、小さな星がひとつ（夜の静けさに、感性が戻ってくる）
 const toneReclaim = (u: number, v: number, ar: number) => {
-  const d = Math.hypot((u - 0.98) * ar, v - 0.02);
-  if (ring(d, 0.24, 0.06)) return 1;
-  if (ring(d, 0.46, 0.05)) return LINE2;
-  if (ring(d, 0.68, 0.045)) return LINE1;
+  const X = (u - 0.7) * ar;
+  const Y = v - 0.44;
+  const d = Math.hypot(X, Y);
+  const cut = Math.hypot(X + 0.15, Y + 0.1);
+  if (d < 0.34 && cut > 0.3) return d > 0.29 ? LINE2 : 1;
+  // 星（左下に小さな十字）
+  const sx = (u - 0.2) * ar;
+  const sy = v - 0.72;
+  if ((Math.abs(sx) < 0.035 && Math.abs(sy) < 0.11) || (Math.abs(sy) < 0.04 && Math.abs(sx) < 0.1)) return 1;
   return 0;
 };
 
