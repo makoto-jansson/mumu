@@ -6,7 +6,7 @@
 
 import { ImageResponse } from "next/og";
 import { NODES, RESULTS, getResult, pad2, routeTo, type NodeId } from "@/lib/shindan";
-import { EDGES, PC, cellsAlong, edgeKey, ownEdgeKeys, pcEdge, pcPos, squaresPath } from "@/lib/shindanRoute";
+import { EDGES, PC, cellsAlong, dotsAlong, edgeKey, ownEdgeKeys, pcEdge, pcPos, squaresPath } from "@/lib/shindanRoute";
 import { artPath } from "@/components/shindan/DotArt";
 import { ART_COLS, ART_ROWS } from "@/lib/shindanArt";
 
@@ -59,9 +59,8 @@ function routeUri(no: number): { uri: string; w: number; h: number } {
   let ghost = "",
     mine = "";
   for (const e of EDGES) {
-    const pts = cellsAlong(pcEdge(e.from, e.to), PC.STEP);
-    if (own.has(edgeKey(e))) mine += squaresPath(pts, 6);
-    else ghost += squaresPath(pts, 3);
+    if (own.has(edgeKey(e))) mine += squaresPath(cellsAlong(pcEdge(e.from, e.to), PC.STEP), 6);
+    else ghost += squaresPath(dotsAlong(pcEdge(e.from, e.to), PC.STEP), 3);
   }
   const NS = PC.NS;
   const targets: (NodeId | number)[] = [...(Object.keys(NODES) as NodeId[]), ...RESULTS.map((r) => r.no)];

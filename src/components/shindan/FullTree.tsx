@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { NODES, RESULTS, pad2, resultPath, type NodeId } from "@/lib/shindan";
-import { EDGES, PC, SP, cellsAlong, edgeKey, ownEdgeKeys, pcEdge, pcPos, spEdge, spHeight, spPos, squaresPath } from "@/lib/shindanRoute";
+import { EDGES, PC, SP, cellsAlong, dotsAlong, edgeKey, ownEdgeKeys, pcEdge, pcPos, spEdge, spHeight, spPos, squaresPath } from "@/lib/shindanRoute";
 import DotArt from "./DotArt";
 import s from "./shindan.module.css";
 
@@ -69,7 +69,7 @@ export default function FullTree({ no }: { no: number }) {
       <div className={s.treePc}>
         <svg className={s.treeSvg} viewBox={`0 0 ${PC.W} ${PC.LEAF_TOP}`} aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
           {others.map((e, i) => (
-            <path key={edgeKey(e)} className={s.ghost} style={{ animationDelay: `${i * 60}ms` }} d={squaresPath(cellsAlong(pcEdge(e.from, e.to), PC.STEP), 3)} />
+            <path key={edgeKey(e)} className={s.ghost} style={{ animationDelay: `${i * 60}ms` }} d={squaresPath(dotsAlong(pcEdge(e.from, e.to), PC.STEP), 3)} />
           ))}
           {mine.map((e) => (
             <path key={edgeKey(e)} d={squaresPath(cellsAlong(pcEdge(e.from, e.to), PC.STEP), 6)} />
@@ -115,7 +115,7 @@ export default function FullTree({ no }: { no: number }) {
       <div className={s.treeSp}>
         <svg className={s.treeSvgSp} width={SP.W} height={spHeight()} viewBox={`0 0 ${SP.W} ${spHeight()}`} aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
           {others.map((e, i) => (
-            <path key={edgeKey(e)} className={s.ghost} style={{ animationDelay: `${i * 60}ms` }} d={squaresPath(cellsAlong(spEdge(e.from, e.to), SP.STEP), 2.5)} />
+            <path key={edgeKey(e)} className={s.ghost} style={{ animationDelay: `${i * 60}ms` }} d={squaresPath(dotsAlong(spEdge(e.from, e.to), SP.STEP), 2.5)} />
           ))}
           {mine.map((e) => (
             <path key={edgeKey(e)} d={squaresPath(cellsAlong(spEdge(e.from, e.to), SP.STEP), 4)} />
