@@ -1,0 +1,1002 @@
+/* コーヒー豆診断（/tools/shindan）— Figma 質問中 137:857 / 140:329・結果 138:901 / 140:2126
+   分量計算と同じ「ドット・古いパソコンの窓」の見た目（窓・ボタンは components/brew を使う）。
+   色は青・白・淡い青の3色だけ。PC/スマホの切り替えは 900px。 */
+
+.root {
+  color: var(--mumu-blue);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-bottom: 56px;
+}
+@media (min-width: 900px) {
+  .body {
+    gap: 44px;
+    padding-bottom: 80px;
+  }
+}
+/* スマホだけで改行する */
+@media (min-width: 900px) {
+  .spOnly {
+    display: none;
+  }
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ---------- 文字 ---------- */
+.h2 {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.h3 {
+  margin: 0 0 10px;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.85;
+}
+@media (min-width: 900px) {
+  .h2 {
+    font-size: 18px;
+  }
+  .text {
+    font-size: 13px;
+  }
+}
+
+/* ---------- ROUTE.MAP の見出し ---------- */
+.routeHead {
+  scroll-margin-top: 140px; /* 固定ヘッダーと窓のタイトルバーのぶん */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+.crumbs {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: pre-wrap;
+}
+.routeNote {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* ---------- 質問中 ---------- */
+.quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.routePc {
+  display: none;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: var(--mumu-blue);
+}
+.routeSp {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+@media (min-width: 900px) {
+  .routePc {
+    display: block;
+  }
+  .routeSp {
+    display: none;
+  }
+}
+.qNo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.qDots {
+  display: inline-flex;
+  gap: 4px;
+}
+.qDots i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--mumu-blue);
+}
+.qDots .qDotOn {
+  background: var(--mumu-blue);
+}
+.qTitle {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1.45;
+}
+.qNote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 6px 4px 0;
+}
+.choice {
+  width: 100%;
+  white-space: normal;
+}
+.choice :global(span) {
+  white-space: normal;
+  text-align: center;
+}
+.choiceHint {
+  display: block;
+  font-weight: 500;
+  font-size: 11px;
+}
+@media (min-width: 900px) {
+  .choiceHint {
+    display: inline;
+    font-size: 12px;
+  }
+}
+.back {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.back:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.arrive {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: blink 0.2s steps(1, end) 4;
+}
+@media (min-width: 900px) {
+  .qTitle {
+    font-size: 28px;
+  }
+  .choices {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .choice {
+    width: auto;
+  }
+}
+/* スマホの選択肢は2行になることがあるので、高さを文字に合わせる */
+@media (max-width: 899px) {
+  .choice {
+    --h: 56px;
+  }
+}
+
+/* ---------- ルート図（SVG） ---------- */
+.treeSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: var(--mumu-blue);
+}
+.routeSp,
+.treeSvgSp {
+  fill: var(--mumu-blue);
+}
+.ghost {
+  animation: ghostIn 0.5s steps(4, end) both;
+}
+.ghostStatic {
+  opacity: 0.9;
+}
+@keyframes ghostIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.nodeOn {
+  fill: var(--mumu-blue);
+  stroke: var(--mumu-blue);
+  stroke-width: 2;
+}
+.nodeOff,
+.nodeQ {
+  fill: var(--mumu-white);
+  stroke: var(--mumu-blue);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+.nodeText,
+.nodeTextOn,
+.nodeTextSp,
+.nodeTextOnSp {
+  font-family: var(--pixel);
+  font-size: 12px;
+}
+.nodeTextSp,
+.nodeTextOnSp {
+  font-size: 9px;
+}
+.nodeText,
+.nodeTextSp {
+  fill: var(--mumu-blue);
+}
+.nodeTextOn,
+.nodeTextOnSp {
+  fill: var(--mumu-white);
+}
+.edgeLabel,
+.edgeLabelOn,
+.leafLabel,
+.leafLabelOn,
+.edgeLabelSp {
+  fill: var(--mumu-blue);
+  font-family: var(--f-body);
+  font-weight: 500;
+  font-size: 11px;
+  paint-order: stroke;
+  stroke: var(--mumu-white);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.edgeLabelOn,
+.leafLabelOn {
+  font-weight: 700;
+}
+.leafLabel,
+.leafLabelOn {
+  font-size: 10px;
+}
+.labelBg {
+  fill: none;
+}
+.here,
+.hereSp {
+  fill: var(--mumu-blue);
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  animation: blink 1s steps(1, end) infinite;
+}
+.hereSp {
+  font-size: 10px;
+}
+/* 伸びている先頭のマス（点滅） */
+.head {
+  animation: blink 0.24s steps(1, end) infinite;
+}
+/* 分かれ道に着いたとき、2回点滅 */
+.blink2 {
+  animation: blink 0.26s steps(1, end) 2;
+}
+/* 結果に着いたとき、道が先頭から順に光り直す（ピカッ） */
+.flash {
+  animation: flash 0.5s steps(2, end) 2;
+}
+.arriveBox {
+  animation: blink 0.18s steps(1, end) 6;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes flash {
+  0% {
+    fill: #9aa0ff;
+  }
+  100% {
+    fill: var(--mumu-blue);
+  }
+}
+
+/* ---------- 結果: RESULT.TXT（上段） ---------- */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.heroArt {
+  order: -1;
+  display: block;
+  width: min(260px, 80%);
+  height: auto;
+  margin: 0 auto;
+  color: var(--mumu-blue);
+}
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.lead {
+  margin: 0;
+  font-weight: 500;
+  font-size: 14px;
+}
+.heroTitle {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 31px;
+  line-height: 1.3;
+}
+.pick {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.pickName {
+  font-size: 22px;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.type {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  padding: 6px 10px;
+  border: 2px solid var(--mumu-blue);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.best {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 4px 4px 0;
+  padding: 14px 16px;
+  border: 2px solid var(--mumu-blue);
+  box-shadow: 4px 4px 0 var(--mumu-blue);
+}
+.bestEn {
+  margin: 0;
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+}
+.bestName {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.bestText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+@media (min-width: 900px) {
+  .heroWin > div:last-child {
+    padding: 48px 56px 48px 48px;
+  }
+  .hero {
+    flex-direction: row;
+    align-items: center;
+    gap: 48px;
+  }
+  .heroText {
+    flex: 1;
+    gap: 18px;
+  }
+  .heroArt {
+    order: 0;
+    flex: none;
+    width: 400px;
+    margin: 0;
+  }
+  .heroTitle {
+    font-size: 56px;
+  }
+  .pick {
+    font-size: 26px;
+  }
+  .pickName {
+    font-size: 34px;
+  }
+  .type {
+    font-size: 15px;
+  }
+  .best {
+    padding: 18px 20px;
+  }
+  .bestName {
+    font-size: 22px;
+  }
+}
+
+/* ---------- 結果: WORLD.MAP（中段） ---------- */
+.mapHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+.mapEn {
+  margin: 0;
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--mumu-blue);
+}
+.belt {
+  opacity: 0.7;
+}
+.belt text {
+  fill: var(--mumu-blue);
+  font-family: var(--pixel);
+}
+/* 合いそうな地域は、消えきらずに明るく・暗くを繰り返す */
+.mapHot {
+  animation: mapBlink 1.2s steps(1, end) infinite;
+}
+@keyframes mapBlink {
+  50% {
+    opacity: 0.3;
+  }
+}
+.mapLabel {
+  fill: var(--mumu-blue);
+  font-family: var(--f-body);
+  paint-order: stroke;
+  stroke: var(--mumu-white);
+  stroke-width: 5px;
+}
+/* スマホでは地図が小さくなるので、国の名前は地図の下（凡例）だけにする */
+@media (max-width: 899px) {
+  .mapLabel {
+    display: none;
+  }
+}
+.mapLegend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.mapLegend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.keyHot,
+.keyLand {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--mumu-blue);
+}
+.keyLand {
+  width: 5px;
+  height: 5px;
+  margin-inline: 2.5px;
+}
+.keyBelt {
+  flex: none;
+  width: 18px;
+  border-top: 2px dashed var(--mumu-blue);
+}
+.credit {
+  margin: -8px 0 0;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.regionCols {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 20px;
+  border-top: 2px solid var(--mumu-blue);
+}
+.others {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+.others div {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.others dt {
+  font-weight: 700;
+}
+.others dd {
+  margin: 0;
+}
+@media (min-width: 900px) {
+  .mapLegend {
+    flex-direction: row;
+    gap: 24px;
+  }
+  .regionCols {
+    flex-direction: row;
+    gap: 48px;
+  }
+  .regionCols > section {
+    flex: 1;
+  }
+}
+
+/* ---------- 結果: TIPS.TXT ／ MUMU.BEAN・RECIPE.TXT ---------- */
+.cols {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+@media (min-width: 900px) {
+  .cols {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 44px;
+  }
+  .cols > :first-child {
+    flex: 1.7;
+  }
+  .side {
+    flex: 1;
+    gap: 40px;
+  }
+}
+.rule {
+  padding-top: 20px;
+  border-top: 2px solid var(--mumu-blue);
+}
+.roastScale {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.roastScale li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.roastScale i {
+  width: 100%;
+  height: 22px;
+  border: 2px solid var(--mumu-blue);
+}
+.roastScale .roastOn i {
+  background: var(--mumu-blue);
+}
+.roastScale .roastOn {
+  font-weight: 700;
+}
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.words li::before {
+  content: "・";
+}
+.words span {
+  font-weight: 700;
+}
+.reads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
+  font-size: 13px;
+}
+.reads a {
+  color: inherit;
+}
+.match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0;
+  font-size: 12px;
+}
+.matchBadge {
+  padding: 4px 8px;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+.beanName {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.beanActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
+  padding-right: 6px;
+}
+.shopLink {
+  color: inherit;
+  font-weight: 700;
+  font-size: 13px;
+}
+.devices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 6px 4px 0;
+}
+.recipe {
+  margin: 0;
+}
+.recipe div {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--mumu-blue);
+  font-size: 13px;
+}
+.recipe dt {
+  font-size: 11px;
+}
+.recipe dd {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 15px;
+}
+.wide {
+  width: calc(100% - 6px);
+}
+
+/* ---------- 結果: ROUTE.MAP（全ルートの木） ---------- */
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.treePc {
+  display: none;
+}
+.treeSp {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+}
+@media (min-width: 900px) {
+  .treePc {
+    display: block;
+  }
+  .treeSp {
+    display: none;
+  }
+}
+.treeSvgSp {
+  display: block;
+  overflow: visible;
+}
+.cards,
+.cardsSp {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+}
+.cardsSp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cardCell {
+  min-width: 0;
+}
+.cards .cardCell {
+  padding: 0 5px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 62px;
+  padding: 6px 8px 6px 6px;
+  border: 2px dashed var(--mumu-blue);
+  background: var(--mumu-white);
+  color: var(--mumu-blue);
+  text-decoration: none;
+}
+.cards .card {
+  flex-direction: column;
+  height: 100%;
+  min-height: 200px;
+  padding: 8px 6px 10px;
+  gap: 6px;
+  text-align: center;
+}
+a.card:hover {
+  border-style: solid;
+}
+a.card:hover .cardGo {
+  text-decoration: underline;
+}
+a.card:focus-visible {
+  outline: 2px solid var(--mumu-blue);
+  outline-offset: 3px;
+}
+.cardOwn {
+  border: 3px solid var(--mumu-blue);
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  box-shadow: 5px 3px 0 var(--mumu-blue);
+}
+.cardArt {
+  flex: none;
+  width: 46px;
+  height: auto;
+}
+.cards .cardArt {
+  width: 84px;
+}
+.cardText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cardNo {
+  font-family: var(--pixel);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.cardTitle {
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.cardCountry {
+  font-size: 9px;
+  line-height: 1.4;
+}
+/* スマホのカードは1行に収める（はみ出すときは「…」） */
+.cardsSp .cardTitle,
+.cardsSp .cardCountry {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cards .cardTitle {
+  font-size: 12px;
+}
+.cards .cardCountry {
+  font-size: 10px;
+}
+.cardGo {
+  flex: none;
+  font-weight: 700;
+  font-size: 13px;
+}
+.cardOwn .cardGo {
+  font-family: var(--pixel);
+  font-size: 10px;
+}
+.cards .cardGo {
+  margin-top: auto;
+  font-size: 11px;
+}
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legendOwn,
+.legendGhost {
+  flex: none;
+  width: 26px;
+  border-top: 4px solid var(--mumu-blue);
+}
+.legendGhost {
+  border-top: 3px dotted var(--mumu-blue);
+}
+@media (min-width: 900px) {
+  .legend {
+    flex-direction: row;
+    gap: 28px;
+  }
+}
+
+/* ---------- 共有 ---------- */
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 28px;
+  border-top: 2px solid var(--mumu-blue);
+}
+.shareEn {
+  margin: 0;
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.4em;
+}
+.shareButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 6px;
+}
+.shareButtons > * {
+  width: 100%;
+}
+.again {
+  align-self: flex-start;
+  color: inherit;
+  font-weight: 700;
+  font-size: 13px;
+}
+@media (min-width: 900px) {
+  .shareButtons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .shareButtons > * {
+    width: auto;
+  }
+}
+
+/* ---------- 入口のページ: 10通りの結果 ---------- */
+.allList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.allItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 2px dashed var(--mumu-blue);
+  color: var(--mumu-blue);
+  text-decoration: none;
+}
+.allItem:hover {
+  border-style: solid;
+}
+.allItem > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.allArt {
+  flex: none;
+  width: 60px;
+  height: auto;
+}
+.allTitle {
+  font-weight: 700;
+  font-size: 14px;
+}
+.allSub {
+  font-size: 12px;
+}
+
+/* 「動きを減らす」設定では点滅や光り直しをしない */
+@media (prefers-reduced-motion: reduce) {
+  .ghost,
+  .head,
+  .blink2,
+  .flash,
+  .arriveBox,
+  .here,
+  .hereSp,
+  .mapHot,
+  .arrive {
+    animation: none;
+  }
+}

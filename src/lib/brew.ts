@@ -3,7 +3,7 @@
 //   - 公開済みの記事（hand-drip-basics・french-press-guide・aeropress-guide・coffee-water-ratio・coffee-bloom）
 //   - エアロプレス公式の日本語説明書（スクープ山盛り1杯16〜18g・85℃・目盛り4・中細挽きは30秒待つ）
 //   - mumuのやり方（content/knowledge/taizai/20261129_drip-timing.md: 粉15g・浅煎り90℃/深煎り86℃・2分半で落としきる）
-// 中煎りの湯温は89℃（聞き取り済み）。中煎りの時間配分は未聞き取りなので、手順は浅煎りと同じにしている（仮）。
+// 中煎りは湯温89℃・手順は浅煎りと同じ（どちらも聞き取り済み）。
 
 export type Device = "drip" | "press" | "aero";
 export type Strength = "dark11" | "dark12" | "strong" | "standard" | "light";
