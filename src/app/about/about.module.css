@@ -129,9 +129,18 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  font-size: 15px;
-  line-height: 1.95;
-  letter-spacing: 0;
+  /* 本文は記事（components/column/article.module.css の .body）と同じ組み:
+     明朝（Zen Old Mincho 500）・両端揃え・字間0.06em */
+  font-family: var(--f-heading);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 2.1;
+  letter-spacing: 0.06em;
+  text-align: justify;
+  text-justify: inter-character;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  line-break: strict;
 }
 .text p {
   margin: 0;
@@ -154,9 +163,8 @@
   }
   .text {
     gap: 20px;
-    font-size: 16px;
-    line-height: 2;
-    letter-spacing: 0.02em;
+    font-size: 17px;
+    line-height: 2.15;
   }
 }
 
@@ -253,9 +261,12 @@
   align-items: flex-start;
   gap: 14px;
   min-width: 0;
+  /* 記事末の「書いた人」（article.module.css の .authorBio）と同じ明朝の組み */
+  font-family: var(--f-heading);
+  font-weight: 500;
   font-size: 14px;
   line-height: 1.9;
-  letter-spacing: 0;
+  letter-spacing: 0.04em;
 }
 .roasterText p {
   margin: 0;
@@ -319,6 +330,10 @@
   margin: 0;
   padding: 0;
 }
+/* ボタンはサイト共通のゴシック（スマホでは明朝の本文の中に置くので明示する） */
+.sns a {
+  font-family: var(--f-body);
+}
 .snsPc {
   display: none;
 }
@@ -360,8 +375,7 @@
     gap: 18px;
     padding-top: 8px;
     font-size: 15px;
-    line-height: 1.95;
-    letter-spacing: 0.02em;
+    line-height: 2;
   }
   .roasterName {
     flex-direction: row;

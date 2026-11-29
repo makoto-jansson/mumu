@@ -129,12 +129,23 @@
   gap: 12px;
   min-width: 0;
   padding-top: 4px;
-  font-size: 14px;
-  line-height: 1.85;
-  letter-spacing: 0;
+  /* 説明文は記事（components/column/article.module.css の .body）と同じ明朝の組みにそろえる */
+  font-family: var(--f-heading);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.95;
+  letter-spacing: 0.04em;
+  line-break: strict;
+  /* 最後の行が1〜2文字だけにならないようにする（対応ブラウザのみ。Q&Aの答え・注記にも効かせる） */
+  text-wrap: pretty;
 }
 .itemBody p {
   margin: 0;
+}
+.itemBody p,
+.faq dd {
+  text-align: justify;
+  text-justify: inter-character;
 }
 /* 本文中のリンクは太字＋下線 */
 .itemBody p a {
@@ -174,8 +185,8 @@
     gap: 14px;
     padding-top: 0;
     font-size: 16px;
-    line-height: 2;
-    letter-spacing: 0.02em;
+    line-height: 2.05;
+    letter-spacing: 0.06em;
   }
   .small {
     font-size: 12px;
@@ -191,6 +202,7 @@
   padding: 0;
 }
 .steps li {
+  letter-spacing: 0.02em;
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -237,6 +249,9 @@
   padding: 0;
 }
 .chips li {
+  /* 支払い方法のラベルは部品なのでゴシックのまま（本文の明朝を受け継がない） */
+  font-family: var(--f-body);
+  letter-spacing: 0;
   padding: 8px 14px;
   border-radius: 999px;
   background: var(--mumu-pale);
