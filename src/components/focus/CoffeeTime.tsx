@@ -1,13 +1,14 @@
 "use client";
 
 // 珈琲タイム画面（3分）
-// ドリップアニメーションを見ながら珈琲を淹れる時間
+// しずくの走査線の絵を見ながら珈琲を淹れる時間
 
 import { useEffect } from "react";
 import React from "react";
 import { motion } from "framer-motion";
 import { useTimer } from "@/hooks/useTimer";
-import Drip from "@/components/animations/Drip";
+import ScanlineArt from "@/components/app/ui/ScanlineArt";
+import { AppHead, Blocks, PixelButton, Win, appStyles as a } from "@/components/app/ui/parts";
 import StepBar, { FOCUS_STEPS, type StepDef } from "./StepBar";
 
 const COFFEE_SEC = 3 * 60; // 3分
@@ -21,7 +22,7 @@ type Props = {
 };
 
 export default function CoffeeTime({ onComplete, onSkip, steps = FOCUS_STEPS, stepKey = "coffee", subtitle }: Props) {
-  const { isFinished, start } = useTimer(COFFEE_SEC);
+  const { isFinished, start, timeLeft, formatted } = useTimer(COFFEE_SEC);
 
   useEffect(() => {
     start();
@@ -45,54 +46,32 @@ export default function CoffeeTime({ onComplete, onSkip, steps = FOCUS_STEPS, st
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.8 }}
-      className="fixed inset-0 bg-[#0e0e0e] z-50 flex flex-col items-center px-6 overflow-y-auto"
+      transition={{ duration: 0.6 }}
+      className={`${a.sheet} z-50`}
     >
-      <StepBar steps={steps} current={stepKey} />
-      {/* コンテンツを縦中央に */}
-      <div className="flex-1 flex flex-col items-center justify-center pb-24">
+      <div className={a.sheetInner}>
+        <StepBar steps={steps} current={stepKey} />
 
-      {/* ドリップアニメーション */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1 }}
-        className="mb-10"
-      >
-        <Drip />
-      </motion.div>
+        <div className={`${a.stack} pt-6`}>
+          <AppHead tag="COFFEE TIME" label="Coffee" title="Drip." h1="まずは珈琲を淹れましょう" lead={subtitle ?? <>一滴一滴、ていねいに。<br />それが集中の準備になります。</>} />
 
-      {/* テキスト */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5 }}
-        className="text-center mb-10"
-      >
-        <p className="text-[#e8e6e1] text-lg font-light tracking-wide mb-3">
-          まずは珈琲を淹れましょう
-        </p>
-        <p className="text-[#e8e6e1]/40 text-sm font-light leading-relaxed">
-          {subtitle ?? (
-            <>
-              一滴一滴、ていねいに。
-              <br />
-              それが集中の準備になります。
-            </>
-          )}
-        </p>
-      </motion.div>
+          {/* しずくが落ちて、下にたまっていく（3分でいっぱいになる） */}
+          <Win title="DRIP.APP">
+            <ScanlineArt pattern="drip" level={1 - timeLeft / COFFEE_SEC} ratio={0.62} />
+            <div className="flex items-center justify-between gap-4">
+              <p className={`${a.num} ${a.fs40} ${a.lh1}`}>{formatted}</p>
+              <p className={a.small}>のこり時間</p>
+            </div>
+            <Blocks value={1 - timeLeft / COFFEE_SEC} />
+          </Win>
 
-      {/* スキップ */}
-      <motion.button
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8 }}
-        onClick={onSkip}
-        className="border border-white/20 px-8 py-3 text-[#e8e6e1]/50 text-sm font-light tracking-wider hover:border-white/40 hover:text-[#e8e6e1]/80 transition-all duration-300"
-      >
-        スキップ →
-      </motion.button>
+          {/* スキップ */}
+          <div className={a.actions}>
+            <PixelButton size="l" onClick={onSkip}>
+              スキップ
+            </PixelButton>
+          </div>
+        </div>
       </div>
     </motion.div>
   );

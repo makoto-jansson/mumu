@@ -5,6 +5,7 @@
 
 import { useRef, useEffect, useCallback } from "react";
 import { playClick, preloadClick } from "@/lib/playSound";
+import a from "@/components/app/ui/app.module.css";
 
 const DEFAULT_OPTIONS = Array.from({ length: 12 }, (_, i) => (i + 1) * 5); // 5,10,...,60
 const ITEM_HEIGHT = 44;
@@ -77,33 +78,15 @@ export default function RollerPicker({ value, onChange, options = DEFAULT_OPTION
   const pad = Math.floor(VISIBLE / 2);
 
   return (
-    <div className="relative flex flex-col items-center w-[60%] mx-auto">
-      <p className="text-[#e8e6e1]/50 text-xs font-light tracking-[0.3em] mb-3">
-        {label}
-      </p>
+    <div className={a.rollerWrap}>
+      {label && <p className={a.legend}>{label}</p>}
 
-      {/* ローラー本体 */}
-      <div className="relative bg-[#0e0e0e]/80 backdrop-blur-sm w-full" style={{ height: ITEM_HEIGHT * VISIBLE }}>
-        {/* 選択中アイテムのハイライト */}
-        <div
-          className="absolute left-0 right-0 border-t border-b border-[#a3a957]/30 bg-[#a3a957]/5 pointer-events-none z-10"
-          style={{
-            top: pad * ITEM_HEIGHT,
-            height: ITEM_HEIGHT,
-          }}
-        />
+      {/* ローラー本体（選ばれている段は青く塗る） */}
+      <div className={a.roller} style={{ height: ITEM_HEIGHT * VISIBLE }}>
+        <div className={a.rollerBand} style={{ top: pad * ITEM_HEIGHT, height: ITEM_HEIGHT }} />
 
-        {/* 上下のフェード */}
-        <div className="absolute top-0 left-0 right-0 h-12 bg-gradient-to-b from-[#0e0e0e] to-transparent pointer-events-none z-20" />
-        <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-[#0e0e0e] to-transparent pointer-events-none z-20" />
-
-        {/* スクロールコンテナ */}
-        <div
-          ref={containerRef}
-          onScroll={handleScroll}
-          className="h-full overflow-y-scroll scrollbar-none"
-          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-        >
+        {/* スクロールコンテナ（上下は白へ消える） */}
+        <div ref={containerRef} onScroll={handleScroll} className={a.rollerScroll}>
           {/* 上パディング */}
           {Array.from({ length: pad }).map((_, i) => (
             <div key={`top-${i}`} style={{ height: ITEM_HEIGHT }} />
@@ -113,7 +96,7 @@ export default function RollerPicker({ value, onChange, options = DEFAULT_OPTION
             <div
               key={opt}
               style={{ height: ITEM_HEIGHT }}
-              className="flex items-center justify-center cursor-pointer"
+              className={`${a.rollerItem} ${opt === value ? a.rollerOn : ""}`}
               onClick={() => {
                 const el = containerRef.current;
                 if (!el) return;
@@ -124,11 +107,8 @@ export default function RollerPicker({ value, onChange, options = DEFAULT_OPTION
                 onChange(opt);
               }}
             >
-              <span className={`text-sm font-light tabular-nums tracking-wider transition-all duration-200 ${
-                opt === value ? "text-[#a3a957] text-base" : "text-[#e8e6e1]/30"
-              }`}>
-                {opt}<span className="text-xs ml-0.5">分</span>
-              </span>
+              <span className={a.rollerNum}>{opt}</span>
+              <span className={a.rollerUnit}>分</span>
             </div>
           ))}
 

@@ -1,13 +1,23 @@
 // アプリゾーン専用レイアウト
 // - HPのHeader/Footerは表示しない（ルートlayout.tsxのmainタグを上書き）
 // - 代わりにBottomNavを表示
-// - 背景: ダークグレー（#0e0e0e）
+// - 見た目: 青×白（2026-11 に診断・分量計算と同じ系統へ揃えた。部品は components/app/ui）
 // - 検索エンジンにはインデックスさせない（ツールページのため）
 
 import type { Metadata } from "next";
+import { Silkscreen } from "next/font/google";
 import BottomNav from "@/components/app/layout/BottomNav";
 import NowPlayingBar from "@/components/app/layout/NowPlayingBar";
 import SoundPreloader from "@/components/app/layout/SoundPreloader";
+import a from "@/components/app/ui/app.module.css";
+
+// 数字と英字のラベル用のドット書体（分量計算・診断と同じ）。英数字だけで軽い
+const pixel = Silkscreen({
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  variable: "--font-pixel",
+  display: "swap",
+});
 
 // アプリページは検索エンジンにインデックスさせない
 export const metadata: Metadata = {
@@ -23,12 +33,10 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative min-h-screen bg-[#0e0e0e]">
-      {/* /app配下の間だけ html/body の背景も黒に揃える
-         （iOSのバウンススクロールやステータスバー領域で body の生成り白が見えないように）
-         ※ GrainOverlayのグレイン（白ノイズ opacity 0.025）が乗った後の実効色に合わせて
-         コンテンツ側の #0e0e0e + グレイン ≒ #111 となるため、こちらは #111 で揃える。 */}
-      <style>{`html, body { background-color: #111111 !important; }`}</style>
+    <div className={`${pixel.variable} ${a.root}`}>
+      {/* /app配下の間だけ html/body の背景も白に揃える
+         （iOSのバウンススクロールやステータスバー領域で別の色が見えないように） */}
+      <style>{`html, body { background-color: #ffffff !important; }`}</style>
       {/* 効果音のプリロード（キャッシュ用、表示なし） */}
       <SoundPreloader />
       {/* ページコンテンツ（BottomNavの高さ分だけ下にpaddingを確保） */}

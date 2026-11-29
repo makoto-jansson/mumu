@@ -2,23 +2,25 @@
 
 // アプリ専用BottomNav
 // ホーム / My cup / ルーティン の3タブ
+// 青×白：白い帯に青い線。いまいるタブは青く塗る（アイコンと文字は白）
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { stopZyunnbi } from "@/lib/playSound";
+import a from "@/components/app/ui/app.module.css";
 
+// アイコンは currentColor で描く（塗りの切り替えは親の文字色で）
 const navItems = [
   {
     href: "/app",
     label: "ホーム",
-    icon: (active: boolean) => (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
-          d="M3 12L12 4L21 12V20C21 20.5523 20.5523 21 20 21H15V16H9V21H4C3.44772 21 3 20.5523 3 20V12Z"
-          stroke={active ? "#a3a957" : "#e8e6e1"}
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          opacity={active ? 1 : 0.4}
+          d="M3 12L12 4L21 12V21H15V16H9V21H3V12Z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="miter"
         />
       </svg>
     ),
@@ -26,56 +28,22 @@ const navItems = [
   {
     href: "/app/dashboard",
     label: "My cup",
-    icon: (active: boolean) => (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-        <path
-          d="M18 8H19C20.1046 8 21 8.89543 21 10V12C21 13.1046 20.1046 14 19 14H18"
-          stroke={active ? "#a3a957" : "#e8e6e1"}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          opacity={active ? 1 : 0.4}
-        />
-        <rect
-          x="3" y="8" width="15" height="13" rx="2"
-          stroke={active ? "#a3a957" : "#e8e6e1"}
-          strokeWidth="1.5"
-          opacity={active ? 1 : 0.4}
-        />
-        <path
-          d="M6 2C6 2 6 5 9 5C12 5 12 2 12 2"
-          stroke={active ? "#a3a957" : "#e8e6e1"}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          opacity={active ? 1 : 0.4}
-        />
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M18 9H21V14H18" stroke="currentColor" strokeWidth="2" />
+        <rect x="3" y="8" width="15" height="13" stroke="currentColor" strokeWidth="2" />
+        <path d="M7 2V5M11 2V5" stroke="currentColor" strokeWidth="2" />
       </svg>
     ),
   },
   {
     href: "/app/routine",
     label: "ルーティン",
-    icon: (active: boolean) => (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-        <rect
-          x="3" y="4" width="18" height="18" rx="2"
-          stroke={active ? "#a3a957" : "#e8e6e1"}
-          strokeWidth="1.5"
-          opacity={active ? 1 : 0.4}
-        />
-        <path
-          d="M16 2V6M8 2V6M3 10H21"
-          stroke={active ? "#a3a957" : "#e8e6e1"}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          opacity={active ? 1 : 0.4}
-        />
-        <path
-          d="M8 14H8.01M12 14H12.01M16 14H16.01M8 18H8.01M12 18H12.01"
-          stroke={active ? "#a3a957" : "#e8e6e1"}
-          strokeWidth="2"
-          strokeLinecap="round"
-          opacity={active ? 1 : 0.4}
-        />
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" stroke="currentColor" strokeWidth="2" />
+        <path d="M16 2V7M8 2V7M3 10H21" stroke="currentColor" strokeWidth="2" />
+        <path d="M7 13h2v2H7zM11 13h2v2h-2zM15 13h2v2h-2zM7 17h2v2H7zM11 17h2v2h-2z" fill="currentColor" />
       </svg>
     ),
   },
@@ -85,8 +53,8 @@ export default function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-[#0e0e0e]/95 backdrop-blur-sm border-t border-white/10">
-      <div className="flex items-center justify-around h-16 max-w-lg mx-auto px-4">
+    <nav className={a.nav} aria-label="アプリのメニュー">
+      <div className={a.navInner}>
         {navItems.map((item) => {
           // /app はトップだけ完全一致、それ以外は前方一致
           const isActive =
@@ -99,16 +67,11 @@ export default function BottomNav() {
               key={item.href}
               href={item.href}
               onClick={stopZyunnbi}
-              className="flex flex-col items-center gap-1 py-2 px-4"
+              aria-current={isActive ? "page" : undefined}
+              className={`${a.navItem} ${isActive ? a.navOn : ""}`}
             >
-              {item.icon(isActive)}
-              <span
-                className={`text-[10px] font-light tracking-wider transition-colors duration-300 ${
-                  isActive ? "text-[#a3a957]" : "text-[#e8e6e1]/40"
-                }`}
-              >
-                {item.label}
-              </span>
+              {item.icon}
+              <span>{item.label}</span>
             </Link>
           );
         })}

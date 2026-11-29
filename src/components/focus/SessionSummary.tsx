@@ -7,7 +7,8 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import Link from "next/link";
+import StepBar, { FOCUS_STEPS } from "./StepBar";
+import { AppHead, Group, PixelNavLink, Win, appStyles as a } from "@/components/app/ui/parts";
 import { useHistoryStore } from "@/store/historyStore";
 
 type Props = {
@@ -39,89 +40,65 @@ export default function SessionSummary({ sets, totalMinutes, task }: Props) {
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8 }}
-      className="fixed inset-0 z-[30] bg-[#0e0e0e] flex flex-col px-6 pt-16 pb-24 overflow-y-auto"
+      transition={{ duration: 0.6 }}
+      className={`${a.sheet} z-[30]`}
     >
-      <div className="max-w-sm mx-auto w-full flex flex-col gap-8">
+      <div className={a.sheetInner}>
+        <StepBar steps={FOCUS_STEPS} current="summary" />
+        <div className={`${a.stack} pt-6`}>
+          {/* タイトル */}
+          <AppHead tag="FOCUS COMPLETE" label="Focus" title="Good job." h1="今日の集中" lead={endMessage} />
 
-        {/* タイトル */}
-        <div>
-          <p className="text-[#a3a957]/60 text-xs font-light tracking-[0.4em] mb-3">
-            ☀ Focus
-          </p>
-          <h1 className="text-[#e8e6e1] text-2xl font-light tracking-wide mb-4">
-            今日の集中
-          </h1>
-          <p className="text-[#e8e6e1]/50 text-sm font-light leading-relaxed">
-            {endMessage}
-          </p>
-        </div>
+          {/* サマリー */}
+          <Win title="LOG.TXT">
+            <dl className={a.rows}>
+              <div>
+                <dt>セッション</dt>
+                <dd>
+                  <span className={`${a.num} ${a.fs26}`}>{sets}</span> セット
+                </dd>
+              </div>
+              <div>
+                <dt>合計時間</dt>
+                <dd>
+                  <span className={`${a.num} ${a.fs26}`}>{totalMinutes}</span> 分
+                </dd>
+              </div>
+              {task && (
+                <div>
+                  <dt>やったこと</dt>
+                  <dd className="max-w-[60%]">{task}</dd>
+                </div>
+              )}
+            </dl>
+          </Win>
 
-        {/* サマリー */}
-        <div className="border-t border-white/10 pt-6 flex flex-col gap-3">
-          <div className="flex justify-between items-baseline">
-            <span className="text-[#e8e6e1]/50 text-sm font-light tracking-wider">セッション</span>
-            <span className="text-[#e8e6e1] text-lg font-light tabular-nums">{sets}セット</span>
-          </div>
-          <div className="flex justify-between items-baseline">
-            <span className="text-[#e8e6e1]/50 text-sm font-light tracking-wider">合計時間</span>
-            <span className="text-[#e8e6e1] text-lg font-light tabular-nums">{totalMinutes}分</span>
-          </div>
-          {task && (
-            <div className="flex justify-between items-baseline">
-              <span className="text-[#e8e6e1]/50 text-sm font-light tracking-wider">やったこと</span>
-              <span className="text-[#e8e6e1]/70 text-sm font-light max-w-[60%] text-right">{task}</span>
-            </div>
+          {/* ふりかえりメモ */}
+          <Group no="01" title="ふりかえり（任意）">
+            <textarea
+              value={reflection}
+              onChange={(e) => setReflection(e.target.value)}
+              placeholder="今日の集中で気づいたことを..."
+              rows={3}
+              className={a.field}
+            />
+          </Group>
+
+          {/* 珈琲補充の提案（前回表示から7日以上経過時のみ） */}
+          {showCoffee && (
+            <a href="https://mumucoffee.theshop.jp/" target="_blank" rel="noopener noreferrer" className={`${a.card} ${a.cardPale} flex flex-col gap-1 px-5 py-4`}>
+              <span className={a.h2}>珈琲豆は足りていますか？</span>
+              <span className="text-[13px] font-bold underline underline-offset-4">mumuの珈琲豆を見る</span>
+            </a>
           )}
-        </div>
 
-        {/* ふりかえりメモ */}
-        <div>
-          <p className="text-[#e8e6e1]/50 text-xs font-light tracking-[0.3em] mb-3">
-            ふりかえり（任意）
-          </p>
-          <textarea
-            value={reflection}
-            onChange={(e) => setReflection(e.target.value)}
-            placeholder="今日の集中で気づいたことを..."
-            rows={3}
-            className="w-full bg-transparent border border-white/10 px-4 py-3 text-[#e8e6e1] text-sm font-light placeholder-[#e8e6e1]/20 focus:outline-none focus:border-white/25 transition-colors duration-200 resize-none leading-relaxed"
-          />
-        </div>
-
-        {/* 珈琲補充の提案（前回表示から7日以上経過時のみ） */}
-        {showCoffee && <motion.a
-          href="https://mumucoffee.theshop.jp/"
-          target="_blank"
-          rel="noopener noreferrer"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="flex items-start gap-4 border border-[#a3a957]/20 bg-[#a3a957]/5 px-5 py-4 hover:bg-[#a3a957]/10 hover:border-[#a3a957]/35 transition-all duration-300 group"
-        >
-          {/* 珈琲豆アイコン */}
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" className="shrink-0 mt-0.5 text-[#a3a957]/60 group-hover:text-[#a3a957] transition-colors duration-300" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-            <ellipse cx="11" cy="11" rx="7" ry="4.5" transform="rotate(-30 11 11)" />
-            <path d="M5.5 14 C8 11.5 14 10.5 16.5 8" />
-          </svg>
-          <div>
-            <p className="text-[#a3a957]/80 text-sm font-light leading-relaxed mb-1">
-              珈琲豆は足りていますか？
-            </p>
-            <span className="text-[#a3a957]/50 text-xs font-light tracking-wider group-hover:text-[#a3a957]/80 transition-colors duration-300">
-              mumuの珈琲豆を見る →
-            </span>
+          {/* ホームに戻る */}
+          <div className={a.actions}>
+            <PixelNavLink href="/app" size="l" selected>
+              ホームに戻る
+            </PixelNavLink>
           </div>
-        </motion.a>}
-
-        {/* ホームに戻る */}
-        <Link
-          href="/app"
-          className="text-center text-[#e8e6e1]/30 text-sm font-light tracking-wider hover:text-[#e8e6e1]/60 transition-colors duration-300 mt-4"
-        >
-          ← ホームに戻る
-        </Link>
-
+        </div>
       </div>
     </motion.div>
   );

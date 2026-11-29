@@ -83,7 +83,8 @@ function Shape({ size, solid }: { size: Size; solid?: boolean }) {
 // poke: ときどき2回「ポチッ」と沈んで、押せることを知らせる（記事の図の「Fig.」札と同じ動き）
 type Common = { size?: Size; selected?: boolean; poke?: boolean; children: ReactNode; className?: string };
 
-function Inner({ size, selected, children }: { size: Size; selected?: boolean; children: ReactNode }) {
+// 中身（影・面・ラベル）。アプリの Next.js の Link でも使えるように外へ出している
+export function PixelInner({ size, selected, children }: { size: Size; selected?: boolean; children: ReactNode }) {
   return (
     <>
       {!selected && (
@@ -101,7 +102,8 @@ function Inner({ size, selected, children }: { size: Size; selected?: boolean; c
   );
 }
 
-const cls = (size: Size, selected?: boolean, extra?: string, poke?: boolean) =>
+export type PixelSize = Size;
+export const pixelClass = (size: Size, selected?: boolean, extra?: string, poke?: boolean) =>
   [b.pill, b[`pill_${size}`], selected ? b.pillOn : "", poke ? b.pillPoke : "", extra ?? ""].filter(Boolean).join(" ");
 
 export function PixelButton({
@@ -113,10 +115,10 @@ export function PixelButton({
   ...rest
 }: Common & Omit<ComponentPropsWithoutRef<"button">, "children" | "className">) {
   return (
-    <button type="button" className={cls(size, selected, className, poke)} {...rest}>
-      <Inner size={size} selected={selected}>
+    <button type="button" className={pixelClass(size, selected, className, poke)} {...rest}>
+      <PixelInner size={size} selected={selected}>
         {children}
-      </Inner>
+      </PixelInner>
     </button>
   );
 }
@@ -130,10 +132,10 @@ export function PixelLink({
   ...rest
 }: Common & Omit<ComponentPropsWithoutRef<"a">, "children" | "className">) {
   return (
-    <a className={cls(size, selected, className, poke)} {...rest}>
-      <Inner size={size} selected={selected}>
+    <a className={pixelClass(size, selected, className, poke)} {...rest}>
+      <PixelInner size={size} selected={selected}>
         {children}
-      </Inner>
+      </PixelInner>
     </a>
   );
 }

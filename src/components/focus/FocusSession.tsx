@@ -3,15 +3,14 @@
 // 集中セッション画面
 // - フルスクリーン固定でBottomNavを隠す
 // - 残り時間を大きく表示
-// - 霧の海と灯台アニメーション
+// - BGMごとの走査線の絵（波・火・湯気・流線）
 // - 一時停止・終了ボタン
 
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useTimer } from "@/hooks/useTimer";
-import FocusScene from "@/components/animations/FocusScene";
-import CampfireScene from "@/components/animations/CampfireScene";
-import CafeScene from "@/components/animations/CafeScene";
+import ScanlineArt, { type ScanPattern } from "@/components/app/ui/ScanlineArt";
+import { Blocks, GlyphPause, GlyphPlay, GlyphStop, PixelButton, appStyles as a } from "@/components/app/ui/parts";
 import { useAudioStore } from "@/store/audioStore";
 import { connectGain } from "@/lib/playSound";
 import type { FocusConfig } from "./FocusSetup";
@@ -325,6 +324,9 @@ export default function FocusSession({ config, onBreak }: Props) {
   };
 
   const progress = timeLeft / durationSec;
+  // BGMごとの絵：波＝海、焚き火＝火、カフェ＝湯気、音楽＝流線
+  const pattern: ScanPattern =
+    config.ambient === "焚き火" ? "flame" : config.ambient === "カフェ" ? "steam" : config.ambient === "波" ? "wave" : "swoosh";
 
   return (
     <motion.div
@@ -332,117 +334,41 @@ export default function FocusSession({ config, onBreak }: Props) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6 }}
-      className="fixed inset-0 z-[40] bg-[#0e0e0e] flex flex-col items-center justify-center px-0"
+      className={a.session}
+      // ナビを隠している間は、画面ごと下のナビより上に重ねる（タップで出し入れ）
+      style={{ zIndex: navVisible ? 40 : 61 }}
       onClick={() => setNavVisible(v => !v)}
     >
       {/* 残り時間（大きく） */}
-      <motion.p
-        className="text-[#e8e6e1] font-light tabular-nums tracking-widest mb-6"
-        style={{ fontSize: "clamp(3rem, 15vw, 5rem)" }}
-      >
-        {formatted}
-      </motion.p>
+      <p className={a.clock}>{formatted}</p>
 
-      {/* シーンアニメーション（焚き火モードは森の焚き火、それ以外は灯台） */}
-      <div className="w-full max-w-sm">
-        {config.ambient === "焚き火" ? <CampfireScene />
-          : config.ambient === "カフェ" ? <CafeScene />
-          : <FocusScene />}
-      </div>
+      {/* 走査線の絵（BGMごと） */}
+      <ScanlineArt pattern={pattern} level={0.3} paused={isPaused} ratio={0.62} className={a.art} />
 
       {/* タスクメモ */}
-      {config.task ? (
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.4 }}
-          transition={{ delay: 0.5 }}
-          className="text-[#e8e6e1]/40 text-sm font-light tracking-wider mt-3 mb-10"
-        >
-          {config.task}
-        </motion.p>
-      ) : (
-        <div className="mb-10" />
-      )}
+      {config.task && <p className={a.task}>{config.task}</p>}
 
-      {/* 進捗バー */}
-      <div className="w-32 h-px bg-white/10 mb-10">
-        <motion.div
-          className="h-full bg-[#a3a957]/50"
-          style={{ width: `${(1 - progress) * 100}%` }}
-        />
-      </div>
+      {/* 進み具合 */}
+      <Blocks value={1 - progress} className={a.sessionBlocks} />
 
       {/* ボタン行（一時停止 + 終了）— タップがナビトグルに伝播しないよう止める */}
-      <div className="flex items-start gap-10" onClick={e => e.stopPropagation()}>
-
-        {/* 一時停止 / 再開 */}
-        <button
-          onClick={handlePauseResume}
-          className="flex flex-col items-center gap-2 group"
-        >
-          <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-white/40 transition-colors duration-300">
-            <AnimatePresence mode="wait">
-              {isPaused ? (
-                <motion.svg
-                  key="play"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  width="14" height="16" viewBox="0 0 14 16" fill="none"
-                >
-                  <path d="M1 1L13 8L1 15V1Z" fill="#e8e6e1" opacity="0.6" />
-                </motion.svg>
-              ) : (
-                <motion.svg
-                  key="pause"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  width="14" height="16" viewBox="0 0 14 16" fill="none"
-                >
-                  <rect x="1" y="1" width="4" height="14" fill="#e8e6e1" opacity="0.6" />
-                  <rect x="9" y="1" width="4" height="14" fill="#e8e6e1" opacity="0.6" />
-                </motion.svg>
-              )}
-            </AnimatePresence>
-          </div>
-          <span className="text-[#e8e6e1]/25 text-xs font-light tracking-wider">
+      <div className={a.controls} onClick={e => e.stopPropagation()}>
+        <PixelButton size="s" selected onClick={handlePauseResume}>
+          <span className="inline-flex items-center gap-2">
+            {isPaused ? <GlyphPlay /> : <GlyphPause />}
             {isPaused ? "再開" : "一時停止"}
           </span>
-        </button>
-
-        {/* 終了 */}
-        <button
-          onClick={handleEnd}
-          className="flex flex-col items-center gap-2 group"
-        >
-          <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-white/40 transition-colors duration-300">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <rect x="1" y="1" width="10" height="10" rx="1" fill="#e8e6e1" opacity="0.6" />
-            </svg>
-          </div>
-          <span className="text-[#e8e6e1]/25 text-xs font-light tracking-wider">終了</span>
-        </button>
-
+        </PixelButton>
+        <PixelButton size="s" onClick={handleEnd}>
+          <span className="inline-flex items-center gap-2">
+            <GlyphStop />
+            終了
+          </span>
+        </PixelButton>
       </div>
 
       {/* BGMメモ — ナビ表示時はナビの上に出す */}
-      <p className={`absolute text-[#e8e6e1]/15 text-xs font-light tracking-wider transition-all duration-300 ${navVisible ? "bottom-24" : "bottom-8"}`}>
-        {`♪ ${config.ambient}`}
-      </p>
-
-      {/* ナビ非表示時のカバー（BottomNavをz-[60]で塞ぐ） */}
-      <AnimatePresence>
-        {!navVisible && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="fixed bottom-0 left-0 right-0 h-16 z-[60] bg-[#0e0e0e]"
-          />
-        )}
-      </AnimatePresence>
+      <p className={a.bgm} style={{ bottom: navVisible ? 88 : 28 }}>{`♪ ${config.ambient}`}</p>
     </motion.div>
   );
 }

@@ -5,7 +5,7 @@
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import StepBar, { SPARK_STEPS } from "@/components/focus/StepBar";
-import SparkAmbient from "./SparkAmbient";
+import { AppHead, Group, PixelButton, appStyles as a } from "@/components/app/ui/parts";
 import type { KeptTheme, OsborneCategory } from "./SparkShuffle";
 import { playClick } from "@/lib/playSound";
 
@@ -73,97 +73,55 @@ export default function SparkMyGrid({ kept, onDone }: Props) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
-      className="fixed inset-0 bg-[#0e0e0e] flex flex-col overflow-y-auto"
+      transition={{ duration: 0.4 }}
+      className={a.sheet}
     >
-      {/* アンビエント背景（半分の明るさ）*/}
-      <SparkAmbient dimmed />
-
-      <div className="relative z-10 flex flex-col min-h-full">
+      <div className={a.sheetInner}>
         <StepBar steps={SPARK_STEPS} current="mygrid" />
 
-        <div className="max-w-sm mx-auto w-full px-4 pt-4 pb-28 flex flex-col gap-5">
-
-          {/* タイトル */}
-          <div>
-            <h2 className="text-[#e8e6e1] text-lg font-light tracking-wide">
-              あなたのテーマで考えよう
-            </h2>
-          </div>
+        <div className={`${a.stack} pt-6`}>
+          <AppHead tag="MY GRID" label="Spark" title="Your 9." h1="あなたのテーマで考えよう" />
 
           {/* キープしたアイデア（参照用チップ）*/}
           {kept.length > 0 && showKept && (
-            <motion.div
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex flex-col gap-2"
-            >
+            <section className={a.stackS}>
               <div className="flex items-center justify-between">
-                <span className="text-[#e8e6e1]/30 text-[10px] font-light tracking-[0.3em]">
-                  キープしたアイデア
-                </span>
-                <button
-                  onClick={() => { playClick(); setShowKept(false); }}
-                  className="text-[#e8e6e1]/20 text-[10px] hover:text-[#e8e6e1]/40 transition-colors"
-                >
+                <span className={a.miniLabel}>KEPT THEMES</span>
+                <button className={a.textLink} style={{ fontSize: 11 }} onClick={() => { playClick(); setShowKept(false); }}>
                   非表示
                 </button>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {kept.slice(0, 8).map((item, i) => (
-                  <span
-                    key={i}
-                    className="border border-white/10 px-2 py-0.5 text-[10px] text-[#e8e6e1]/40 font-light"
-                  >
+                  <span key={i} className={a.note} style={{ padding: "2px 8px", fontSize: 12, borderWidth: 2 }}>
                     {item.themeLabel}
                   </span>
                 ))}
-                {kept.length > 8 && (
-                  <span className="text-[10px] text-[#e8e6e1]/20 font-light self-center">
-                    +{kept.length - 8}
-                  </span>
-                )}
+                {kept.length > 8 && <span className={`${a.num} self-center text-[11px]`}>+{kept.length - 8}</span>}
               </div>
-            </motion.div>
+            </section>
           )}
 
           {/* テーマ入力 */}
-          <div>
-            <p className="text-[#e8e6e1]/30 text-[10px] font-light tracking-[0.3em] mb-2">
-              テーマ
-            </p>
+          <Group no="01" title="テーマ">
             <input
               value={theme}
               onChange={(e) => setTheme(e.target.value)}
               placeholder="例：新しい珈琲の売り方"
-              className="w-full bg-transparent border border-white/10 px-4 py-3 text-[#e8e6e1] text-sm font-light placeholder-[#e8e6e1]/20 focus:outline-none focus:border-white/25 transition-colors duration-200"
+              className={a.field}
             />
-          </div>
+          </Group>
 
           {/* 9マスグリッド */}
-          <div>
-            <div className={`grid grid-cols-3 gap-px bg-white/6 transition-opacity duration-300 ${
-              !theme ? "opacity-40" : "opacity-100"
-            }`}>
+          <Group no="02" title="9つの視点で埋める">
+            {!theme && <p className={a.small}>テーマを書くと、マスに書きこめます。</p>}
+            <div className={a.grid9} style={{ opacity: theme ? 1 : 0.4 }}>
               {CATEGORIES.map((cat) => {
                 const isFocused = focusedCell === cat;
                 const hasValue = !!(cells[cat]?.trim());
                 return (
-                  <div
-                    key={cat}
-                    className={`flex flex-col p-2.5 min-h-[88px] transition-all duration-150 ${
-                      hasValue
-                        ? "bg-[#141414] border border-[#a3a957]/20"
-                        : isFocused
-                        ? "bg-white/4 border border-white/15"
-                        : "bg-[#141414]"
-                    }`}
-                  >
-                    <span className={`text-[9px] font-light tracking-wider mb-1 ${
-                      hasValue ? "text-[#a3a957]/60" : "text-white/25"
-                    }`}>
-                      {CATEGORY_LABEL[cat]}
-                    </span>
+                  <div key={cat} className={`${a.cell} ${hasValue && !isFocused ? a.cellOn : ""}`} style={{ alignItems: "stretch", justifyContent: "flex-start", textAlign: "left", minHeight: 88 }}>
+                    <span className={a.cellTap}>{CATEGORY_LABEL[cat]}</span>
                     {isFocused ? (
                       <input
                         ref={(el) => { if (el) inputRefs.current[cat] = el; }}
@@ -175,44 +133,31 @@ export default function SparkMyGrid({ kept, onDone }: Props) {
                           if (e.key === "Enter") setFocusedCell(null);
                         }}
                         disabled={!theme}
-                        className="flex-1 bg-transparent text-[11px] text-[#e8e6e1] font-light focus:outline-none min-w-0"
+                        className={a.cellInput}
                         placeholder={CATEGORY_QUESTION[cat]}
                       />
                     ) : (
                       <button
                         onClick={() => { if (theme) { playClick(); setFocusedCell(cat); } }}
                         disabled={!theme}
-                        className="flex-1 text-left text-[11px] font-light leading-snug"
+                        className={`${a.bare} flex-1 text-left text-[12px] leading-snug`}
                       >
-                        {hasValue ? (
-                          <span className="text-[#e8e6e1]/70">{cells[cat]}</span>
-                        ) : (
-                          <span className="text-[#e8e6e1]/15">{CATEGORY_QUESTION[cat]}</span>
-                        )}
+                        {hasValue ? <span className="font-bold">{cells[cat]}</span> : <span>{CATEGORY_QUESTION[cat]}</span>}
                       </button>
                     )}
                   </div>
                 );
               })}
             </div>
-          </div>
+          </Group>
 
           {/* スキップ / 完了 */}
-          <div className="flex flex-col gap-3 pt-2">
-            <button
-              onClick={() => { playClick(); handleDone(); }}
-              className="w-full py-3.5 border border-[#a3a957]/40 text-[#a3a957]/80 text-sm font-light tracking-wider hover:bg-[#a3a957]/10 hover:border-[#a3a957]/60 transition-all duration-300 flex items-center justify-center gap-2"
-            >
+          <div className={a.actions}>
+            <PixelButton size="l" selected onClick={() => { playClick(); handleDone(); }}>
               完了
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="opacity-70">
-                <path d="M3 7h8M8 4l3 3-3 3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <button
-              onClick={() => { playClick(); handleSkip(); }}
-              className="w-full py-2 text-[#e8e6e1]/25 text-xs font-light tracking-wider hover:text-[#e8e6e1]/50 transition-colors duration-200"
-            >
-              スキップ →
+            </PixelButton>
+            <button className={a.textLink} onClick={() => { playClick(); handleSkip(); }}>
+              スキップ
             </button>
           </div>
         </div>

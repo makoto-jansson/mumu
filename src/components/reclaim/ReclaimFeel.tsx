@@ -1,12 +1,12 @@
 "use client";
 
 // Reclaim Step 2: 対比カード
-// 左半分=A（琥珀）、右半分=B（緑）。タップで即選択。スワイプも可。
+// 左=A、右=B。タップで即選択。スワイプも可（引いた側が淡い青に色づく）。
 
 import { useState, useCallback } from "react";
 import { motion, useMotionValue, useTransform, animate, AnimatePresence } from "framer-motion";
 import StepBar, { RECLAIM_STEPS } from "@/components/focus/StepBar";
-import AmbientOrbs from "@/components/animations/AmbientOrbs";
+import { Blocks, appStyles as a } from "@/components/app/ui/parts";
 import { selectSessionCards, type ReclaimCard } from "@/lib/selectSessionCards";
 import { playClick } from "@/lib/playSound";
 
@@ -38,9 +38,9 @@ type CardProps = {
 function SwipeCard({ card, index, total, onChoose }: CardProps) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-6, 6]);
-  // ドラッグ中に左右の色が強まる
-  const aGlow = useTransform(x, [-SWIPE_THRESHOLD, 0], [0.18, 0.06]);
-  const bGlow = useTransform(x, [0, SWIPE_THRESHOLD], [0.06, 0.18]);
+  // ドラッグした側が淡い青に色づく
+  const aBg = useTransform(x, [-SWIPE_THRESHOLD, -20], ["#eef0ff", "#ffffff"]);
+  const bBg = useTransform(x, [20, SWIPE_THRESHOLD], ["#ffffff", "#eef0ff"]);
 
   const handleDragEnd = useCallback(
     (_: unknown, info: { offset: { x: number } }) => {
@@ -56,22 +56,21 @@ function SwipeCard({ card, index, total, onChoose }: CardProps) {
   );
 
   return (
-    <div className="flex flex-col gap-5">
-
+    <div className={a.stackS}>
       {/* 進捗 + レイヤー */}
       <div className="flex items-center justify-between">
-        <span className="text-[#e8e6e1]/25 text-[10px] font-light tracking-[0.3em]">
-          {index + 1} / {total}
+        <span className={`${a.num} text-[12px]`}>
+          CARD {index + 1}/{total}
         </span>
-        <span className="text-[#e8e6e1]/30 text-[10px] font-light tracking-widest border border-white/8 px-2 py-0.5">
+        <span className={a.code} style={{ fontFamily: "var(--f-body)", fontSize: 11, fontWeight: 700, height: 22, padding: "0 8px" }}>
           {LAYER_LABEL[card.layer]}
         </span>
       </div>
+      <Blocks value={index / total} count={total} />
 
       {/* ガイド文 */}
-      <p className="text-[#e8e6e1]/30 text-[11px] font-light tracking-wider text-center">
-        どちらが今の気分？　タップして選ぶ
-      </p>
+      <h2 className={`${a.h2} ${a.center} mt-4`}>どちらが今の気分？</h2>
+      <p className={`${a.small} ${a.center}`}>タップして選ぶ（左右にスワイプでも）</p>
 
       {/* 左右分割カード */}
       <motion.div
@@ -80,72 +79,22 @@ function SwipeCard({ card, index, total, onChoose }: CardProps) {
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.5}
         onDragEnd={handleDragEnd}
-        className="grid grid-cols-2 gap-2 cursor-grab active:cursor-grabbing select-none touch-none"
+        className={`grid grid-cols-2 gap-4 ${a.shadowRoom} mt-2 cursor-grab active:cursor-grabbing select-none touch-none`}
       >
-        {/* A — 左・琥珀 */}
-        <motion.button
-          onClick={() => { playClick(); onChoose("a"); }}
-          style={{
-            backgroundColor: useTransform(
-              aGlow,
-              (v) => `rgba(239,159,39,${v})`
-            ),
-          }}
-          className="relative flex flex-col justify-between px-4 py-6 border border-[#a3a957]/20 hover:border-[#a3a957]/50 transition-colors duration-200 min-h-[200px] text-center items-center group"
-          whileTap={{ scale: 0.97 }}
-        >
-          {/* ラベル */}
-          <span className="text-[#a3a957]/60 text-[10px] font-light tracking-[0.4em] group-hover:text-[#a3a957]/90 transition-colors">
-            A
-          </span>
-          {/* テキスト */}
-          <p className="text-[#e8e6e1]/80 text-sm font-light leading-relaxed tracking-wide mt-4">
-            {card.a}
-          </p>
-          {/* 方向ヒント */}
-          <span className="text-[#a3a957]/30 text-[10px] font-light mt-4 group-hover:text-[#a3a957]/60 transition-colors">
-            ← こちら
-          </span>
-        </motion.button>
-
-        {/* B — 右・緑 */}
-        <motion.button
-          onClick={() => { playClick(); onChoose("b"); }}
-          style={{
-            backgroundColor: useTransform(
-              bGlow,
-              (v) => `rgba(29,158,117,${v})`
-            ),
-          }}
-          className="relative flex flex-col justify-between px-4 py-6 border border-[#1D9E75]/20 hover:border-[#1D9E75]/50 transition-colors duration-200 min-h-[200px] text-center items-center group"
-          whileTap={{ scale: 0.97 }}
-        >
-          {/* ラベル */}
-          <span className="text-[#1D9E75]/60 text-[10px] font-light tracking-[0.4em] group-hover:text-[#1D9E75]/90 transition-colors ">
-            B
-          </span>
-          {/* テキスト */}
-          <p className="text-[#e8e6e1]/80 text-sm font-light leading-relaxed tracking-wide mt-4">
-            {card.b}
-          </p>
-          {/* 方向ヒント */}
-          <span className="text-[#1D9E75]/30 text-[10px] font-light mt-4 group-hover:text-[#1D9E75]/60 transition-colors ">
-            こちら →
-          </span>
-        </motion.button>
+        {(["a", "b"] as const).map((k) => (
+          <motion.button
+            key={k}
+            onClick={() => { playClick(); onChoose(k); }}
+            style={{ backgroundColor: k === "a" ? aBg : bBg, minHeight: 200 }}
+            className={`${a.card} flex flex-col justify-between items-center gap-4 px-3 py-4 text-center`}
+            whileTap={{ x: 6, y: 4, boxShadow: "0 0 0 #0404fe" }}
+          >
+            <span className={a.modeName}>{k.toUpperCase()}</span>
+            <span className={a.h2} style={{ fontSize: 16 }}>{k === "a" ? card.a : card.b}</span>
+            <span className={`${a.num} text-[11px]`}>{k === "a" ? "< LEFT" : "RIGHT >"}</span>
+          </motion.button>
+        ))}
       </motion.div>
-
-      {/* スワイプヒント（初回のみ控えめに） */}
-      {index === 0 && (
-        <motion.p
-          initial={{ opacity: 0.4 }}
-          animate={{ opacity: [0.4, 0.15, 0.4] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          className="text-center text-[#e8e6e1]/25 text-[10px] font-light tracking-wider"
-        >
-          左右にスワイプでも選べます
-        </motion.p>
-      )}
     </div>
   );
 }
@@ -182,17 +131,13 @@ export default function ReclaimFeel({ onDone }: Props) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
-      className="fixed inset-0 bg-[#0e0e0e] flex flex-col overflow-y-auto"
+      transition={{ duration: 0.4 }}
+      className={a.sheet}
     >
-      <div className="opacity-50">
-        <AmbientOrbs />
-      </div>
-
-      <div className="relative z-10 flex flex-col min-h-full">
+      <div className={a.sheetInner}>
         <StepBar steps={RECLAIM_STEPS} current="feel" />
 
-        <div className="max-w-sm mx-auto w-full px-6 pt-20 pb-24">
+        <div className="pt-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentIndex}

@@ -2,7 +2,7 @@
 
 // ステップステータスバー（Focus / Relax 共用）
 
-import { motion } from "framer-motion";
+import a from "@/components/app/ui/app.module.css";
 
 export type StepDef = { key: string; label: string };
 
@@ -52,70 +52,27 @@ type Props = {
   current: string;
 };
 
+// 青×白：終わったマスは塗り、いまのマスは点滅、この先は白抜き。間は点線（終わった区間は実線）
 export default function StepBar({ steps, current }: Props) {
   const currentIndex = steps.findIndex((s) => s.key === current);
 
   return (
-    <div className="flex items-center justify-center gap-0 px-6 pt-10 pb-2">
+    <ol className={a.steps} aria-label="進み具合">
       {steps.map((step, i) => {
         const isActive    = i === currentIndex;
         const isCompleted = i < currentIndex;
         const isLast      = i === steps.length - 1;
 
         return (
-          <div key={step.key} className="flex items-center">
-            <div className="flex flex-col items-center gap-1.5">
-              <div className="relative">
-                {isCompleted && (
-                  <div className="w-5 h-5 rounded-full bg-[#a3a957]/20 border border-[#a3a957]/40 flex items-center justify-center">
-                    <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
-                      <path d="M1 3L3 5L7 1" stroke="#a3a957" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </div>
-                )}
-                {isActive && (
-                  <motion.div
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="w-5 h-5 rounded-full border border-[#a3a957] bg-[#a3a957]/15 flex items-center justify-center"
-                  >
-                    <motion.div
-                      animate={{ scale: [1, 1.4, 1] }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                      className="w-1.5 h-1.5 rounded-full bg-[#a3a957]"
-                    />
-                  </motion.div>
-                )}
-                {!isActive && !isCompleted && (
-                  <div className="w-5 h-5 rounded-full border border-white/15 flex items-center justify-center">
-                    <div className="w-1 h-1 rounded-full bg-white/20" />
-                  </div>
-                )}
-              </div>
-              <span className={`text-[9px] font-light tracking-wider ${
-                isActive ? "text-[#a3a957]" : isCompleted ? "text-[#a3a957]/50" : "text-white/20"
-              }`}>
-                {step.label}
-              </span>
-            </div>
-
-            {!isLast && (
-              <div className="w-8 h-px mx-1 mb-4 relative overflow-hidden">
-                <div className="absolute inset-0 bg-white/10" />
-                {isCompleted && (
-                  <motion.div
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.4 }}
-                    style={{ transformOrigin: "left" }}
-                    className="absolute inset-0 bg-[#a3a957]/40"
-                  />
-                )}
-              </div>
-            )}
-          </div>
+          <li key={step.key} className="flex items-start" aria-current={isActive ? "step" : undefined}>
+            <span className={`${a.step} ${isActive ? a.stepNow : ""} ${isCompleted ? a.stepDone : ""}`}>
+              <span className={a.stepBox} aria-hidden="true" />
+              <span className={a.stepName}>{step.label}</span>
+            </span>
+            {!isLast && <span className={`${a.stepLine} ${isCompleted ? a.stepLineDone : ""}`} aria-hidden="true" />}
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }
