@@ -20,25 +20,18 @@ import TodayRoutine from "@/components/app/TodayRoutine";
 const LINE1 = 0.4;
 const LINE2 = 0.6;
 
-// Focus：一点に灯る、小さな火（ろうそくの炎）。しずく形のなかに小さな白い芯、下に短い芯糸
-// しずく形：下は丸く、上へすっと細くとがる。cx,cy＝丸の中心、r＝丸の半径、top＝とがった先の高さ
-const drop = (X: number, Y: number, r: number, top: number) => {
-  if (X * X + Y * Y < r * r) return true;
-  if (Y > 0 || Y < top) return false;
-  const k = (Y - top) / -top; // 先端0 → 丸の中心1
-  return Math.abs(X) < r * Math.pow(k, 0.9);
-};
+// Focus：まるい惑星と、その左上に浮かぶ小さな衛星（一点に意識が向く）
+// 惑星はべた塗りで、左上に小さな白い光、右下だけ細い線にして丸みの陰影を出す
 const toneFocus = (u: number, v: number, ar: number) => {
-  const X = (u - 0.7) * ar;
+  const X = (u - 0.68) * ar;
   const Y = v - 0.52;
-  // 内側の白い芯（炎の明るいところ）
-  if (drop(X, Y - 0.09, 0.09, -0.2)) return 0;
-  if (drop(X, Y, 0.2, -0.48)) return 1;
-  // ふち（細い線で、ほんのりゆらぐ光）
-  if (drop(X, Y, 0.27, -0.56)) return LINE1;
-  // 芯糸
-  if (Math.abs(X) < 0.025 && Y > 0.2 && Y < 0.36) return 1;
-  return 0;
+  // 衛星
+  if (Math.hypot(X + 0.4, Y + 0.28) < 0.075) return 1;
+  const R = 0.27;
+  const d = Math.hypot(X, Y);
+  if (d >= R) return 0;
+  if (Math.hypot(X + 0.1, Y + 0.1) < 0.05) return 0; // 光
+  return (X + Y) / R > 0.7 ? LINE2 : 1;
 };
 // Relax：隅に寄せた横線のかたまりを、白い流線が1本ゆるやかに横切る
 const toneRelax = (u: number, v: number, ar: number) => {
@@ -80,7 +73,7 @@ const toneReclaim = (u: number, v: number, ar: number) => {
 
 // ずれは、それぞれ2行だけ、3px
 const ART: Record<string, { tone: (u: number, v: number, ar: number) => number; shifts: Record<number, number> }> = {
-  Focus: { tone: toneFocus, shifts: { 7: -3, 8: -3 } },
+  Focus: { tone: toneFocus, shifts: { 5: -3 } },
   Relax: { tone: toneRelax, shifts: { 11: 3, 12: 3 } },
   Spark: { tone: toneSpark, shifts: { 5: -3, 6: -3 } },
   Reclaim: { tone: toneReclaim, shifts: { 9: 3, 10: 3 } },
