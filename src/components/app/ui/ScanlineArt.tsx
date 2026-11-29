@@ -11,7 +11,7 @@
 
 import { useEffect, useRef } from "react";
 import type { MotionValue } from "framer-motion";
-import { createScanState, drawScan, type ScanPattern } from "./scanlineCore";
+import { TEMPO, createScanState, drawScan, type ScanPattern } from "./scanlineCore";
 
 export type { ScanPattern };
 
@@ -83,7 +83,7 @@ export default function ScanlineArt({ pattern = "swoosh", level = 0, ratio = 0.7
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.1, (now - prev) / 1000);
       prev = now;
-      if (!pausedRef.current) clock += dt;
+      if (!pausedRef.current) clock += dt * TEMPO;
       // 30コマ/秒に落とす（ラスターらしいコマ送り＆省電力）
       if (!visible || now - last < 33) return;
       last = now;

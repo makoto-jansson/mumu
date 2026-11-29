@@ -285,6 +285,9 @@ const TUNE = {
     sediment: { amp: 0.55, lag: 0.45 },
 };
 const PITCH = 3; // 走査線1本ぶんの高さ（px）
+// 全体のテンポ。絵の時計をこの倍率で進める（うねり・グリッチ・展開・雫など、すべてがゆっくりになる）。
+// 2026-11-30「リラックス系だから目が疲れる」で 1 → 0.72 に。呼吸の速さ（4・4・6秒）はこの外で決まるので変わらない
+const TEMPO = 0.72;
 const STEP = 2; // 横の読み取り間隔（px）
 // ---------- 不規則なリズム ----------
 // なめらかにうねる乱数（1次元の値ノイズ・0〜1）
@@ -583,7 +586,7 @@ const views=items.map(([pat,label,lv])=>{
 function breath(t){const m=t%14; const e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
  if(m<4) return [e(m/4),'吸う']; if(m<8) return [1,'止める']; return [1-e((m-8)/6),'吐く'];}
 let last=0;
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-prev)/1000);prev=now;clock+=dt*speed;breathT+=dt;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-prev)/1000);prev=now;clock+=dt*speed*TEMPO;breathT+=dt;
  if(now-last<33) return; last=now;
  for(const v of views){
   if(v.lv==='breath'){const [l,ph]=breath(breathT);v.level=l;v.st.textContent=ph;}

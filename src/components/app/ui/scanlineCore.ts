@@ -268,6 +268,9 @@ const TUNE: Record<ScanPattern, { amp: number; lag: number; steady?: boolean; ma
 };
 
 export const PITCH = 3; // 走査線1本ぶんの高さ（px）
+// 全体のテンポ。絵の時計をこの倍率で進める（うねり・グリッチ・展開・雫など、すべてがゆっくりになる）。
+// 2026-11-30「リラックス系だから目が疲れる」で 1 → 0.72 に。呼吸の速さ（4・4・6秒）はこの外で決まるので変わらない
+export const TEMPO = 0.72;
 const STEP = 2; // 横の読み取り間隔（px）
 
 // ---------- 不規則なリズム ----------
