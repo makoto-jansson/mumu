@@ -130,7 +130,7 @@ export default async function ShindanResultPage({ params }: Props) {
                   <p className={s.bestText}>{r.best.text}</p>
                 </div>
               </div>
-              <DotArt no={r.no} className={s.heroArt} title={`${r.title}のドット絵`} />
+              <DotArt no={r.no} className={s.heroArt} title={`${r.title}のドット絵`} sparkle />
             </div>
           </Win>
 
