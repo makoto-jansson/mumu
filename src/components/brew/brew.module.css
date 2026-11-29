@@ -1,0 +1,632 @@
+/* 分量計算ツール（/tools/brew）— Figma「案2（ドット）」PC 111:769 / スマホ 125:299
+   色は青・白・淡い青の3色だけ。数字と英字のラベルはドット書体 Silkscreen（--font-pixel・ページで読み込む）。
+   日本語はサイトの書体のまま。PC/スマホの切り替えは 900px。 */
+
+.root {
+  --pixel: var(--font-pixel), "Silkscreen", monospace;
+}
+/* ページの頭の上の、字間を空けた英字ラベル */
+.tag {
+  margin: 0 0 -4px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.5em;
+}
+@media (min-width: 900px) {
+  .tag {
+    font-size: 13px;
+    letter-spacing: 0.6em;
+  }
+}
+
+/* ---------- ドットの丸いボタン ---------- */
+.pill {
+  --pill-fill: var(--mumu-white);
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mumu-blue);
+  font: inherit;
+  font-family: var(--f-body);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.pill_s { --h: 34px; font-size: 13px; }
+.pill_m { --h: 40px; }
+.pill_l { --h: 48px; font-size: 15px; font-weight: 700; }
+.pill_circle { --h: 44px; width: 44px; }
+.pillOn {
+  --pill-fill: var(--mumu-blue);
+  color: var(--mumu-white);
+}
+.pill:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+.pill:focus-visible {
+  outline: 2px solid var(--mumu-blue);
+  outline-offset: 6px;
+}
+.pillShadow,
+.pillFace {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+.pillShadow {
+  z-index: -1;
+  transform: translate(6px, 4px);
+}
+.pillPress {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 calc(var(--h) / 2 + 6px);
+}
+.pill_circle .pillPress {
+  padding: 0;
+}
+.pillLabel {
+  position: relative;
+  white-space: nowrap;
+}
+.cap {
+  display: block;
+  flex: none;
+  height: 100%;
+}
+.capFill {
+  fill: var(--pill-fill);
+}
+.capLine {
+  fill: var(--mumu-blue);
+}
+/* 真ん中は左右の端に1pxずつ重ねる（端数の丸めで縦のすき間が出ないように） */
+.mid {
+  flex: 1;
+  min-width: 0;
+  margin-inline: -1px;
+  background: var(--pill-fill);
+  border-block: 2px solid var(--mumu-blue);
+}
+.midSolid {
+  flex: 1;
+  min-width: 0;
+  margin-inline: -1px;
+  background: var(--mumu-blue);
+}
+/* 押すと影の分だけ沈む（カチッと） */
+.pill:not(:disabled):not(.pillOn):active .pillPress {
+  transform: translate(6px, 4px);
+}
+.pill:not(:disabled):not(.pillOn):active .pillShadow {
+  visibility: hidden;
+}
+.pillOn:not(:disabled):active .pillPress {
+  transform: translate(2px, 2px);
+}
+
+/* ---------- 計算 ---------- */
+.calc {
+  padding: 8px var(--gutter) 56px;
+}
+.calcGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: calc(1280px - var(--gutter) * 2);
+  margin-inline: auto;
+}
+.inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.legend {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.no {
+  font-family: var(--pixel);
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+  padding: 0 6px 4px 0; /* 影のぶん */
+}
+.two {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.sub {
+  font-family: var(--pixel);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.pill_m:has(.two) {
+  --h: 48px;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.pm {
+  font-family: var(--pixel);
+  font-size: 20px;
+  line-height: 1;
+}
+.cups {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 64px;
+  justify-content: center;
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 20px;
+}
+.cupsNum {
+  font-family: var(--pixel);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1;
+}
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ---------- 窓（答えのカード・タイマー） ---------- */
+.window {
+  min-width: 0;
+  border: 3px solid var(--mumu-blue);
+  background: var(--mumu-white);
+  box-shadow: 8px 8px 0 var(--mumu-blue);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 8px 14px;
+  background: var(--mumu-blue);
+  color: var(--mumu-white);
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.2em;
+}
+.barDots {
+  display: flex;
+  gap: 5px;
+}
+.barDots i {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--mumu-white);
+}
+.winBody {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 20px 28px;
+}
+/* 最初に表示されるとき、上から少しずつ描かれる（コマ送り）。
+   fill-mode は付けない＝動きが止まっていても中身は必ず見える */
+.reveal .winBody {
+  animation: reveal 0.48s steps(8, end);
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.summary {
+  margin: 0;
+  font-weight: 500;
+  font-size: 13px;
+}
+.big {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--mumu-blue);
+}
+.big dt {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 16px;
+}
+.big dd {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+}
+.num {
+  font-family: var(--pixel);
+  font-size: 58px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.unit {
+  font-family: var(--pixel);
+  font-size: 18px;
+}
+.unitJa {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 16px;
+}
+.details {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.details > div {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--mumu-blue);
+}
+.details > div:first-child {
+  padding-top: 0;
+}
+.details dt {
+  font-size: 13px;
+}
+.details dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+.detailValue {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.detailNote {
+  font-size: 11px;
+  line-height: 1.6;
+}
+.spoon {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  padding-right: 6px;
+}
+.actions .pill_l {
+  width: 100%;
+}
+.textLink {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--mumu-blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.textLink:hover {
+  text-decoration: none;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- 手順タイマー ---------- */
+.timer {
+  padding: 48px var(--gutter) 56px;
+  background: var(--mumu-pale);
+  scroll-margin-top: var(--site-header-h);
+}
+.timerGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: calc(1280px - var(--gutter) * 2);
+  margin-inline: auto;
+}
+.timerHead {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.label {
+  margin: 0;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.h2 {
+  margin: 0;
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1.4;
+}
+.lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+.clock {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 56px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.blink .colon {
+  animation: blink 1s steps(1, end) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.nowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.nowText p {
+  margin: 0;
+}
+.stepNo {
+  font-family: var(--pixel);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.stepTitle {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1.4;
+}
+.stepText {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 3px;
+}
+.blocks i {
+  aspect-ratio: 1;
+  border: 2px solid var(--mumu-blue);
+}
+.blocks i.blockOn {
+  background: var(--mumu-blue);
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--mumu-blue);
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--mumu-blue);
+  opacity: 0.45;
+}
+.steps li.stepActive {
+  opacity: 1;
+}
+/* 次の手順に移った瞬間、その行が一瞬だけ反転する */
+.steps li.stepFlash {
+  animation: flash 0.6s steps(1, end);
+}
+@keyframes flash {
+  0%,
+  66% {
+    background: var(--mumu-blue);
+    color: var(--mumu-white);
+  }
+}
+.stepIdx {
+  font-family: var(--pixel);
+  font-size: 18px;
+  width: 1.2em;
+}
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.stepName {
+  font-family: var(--f-heading);
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.stepDesc {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.stepAt {
+  font-family: var(--pixel);
+  font-size: 11px;
+}
+.endLabel {
+  margin: -8px 0 0;
+  font-size: 12px;
+}
+.controls {
+  display: flex;
+  gap: 14px;
+  padding-bottom: 4px;
+}
+
+/* ---------- PC ---------- */
+@media (min-width: 900px) {
+  .calc {
+    padding: 24px var(--gutter) 96px;
+  }
+  .calcGrid {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 48px;
+  }
+  .inputs {
+    flex: 1;
+    gap: 36px;
+  }
+  .calcGrid > .window {
+    flex: none;
+    width: 500px;
+  }
+  .window {
+    box-shadow: 10px 10px 0 var(--mumu-blue);
+  }
+  .bar {
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+  .barDots i {
+    width: 10px;
+    height: 10px;
+  }
+  .winBody {
+    padding: 32px 40px 40px;
+    gap: 24px;
+  }
+  .num {
+    font-size: 76px;
+  }
+  .unit {
+    font-size: 24px;
+  }
+  .details dt {
+    font-size: 14px;
+  }
+  .detailValue {
+    font-size: 19px;
+  }
+  .actions .pill_l {
+    width: auto;
+  }
+  .timer {
+    padding: 80px var(--gutter);
+  }
+  .timerGrid {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 56px;
+  }
+  .timerHead {
+    flex: none;
+    width: 300px;
+  }
+  .label {
+    font-size: 18px;
+  }
+  .h2 {
+    font-size: 26px;
+  }
+  .lead {
+    font-size: 14px;
+  }
+  .timerGrid > .window {
+    flex: 1;
+  }
+  .clock {
+    font-size: 100px;
+  }
+  .stepTitle {
+    font-size: 24px;
+  }
+  .blocks {
+    gap: 6px;
+  }
+  .stepName {
+    font-size: 18px;
+  }
+  .stepDesc {
+    font-size: 13px;
+  }
+  .stepAt {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .winBody,
+  .steps li.stepFlash,
+  .blink .colon {
+    animation: none;
+  }
+}
