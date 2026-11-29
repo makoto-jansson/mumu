@@ -20,17 +20,25 @@ import TodayRoutine from "@/components/app/TodayRoutine";
 const LINE1 = 0.4;
 const LINE2 = 0.6;
 
-// Focus：ころんとした珈琲豆。まんなかに白いセンターラインがS字に入る。ふちは少し細い線
+// Focus：一点に灯る、小さな火（ろうそくの炎）。しずく形のなかに小さな白い芯、下に短い芯糸
+// しずく形：下は丸く、上へすっと細くとがる。cx,cy＝丸の中心、r＝丸の半径、top＝とがった先の高さ
+const drop = (X: number, Y: number, r: number, top: number) => {
+  if (X * X + Y * Y < r * r) return true;
+  if (Y > 0 || Y < top) return false;
+  const k = (Y - top) / -top; // 先端0 → 丸の中心1
+  return Math.abs(X) < r * Math.pow(k, 0.9);
+};
 const toneFocus = (u: number, v: number, ar: number) => {
-  const X = (u - 0.68) * ar;
-  const Y = v - 0.44;
-  const th = -0.75; // 斜めに傾ける
-  const x = X * Math.cos(th) + Y * Math.sin(th);
-  const y = -X * Math.sin(th) + Y * Math.cos(th);
-  const e = (x / 0.36) ** 2 + (y / 0.28) ** 2;
-  if (e > 1) return 0;
-  if (Math.abs(x) < 0.3 && Math.abs(y - 0.03 * Math.sin(x * 9)) < 0.045) return 0;
-  return e > 0.72 ? LINE2 : 1;
+  const X = (u - 0.7) * ar;
+  const Y = v - 0.52;
+  // 内側の白い芯（炎の明るいところ）
+  if (drop(X, Y - 0.09, 0.09, -0.2)) return 0;
+  if (drop(X, Y, 0.2, -0.48)) return 1;
+  // ふち（細い線で、ほんのりゆらぐ光）
+  if (drop(X, Y, 0.27, -0.56)) return LINE1;
+  // 芯糸
+  if (Math.abs(X) < 0.025 && Y > 0.2 && Y < 0.36) return 1;
+  return 0;
 };
 // Relax：隅に寄せた横線のかたまりを、白い流線が1本ゆるやかに横切る
 const toneRelax = (u: number, v: number, ar: number) => {
