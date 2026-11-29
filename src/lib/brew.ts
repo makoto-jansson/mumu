@@ -3,7 +3,7 @@
 //   - 公開済みの記事（hand-drip-basics・french-press-guide・aeropress-guide・coffee-water-ratio・coffee-bloom）
 //   - エアロプレス公式の日本語説明書（スクープ山盛り1杯16〜18g・85℃・目盛り4・中細挽きは30秒待つ）
 //   - mumuのやり方（content/knowledge/taizai/20261129_drip-timing.md: 粉15g・浅煎り90℃/深煎り86℃・2分半で落としきる）
-// ★中煎りは聞き取りできていないので、湯温は浅煎りと深煎りの間（88℃）・手順は浅煎りと同じにしている（仮）。
+// 中煎りの湯温は89℃（聞き取り済み）。中煎りの時間配分は未聞き取りなので、手順は浅煎りと同じにしている（仮）。
 
 export type Device = "drip" | "press" | "aero";
 export type Strength = "dark11" | "dark12" | "strong" | "standard" | "light";
@@ -52,7 +52,7 @@ export type Recipe = {
   endLabel: string;
 };
 
-const ROAST_TEMP: Record<Roast, number> = { light: 90, medium: 88, dark: 86 };
+const ROAST_TEMP: Record<Roast, number> = { light: 90, medium: 89, dark: 86 };
 
 export function mmss(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
@@ -125,8 +125,9 @@ export function makeRecipe({ device, cups, strength, roast }: BrewState): Recipe
         { at: 0, title: "蒸らし", text: `湯${bloom}mlを全体に回しかけて、1分待つ` },
         { at: 60, title: "注ぐ", text: `合計${upTo(100 / 180)}mlまで注ぐ` },
         { at: 90, title: "注ぐ", text: `合計${upTo(140 / 180)}mlまで注ぐ` },
-        // ★最後の注ぐ時刻（1:45）は聞き取り前の仮
-        { at: 105, title: "注ぎきる", text: `合計${water}mlまで注ぎきり、2:30で落としきる` },
+        // 最後は2:00までに注ぎきればよい（聞き取り済み）
+        { at: 105, title: "注ぎきる", text: `合計${water}mlまで、2:00までに注ぎきる` },
+        { at: 120, title: "待つ", text: "2:30で落としきるのを待つ" },
       ]
     : [
         { at: 0, title: "蒸らし", text: `湯${bloom}mlを全体に回しかけて、40秒待つ` },
@@ -143,7 +144,7 @@ export function makeRecipe({ device, cups, strength, roast }: BrewState): Recipe
       {
         key: "湯温",
         value: `${ROAST_TEMP[roast]}℃`,
-        note: roast === "medium" ? "浅煎り90℃と深煎り86℃の間の目安" : `${roastLabel}の湯温（${dark ? "浅煎りは90℃" : "深煎りは86℃"}）`,
+        note: roast === "medium" ? "中煎りの湯温（浅煎りは90℃・深煎りは86℃）" : `${roastLabel}の湯温（${dark ? "浅煎りは90℃" : "深煎りは86℃"}）`,
       },
       { key: "挽き目", value: many ? "中細挽きを、ひと目盛り粗く" : "中細挽き", note: many ? "粉が多いと湯が落ちにくくなるため" : undefined },
       { key: "蒸らし", value: `湯${bloom}ml・${bloomSec}秒`, note: "粉の重さの2倍の湯で、全体を湿らせる" },
