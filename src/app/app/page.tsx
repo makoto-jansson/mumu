@@ -9,83 +9,92 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import ScanlineArt from "@/components/app/ui/ScanlineArt";
-import { AppHead, Group, Win, appStyles as a } from "@/components/app/ui/parts";
+import { AppHead, Group, PixelIcon, Win, appStyles as a } from "@/components/app/ui/parts";
 import { PixelInner, pixelClass } from "@/components/brew/PixelPill";
 import TodayRoutine from "@/components/app/TodayRoutine";
 
-// ─── モードアイコン ───────────────────────────────────
-// Focus brew: 同心楕円の干渉パターン（集中・深度）
-function IconFocus() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
-      <ellipse cx="12" cy="12" rx="4.5" ry="3" transform="rotate(20 12 12)" />
-      <ellipse cx="12" cy="12" rx="8.5" ry="5.5" transform="rotate(-15 12 12)" />
-    </svg>
-  );
-}
+// ─── モードアイコン（ドット絵・12×12マス）──────────────────
+// 2026-11-30 青×白化にあわせて、線のアイコンをドット絵に描き直した。1マス2px
 
-// Slow drip: 有機的な波線（流れ・弛緩）
-function IconRelax() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-      <path d="M2 9 C5 5.5 7 12.5 10 9 C13 5.5 15 12.5 18 9 C19.5 7.2 21 8 22 9" />
-      <path d="M2 15 C5 11.5 7 18.5 10 15 C13 11.5 15 18.5 18 15 C19.5 13.2 21 14 22 15"
-        opacity="0.45" />
-    </svg>
-  );
-}
+// Focus：同心円の的（集中・深さ）
+const ART_FOCUS = [
+  "....####....",
+  "..##....##..",
+  ".#..####..#.",
+  ".#.#....#.#.",
+  "#.#..##..#.#",
+  "#.#.####.#.#",
+  "#.#.####.#.#",
+  "#.#..##..#.#",
+  ".#.#....#.#.",
+  ".#..####..#.",
+  "..##....##..",
+  "....####....",
+];
+// Relax：ゆるい2本の波（流れ・ほどける）
+const ART_RELAX = [
+  "............",
+  "............",
+  ".##......##.",
+  "#..#....#..#",
+  "....#..#....",
+  ".....##.....",
+  "............",
+  ".##......##.",
+  "#..#....#..#",
+  "....#..#....",
+  ".....##.....",
+  "............",
+];
+// Spark：四方に光るきらめき＋右下の小さなきらめき（ひらめき）
+const ART_SPARK = [
+  ".....#......",
+  ".....#......",
+  "....###.....",
+  "....###.....",
+  "..#######...",
+  "###########.",
+  "..#######...",
+  "....###.....",
+  "....###.....",
+  ".....#...#..",
+  ".....#..###.",
+  ".........#..",
+];
+// Reclaim：内側へ巻きこむ四角い渦（感性の回帰）
+const ART_RECLAIM = [
+  "############",
+  "...........#",
+  ".#########.#",
+  ".#.......#.#",
+  ".#.#####.#.#",
+  ".#.#...#.#.#",
+  ".#.#.#.#.#.#",
+  ".#.#.###.#.#",
+  ".#.#.....#.#",
+  ".#.#######.#",
+  ".#.........#",
+  ".###########",
+];
+// 音が出るモードの印：スピーカーと音の線（12×8マス・1マス1.5px）
+const ART_SOUND = [
+  "....#.......",
+  "...##..#....",
+  "#####...#...",
+  "#####.#..#..",
+  "#####.#..#..",
+  "#####...#...",
+  "...##..#....",
+  "....#.......",
+];
 
-// Spark: 樹状・ニューラルな枝分かれ（ひらめき・発火）
-function IconSpark() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
-      <line x1="12" y1="10.8" x2="12" y2="4" />
-      <line x1="12" y1="4" x2="9" y2="1.5" />
-      <line x1="12" y1="4" x2="15" y2="1.5" />
-      <line x1="11.4" y1="11.3" x2="5.5" y2="16" />
-      <line x1="5.5" y1="16" x2="3" y2="15" />
-      <line x1="5.5" y1="16" x2="4.5" y2="19" />
-      <line x1="12.6" y1="11.3" x2="18.5" y2="16" />
-      <line x1="18.5" y1="16" x2="21" y2="15" />
-      <line x1="18.5" y1="16" x2="19.5" y2="19" />
-    </svg>
-  );
-}
-
-// Reclaim: フィボナッチ螺旋（内側へ・感性の回帰）
-function IconReclaim() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-      <path d="M12 12
-        C12 10 14 8 16 10
-        C18 12 16 16 12 16
-        C8 16 5 12 7 8
-        C9 4 15 3 19 7
-        C22 10 21 17 17 20"
-      />
-    </svg>
-  );
-}
+const IconFocus = () => <PixelIcon art={ART_FOCUS} />;
+const IconRelax = () => <PixelIcon art={ART_RELAX} />;
+const IconSpark = () => <PixelIcon art={ART_SPARK} />;
+const IconReclaim = () => <PixelIcon art={ART_RECLAIM} />;
+const IconSound = () => <PixelIcon art={ART_SOUND} cell={1.5} />;
 
 // ─── モードカードの定義 ───────────────────────────────
-// 音が出るモードに表示するアイコン
-function IconSound() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"
-      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M1 4.5v3l2.5 1.5V3L1 4.5Z" />
-      <path d="M6 2.5C7.5 3.5 8.5 4.7 8.5 6S7.5 8.5 6 9.5" />
-      <path d="M7.5 1C9.5 2.3 11 4 11 6s-1.5 3.7-3.5 5" opacity="0.5" />
-    </svg>
-  );
-}
-
 const modes = [
   {
     href: "/app/focus",

@@ -126,3 +126,36 @@ export function GlyphStop() {
     </svg>
   );
 }
+
+// ドット絵のアイコン：文字の絵（# が塗り、. が空き）を、マス目の SVG にする
+// 色は文字色（currentColor）。cell＝1マスの大きさ（px）
+export function PixelIcon({ art, cell = 2, label }: { art: string[]; cell?: number; label?: string }) {
+  const h = art.length;
+  const w = Math.max(...art.map((r) => r.length));
+  let d = "";
+  art.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      if (row[x] === "#") {
+        let e = x;
+        while (e < row.length && row[e] === "#") e++;
+        d += `M${x} ${y}h${e - x}v1h${x - e}z`;
+        x = e;
+      } else x++;
+    }
+  });
+  return (
+    <svg
+      width={w * cell}
+      height={h * cell}
+      viewBox={`0 0 ${w} ${h}`}
+      shapeRendering="crispEdges"
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      focusable="false"
+    >
+      <path d={d} fill="currentColor" />
+    </svg>
+  );
+}
