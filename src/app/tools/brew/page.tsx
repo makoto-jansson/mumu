@@ -16,6 +16,7 @@ import g from "@/app/guide/guide.module.css";
 import BrewTool, { type ToolBean } from "@/components/brew/BrewTool";
 import b from "@/components/brew/brew.module.css";
 import { getBeanViews, shopUrlWithUtm } from "@/lib/beans";
+import { SITE_OG_IMAGES } from "@/lib/siteOg";
 
 // 数字と英字のラベル用のドット書体。英数字だけで軽いので、このページでだけ読み込む
 const pixel = Silkscreen({
@@ -34,7 +35,8 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION, url: `${BASE_URL}${PATH}` },
+  // openGraph を自前で書くと共通の共有画像を引き継がないので、明示する（2026-11-29 の og:image 欠落の教訓）
+  openGraph: { title: TITLE, description: DESCRIPTION, url: `${BASE_URL}${PATH}`, images: SITE_OG_IMAGES },
   alternates: { canonical: `${BASE_URL}${PATH}` },
 };
 
