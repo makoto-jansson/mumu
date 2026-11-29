@@ -83,7 +83,9 @@ export const PC = {
 export function pcPos(t: Target): Pt {
   const x = 54.5 + PC.COL * mean(leavesUnder(t).map((n) => n - 1));
   if (typeof t === "number") return [x, PC.LEAF_TOP];
-  return [x, PC.Y[NODES[t].depth]];
+  // 分かれ道の箱は点線のマス目（STEP の倍数）に乗せる。Q1から「やさしさとバランス」へ横に
+  // 走る点線が「コクと苦味」の分かれ目を通り抜けるので、そこで点の間隔が乱れないように（2026-11-29）
+  return [Math.round(x / PC.STEP) * PC.STEP, PC.Y[NODES[t].depth]];
 }
 export function pcEdge(from: NodeId, to: Target): Pt[] {
   const [px, py] = pcPos(from);
@@ -112,7 +114,8 @@ export const spHeight = () => SP.RH * 9 + SP.CH;
 export function spPos(t: Target): Pt {
   const y = mean(leavesUnder(t).map((n) => SP.RH * (n - 1) + SP.CH / 2));
   if (typeof t === "number") return [SP.W, y];
-  return [SP.X[depthOf(t)], y];
+  // PC と同じく、分かれ道の箱は点線のマス目に乗せる（Q1から下りる線が分かれ目を通り抜けるため）
+  return [SP.X[depthOf(t)], Math.round(y / SP.STEP) * SP.STEP];
 }
 export function spEdge(from: NodeId, to: Target): Pt[] {
   const [px, py] = spPos(from);
