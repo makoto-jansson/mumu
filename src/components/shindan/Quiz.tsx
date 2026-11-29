@@ -219,13 +219,18 @@ function PcRoute({ picks, phase, growing, reduced }: RouteProps) {
               {choosing !== j && (
                 <>
                   <rect x={x - NS / 2} y={by} width={NS} height={NS} className={s.nodeQ} />
-                  <text x={x} y={by + NS / 2 + 5} textAnchor="middle" className={s.nodeText}>
+                  <text x={x} y={by + NS / 2 + 6} textAnchor="middle" className={s.nodeText}>
                     ?
                   </text>
                 </>
               )}
-              <text x={x} y={by - 8} textAnchor="middle" className={s.edgeLabel}>
-                {c.short}
+              {/* 結果の手前の枝は間隔が狭いので、長い答えは2行にする */}
+              <text x={x} y={by - 8 - (typeof c.to === "number" ? (twoLines(c.short).length - 1) * 17 : 0)} textAnchor="middle" className={s.edgeLabel}>
+                {(typeof c.to === "number" ? twoLines(c.short) : [c.short]).map((line, li) => (
+                  <tspan key={li} x={x} dy={li ? 17 : 0}>
+                    {line}
+                  </tspan>
+                ))}
               </text>
             </g>
           );
@@ -251,12 +256,18 @@ function PcRoute({ picks, phase, growing, reduced }: RouteProps) {
         return (
           <g key={`node-${i}`} className={blink ? s.blink2 : isResult && flashing ? s.arriveBox : undefined}>
             <rect x={x - NS / 2} y={by} width={NS} height={NS} className={s.nodeOn} />
-            <text x={x} y={by + NS / 2 + 5} textAnchor="middle" className={s.nodeTextOn}>
+            <text x={x} y={by + NS / 2 + 6} textAnchor="middle" className={s.nodeTextOn}>
               {qLabel(t)}
             </text>
             {last && phase.kind === "ask" && (
-              <text x={x + NS / 2 + 10} y={by + NS / 2 + 5} className={s.here}>
-                {"< YOU ARE HERE"}
+              // 右端の近くでは、はみ出さないように左側に出す
+              <text
+                x={x > PC.W - 260 ? x - NS / 2 - 10 : x + NS / 2 + 10}
+                y={by + NS / 2 + 6}
+                textAnchor={x > PC.W - 260 ? "end" : "start"}
+                className={s.here}
+              >
+                {x > PC.W - 260 ? "YOU ARE HERE >" : "< YOU ARE HERE"}
               </text>
             )}
           </g>

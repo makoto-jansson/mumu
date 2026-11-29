@@ -84,10 +84,24 @@
 }
 
 /* ---------- 質問中 ---------- */
+/* スマホは上下（ルート図→質問）。PCは左にルート図・右に質問を並べて、図を見ながら選べるようにする（2026-11-29 ユーザー要望） */
 .quiz {
   display: flex;
   flex-direction: column;
   gap: 36px;
+}
+@media (min-width: 900px) {
+  .quiz {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+    align-items: start;
+    gap: 32px;
+  }
+  /* 右の質問は、画面をスクロールしてもついてくる */
+  .quiz > :last-child {
+    position: sticky;
+    top: 96px;
+  }
 }
 .routePc {
   display: none;
@@ -164,12 +178,6 @@
   font-weight: 500;
   font-size: 11px;
 }
-@media (min-width: 900px) {
-  .choiceHint {
-    display: inline;
-    font-size: 12px;
-  }
-}
 .back {
   align-self: flex-start;
   padding: 0;
@@ -193,21 +201,25 @@
 }
 @media (min-width: 900px) {
   .qTitle {
-    font-size: 28px;
-  }
-  .choices {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-  .choice {
-    width: auto;
+    font-size: 26px;
   }
 }
-/* スマホの選択肢は2行になることがあるので、高さを文字に合わせる */
-@media (max-width: 899px) {
-  .choice {
-    --h: 56px;
-  }
+/* 選択肢は補足（「果実や花のような」など）が2行目に入るので、高さを文字に合わせる */
+.choice {
+  --h: 56px;
+}
+
+/* PCのルート図は右の質問のぶん縮んで表示されるので、図の中の文字を大きめにしておく */
+.routePc .nodeText,
+.routePc .nodeTextOn {
+  font-size: 17px;
+}
+.routePc .edgeLabel {
+  font-size: 15px;
+  stroke-width: 6px;
+}
+.routePc .here {
+  font-size: 16px;
 }
 
 /* ---------- ルート図（SVG） ---------- */
