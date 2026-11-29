@@ -7,6 +7,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Silkscreen } from "next/font/google";
 import SiteChrome from "@/components/site/SiteChrome";
@@ -36,6 +37,13 @@ const pixel = Silkscreen({
 const BASE_URL = "https://www.mumucoffee-feel.com";
 
 export const dynamicParams = false;
+
+// 豆の絵（豆の詳細ページと同じ。浅煎り＝朝、深煎り＝夜、その他＝夕方）
+const BEAN_PIC: Record<"light" | "dark" | "other", string> = {
+  light: "/v2/asa-e.jpg",
+  dark: "/v2/yoru-e.jpg",
+  other: "/v2/yuu-e.jpg",
+};
 // BASEの販売状況は lib/beans 側で1時間キャッシュ
 export const revalidate = 3600;
 
@@ -220,6 +228,9 @@ export default async function ShindanResultPage({ params }: Props) {
                     <h3 className={s.beanName}>
                       {bean.name}（{bean.roastShort}）
                     </h3>
+                    <span className={s.beanPic}>
+                      <Image src={BEAN_PIC[bean.roastKind]} alt="" fill sizes="(min-width: 900px) 360px, 90vw" />
+                    </span>
                     <p className={s.text}>{bean.flavor}</p>
                     <div className={s.beanActions}>
                       <PixelLink size="m" poke href={`/beans/${bean.slug}`}>
