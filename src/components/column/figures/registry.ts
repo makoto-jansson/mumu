@@ -47,6 +47,7 @@ import {
   tree,
   units,
 } from "./kit";
+import { risoFilter } from "./kit";
 import type { Pin } from "./kit";
 
 // 品種の色（記事をまたいでそろえる）: アラビカ＝青、ロブスタ＝中くらいの青、リベリカ＝淡い青
@@ -62,8 +63,7 @@ const noText = () => null;
 // ---------- 新しく描いた絵（元の図の絵が分かりにくいもの） ----------
 // 描き方はリソ版画風（線を減らし、粒の残るベタ）。2026-11-29 ユーザーが見本4通りからDを選び、横顔はD-2（淡い青の顔に青い矢印）。
 // filter の id は記事内で重ならない名前にすること。
-const RISO_FILTER = (id: string) =>
-  `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.5" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.8 1.45" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>`;
+const RISO_FILTER = risoFilter;
 
 // アロマとフレーバー: 横顔（淡い青）とカップ。湯気は鼻先へ、顔の中の矢印は口からのどの奥を回って鼻へ
 const ART_AROMA_FLAVOR = `<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg"><defs>${RISO_FILTER("riso-aroma")}</defs><g filter="url(#riso-aroma)">
@@ -2743,6 +2743,7 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
           title: "同じ実験のなかで、戻るものと戻らないものが分かれた",
           // 列（条件）は 1〜3、行（測ったもの）は A・B の番号にして、名前は下に並べる（スマホで重ならないように）
           art: drawing(orig, {
+            plain: true, // 研究結果のデータなので、線を揺らす質感はかけない
             viewBox: "104 36 410 156",
             keep: noText,
             maxWidth: 460,
@@ -3064,7 +3065,7 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
       // 元の図は横顔の線だけで顔に見えなかったので、絵は新しく描いた（ART_AROMA_FLAVOR）。文字は元の図のものだけ
       html: () =>
         compare({
-          top: drawing(ART_AROMA_FLAVOR, { viewBox: "160 32 330 212", keep: noText, maxWidth: 420 }),
+          top: drawing(ART_AROMA_FLAVOR, { viewBox: "160 32 330 212", keep: noText, maxWidth: 420, plain: true }),
           items: [
             { name: "アロマ", lines: ["カップから立ち上る香り"] },
             { name: "フレーバー", lines: ["口の中から鼻へ抜ける香り"] },
