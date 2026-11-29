@@ -1,12 +1,12 @@
 // コーヒー豆診断の共有画像（next/og）。結果ごとに2種類:
 //   横長 1200×630（X・LINE などのリンクの画像）/ 縦長 1080×1920（インスタのストーリーズ用に保存する画像）
-// 見た目は Figma 141:1256（横長）/ 141:1540（縦長）の方向: 白い地に青い窓、結果の見出し・ドット絵・通ったルートの図。
+// 見た目は Figma 141:1256（横長）/ 141:1540（縦長）: 白い地に青い窓、結果の見出し・ドット絵。縦長には全ルートの木（自分は実線・ほかは点線）。
 // 日本語の文字は Google Fonts から「使う文字だけ」を取り寄せて埋め込む（ビルド時に1回）。
 // 取り寄せに失敗したときは、文字を出さずにドット絵とルートの図だけの画像にする（ビルドを止めない）。
 
 import { ImageResponse } from "next/og";
-import { NODES, getResult, pad2, routeTo, type NodeId } from "@/lib/shindan";
-import { PC, cellsAlong, pcEdge, pcPos, squaresPath } from "@/lib/shindanRoute";
+import { NODES, RESULTS, getResult, pad2, routeTo, type NodeId } from "@/lib/shindan";
+import { EDGES, PC, cellsAlong, edgeKey, ownEdgeKeys, pcEdge, pcPos, squaresPath } from "@/lib/shindanRoute";
 import { artPath } from "@/components/shindan/DotArt";
 import { ART_COLS, ART_ROWS } from "@/lib/shindanArt";
 
@@ -52,27 +52,31 @@ function artUri(no: number, color: string): string {
   return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="${artPath(no)}" fill="${color}"/></svg>`);
 }
 
-// 通ったルートだけの図（PCの木の形。ほかの枝は描かない）
+// 全ルートの木（結果ページの ROUTE.MAP と同じ: 自分のルートは太い実線・ほかは点線。10通りの結果は小さな箱）
 function routeUri(no: number): { uri: string; w: number; h: number } {
-  const steps = routeTo(no);
-  const chain: (NodeId | number)[] = ["Q1", ...steps.map((st) => NODES[st.node].choices[st.choice].to)];
-  let d = "";
-  for (let i = 1; i < chain.length; i++) d += squaresPath(cellsAlong(pcEdge(chain[i - 1] as NodeId, chain[i]), PC.STEP), 6);
-  // 図の範囲（通った道のまわりだけ切り出す）
-  const xs = chain.map((t) => pcPos(t)[0]);
-  const minX = Math.min(...xs) - 40,
-    maxX = Math.max(...xs) + 40;
-  const top = 0,
-    bottom = PC.LEAF_TOP + PC.NS + 4;
+  const own = ownEdgeKeys(no);
+  const ownNodes = new Set<string>(["Q1", ...[...own].map((k) => k.split(">")[1])]);
+  let ghost = "",
+    mine = "";
+  for (const e of EDGES) {
+    const pts = cellsAlong(pcEdge(e.from, e.to), PC.STEP);
+    if (own.has(edgeKey(e))) mine += squaresPath(pts, 6);
+    else ghost += squaresPath(pts, 3);
+  }
+  const NS = PC.NS;
+  const targets: (NodeId | number)[] = [...(Object.keys(NODES) as NodeId[]), ...RESULTS.map((r) => r.no)];
   let boxes = "";
-  chain.forEach((t) => {
+  for (const t of targets) {
     const [x, y] = pcPos(t);
-    const by = typeof t === "number" ? y : y - PC.NS / 2;
-    boxes += `<rect x="${x - PC.NS / 2}" y="${by}" width="${PC.NS}" height="${PC.NS}" fill="${BLUE}"/>`;
-  });
-  const w = maxX - minX,
-    h = bottom - top;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX} ${top} ${w} ${h}" width="${w}" height="${h}"><path d="${d}" fill="${BLUE}"/>${boxes}</svg>`;
+    const by = typeof t === "number" ? y : y - NS / 2;
+    const on = ownNodes.has(String(t));
+    boxes += on
+      ? `<rect x="${x - NS / 2}" y="${by}" width="${NS}" height="${NS}" fill="${BLUE}"/>`
+      : `<rect x="${x - NS / 2 + 2}" y="${by + 2}" width="${NS - 4}" height="${NS - 4}" fill="${WHITE}" stroke="${BLUE}" stroke-width="4" stroke-dasharray="4 4"/>`;
+  }
+  const w = PC.W + 8,
+    h = PC.LEAF_TOP + NS + 8;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${w} ${h}" width="${w}" height="${h}"><path d="${ghost}" fill="${BLUE}"/><path d="${mine}" fill="${BLUE}"/>${boxes}</svg>`;
   return { uri: svgUri(svg), w, h };
 }
 
@@ -128,7 +132,7 @@ export async function createShindanImage(no: number, kind: "og" | "story"): Prom
     </div>
   ) : null;
 
-  const routeH = 300;
+  const routeW = 800; // 縦長の画像の本文の幅に合わせる
   const body = story ? (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", padding: "64px 72px 56px", flex: 1 }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -136,7 +140,7 @@ export async function createShindanImage(no: number, kind: "og" | "story"): Prom
       <div style={{ display: "flex", width: "100%" }}>{texts}</div>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={route.uri} width={(route.w * routeH) / route.h} height={routeH} alt="" />
+        <img src={route.uri} width={routeW} height={(route.h * routeW) / route.w} alt="" />
         {t && <span style={{ fontFamily: "Gothic", fontSize: 28 }}>{crumbs}</span>}
       </div>
     </div>
