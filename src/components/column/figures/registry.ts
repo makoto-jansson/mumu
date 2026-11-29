@@ -1401,7 +1401,7 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
           title: "味を安定させる5つのポイント",
           items: [
             { mark: "ポイント1", name: "道具", lines: ["そろえて固定"] },
-            { mark: "ポイント2", name: "比率", lines: ["粉1：湯15前後"] },
+            { mark: "ポイント2", name: "比率", lines: ["粉1：湯15〜16"] },
             { mark: "ポイント3", name: "湯温", lines: ["90℃前後"] },
             { mark: "ポイント4", name: "蒸らし", lines: ["30秒前後"] },
             { mark: "ポイント5", name: "注ぎ方", lines: ["細く「の」の字"] },
@@ -1465,7 +1465,7 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
           title: "基本の条件（この4つをそろえる）",
           items: [
             { name: "挽き目", lead: "粗挽き", lines: ["ざらめ糖くらい"] },
-            { name: "比率", lead: "粉1：湯15前後", lines: ["350mlなら粉20g前後"] },
+            { name: "比率", lead: "粉1：湯15〜16", lines: ["350mlなら粉20g前後"] },
             { name: "湯温", lead: "90℃前後", lines: ["沸騰後1〜2分置く"] },
             { name: "時間", lead: "4分前後", lines: ["3分半〜4分半で調整"] },
           ],
@@ -1536,7 +1536,7 @@ export const FIGURES: Record<string, Record<number, FigureRedraw>> = {
         timeline({
           title: "標準式のながれ（時間は目安）",
           items: [
-            { when: "0:00", name: "粉を入れる", what: "中細挽き15g前後" },
+            { when: "0:00", name: "粉を入れる", what: "中細挽き16〜18g" },
             { when: "0:10", name: "湯を注ぐ", what: "80〜90℃" },
             { when: "0:30", name: "混ぜる", what: "10秒ほど静かに" },
             { when: "1:00", name: "待つ", what: "ふたをして" },
