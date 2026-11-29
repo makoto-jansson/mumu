@@ -226,7 +226,7 @@ GA4（GTM経由）に次の3つのイベントを送る。
 4. ~~実装~~（2026-11-29 済・未コミット）: `src/app/tools/brew/page.tsx`・`src/components/brew/`（BrewTool・PixelPill・brew.module.css）・`src/lib/brew.ts`・サイトマップに追加。本番ビルドとブラウザ（PC・スマホ）で確認済み
    - ~~mainへ入れて公開~~（済・PR #9・2026-11-29 本番反映）
    - ~~器具の記事からリンク~~（済・2026-11-29）: hand-drip-basics・v60-guide・kalita-dripper-guide（?d=drip）、french-press-guide（?d=press）、aeropress-guide（?d=aero）の分量の段落の直後に1段落。ドリップ3本には「mumuのいつもの1杯（粉15g・湯240ml）」も書き添えた。内部リンク台帳（content/knowledge/internal-links.md）にも登録
-   - 中煎りの湯温は89℃（聞き取り済み）。中煎りの手順は浅煎りと同じ（時間配分は未聞き取り）
+   - 中煎りは湯温89℃・手順は浅煎りと同じ（どちらも聞き取り済み）
 5. 12/22以降に比率の記事にボタンを付ける
 
 ---

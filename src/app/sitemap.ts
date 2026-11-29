@@ -25,6 +25,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/column`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     // 分量計算ツール（2026-11-29〜）
     { url: `${BASE_URL}/tools/brew`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    // 診断の結果ページ（/tools/shindan/result/NN）は共有の入口なので noindex・サイトマップに入れない
+    { url: `${BASE_URL}/tools/shindan`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   ];
 
   // CMSの記事URL（取得失敗時は空配列にフォールバック）
