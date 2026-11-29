@@ -4,7 +4,7 @@
 // ボタンと窓は分量計算ツールの部品（brew/PixelPill・brew/shared の Win）をそのまま使う。
 
 import Link from "next/link";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 import { PixelButton, PixelInner, pixelClass, type PixelSize } from "@/components/brew/PixelPill";
 import { Win } from "@/components/brew/shared";
 import a from "./app.module.css";
@@ -156,6 +156,80 @@ export function PixelIcon({ art, cell = 2, label }: { art: string[]; cell?: numb
       focusable="false"
     >
       <path d={d} fill="currentColor" />
+    </svg>
+  );
+}
+
+// 走査線の小さな絵（アイコン・カードの飾り）：アニメと同じ考え方（横の線・濃さ＝線の太さ・行ごとのずれ）で描く
+// tone(u, v, ar) は 0〜1 の濃さ（u,v は 0〜1。0=白、1=べた。ar＝横÷縦）。shifts は行ごとの横ずれ（px）。
+// 線の太さは 1・2・3px の3段（3px で隣の行とくっついて、べた塗りになる）。fray＝左端を行ごとにぎざぎざに欠く幅（px）
+export function ScanIcon({
+  tone,
+  width = 36,
+  height = 36,
+  shifts = {},
+  fray = 0,
+  label,
+  className,
+  style,
+}: {
+  tone: (u: number, v: number, ar: number) => number;
+  width?: number;
+  height?: number;
+  shifts?: Record<number, number>;
+  fray?: number;
+  label?: string;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const PITCH = 3;
+  const STEP = 1.5;
+  const rows = Math.floor(height / PITCH);
+  const cols = Math.floor(width / STEP);
+  const ar = width / height;
+  const rects: ReactNode[] = [];
+  for (let r = 0; r < rows; r++) {
+    const v = (r + 0.5) / rows;
+    const sh = (shifts[r] ?? 0) / STEP;
+    // 左端のほつれ：行ごとに決まった数だけ欠く（毎回同じ形になるよう、行番号から決める）
+    const s0 = Math.sin(r * 127.1) * 43758.5453;
+    const start = fray ? Math.floor((s0 - Math.floor(s0)) * (fray / STEP)) : 0;
+    let runStart = 0;
+    let runTh = 0;
+    const flush = (to: number) => {
+      if (runTh > 0 && to > runStart) {
+        const th = runTh;
+        rects.push(<rect key={`${r}-${runStart}`} x={runStart * STEP} y={r * PITCH + (PITCH - th) / 2} width={(to - runStart) * STEP} height={th} />);
+      }
+    };
+    for (let c = 0; c <= cols; c++) {
+      let th = 0;
+      if (c < cols && c >= start) {
+        const t = tone((c - sh + 0.5) / cols, v, ar);
+        th = t < 0.18 ? 0 : t < 0.45 ? 1 : t < 0.75 ? 2 : 3;
+      }
+      if (th !== runTh) {
+        flush(c);
+        runStart = c;
+        runTh = th;
+      }
+    }
+  }
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      shapeRendering="crispEdges"
+      fill="currentColor"
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      focusable="false"
+      className={className}
+      style={style}
+    >
+      {rects}
     </svg>
   );
 }
