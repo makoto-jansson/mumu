@@ -222,7 +222,7 @@ export default async function ShindanResultPage({ params }: Props) {
                     </h3>
                     <p className={s.text}>{bean.flavor}</p>
                     <div className={s.beanActions}>
-                      <PixelLink size="m" href={`/beans/${bean.slug}`}>
+                      <PixelLink size="m" poke href={`/beans/${bean.slug}`}>
                         豆の詳細を見る
                       </PixelLink>
                       <a

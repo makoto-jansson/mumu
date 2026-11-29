@@ -47,7 +47,7 @@ export function RecipeBox({ no, roast, strength }: { no: number; roast: Roast; s
           <dd>{DEVICES.find((d) => d.id === device)?.label}</dd>
         </div>
       </dl>
-      <PixelLink size="l" href={href} className={s.wide} onClick={() => track("shindan_to_brew", { result: no, device })}>
+      <PixelLink size="l" poke href={href} className={s.wide} onClick={() => track("shindan_to_brew", { result: no, device })}>
         このレシピで分量を計算する
       </PixelLink>
     </>
