@@ -256,8 +256,9 @@ function tone(pattern: ScanPattern, x: number, y: number, t: number, lv: number)
 
 // 絵ごとの崩し方（amp＝横のうねりの大きさ、lag＝行ごとの時間差）。形が読めなくならないよう、火・湯気・しずくは控えめ
 // steady＝時計を止めない（固まるグリッチなし・速さのゆらぎも小さめ）。灯台の光は止まると心地よくないため
-const TUNE: Record<ScanPattern, { amp: number; lag: number; steady?: boolean }> = {
-  swoosh: { amp: 1, lag: 1 },
+// macro＝展開（大きな出来事と間）を入れる。いまは呼吸の流線だけ
+const TUNE: Record<ScanPattern, { amp: number; lag: number; steady?: boolean; macro?: boolean }> = {
+  swoosh: { amp: 1, lag: 1, macro: true },
   wave: { amp: 0.9, lag: 0.9 },
   flame: { amp: 0.35, lag: 0.25 },
   steam: { amp: 0.3, lag: 0.35, steady: true },
@@ -283,17 +284,32 @@ function noise1(x: number) {
 type GlitchKind = "shift" | "smear" | "drop" | "jitter" | "freeze";
 type Glitch = { kind: GlitchKind; start: number; end: number; r0: number; r1: number; dx: number; seed: number };
 
-// 描画をまたいで持ち回る状態（ゆらぐ時計・グリッチの予定）
+// 展開（マクロ）：グリッチより大きく、数秒かけて絵の組み立てそのものが変わる出来事。
+// 「ずっと同じ動き」にならないよう、出来事と出来事のあいだに静かな間（ま）もはさむ。
+// 2026-11-30 ユーザー「うねうねしてるだけで単純。リズムや味変が大事」（千葉雅也『センスの哲学』のリズム＝0と1の反復とずれ）
+// - squeeze：上か下の半分がギュッと縮み、左へすべって、別の時刻の絵と入れ替わる。最後は一瞬ふるえて戻る
+// - strips：横の帯に割れて、帯ごとに階段のようにカクカクずれる
+// - invert：帯が一瞬、青と白が反転する（2〜3回明滅）
+// - zoom：帯が横に引き伸ばされ、線が太く寝そべる
+// - hush：うねりがすっと静まる「休符」
+// - surge：うねりが大きく膨らむ
+type MacroKind = "squeeze" | "strips" | "invert" | "zoom" | "hush" | "surge";
+type Macro = { kind: MacroKind; start: number; end: number; a: number; b: number; dir: number; k: number; seed: number };
+
+// 描画をまたいで持ち回る状態（ゆらぐ時計・グリッチの予定・展開）
 export type ScanState = {
   lastT: number | null;
   tw: number; // 速さがゆらぐ時計（ときどき止まり、ときどき走る）
   hold: number; // この時刻まで時計が止まる（コマが一瞬固まる）
   next: number; // 次のグリッチが起きる時刻
   events: Glitch[];
+  macro: Macro | null; // いま起きている展開
+  nextMacro: number; // 次の展開が始まる時刻
+  lastMacro: MacroKind | null;
 };
 
 export function createScanState(): ScanState {
-  return { lastT: null, tw: 8, hold: -1, next: 1 + Math.random() * 2, events: [] };
+  return { lastT: null, tw: 8, hold: -1, next: 1 + Math.random() * 2, events: [], macro: null, nextMacro: 2 + Math.random() * 3, lastMacro: null };
 }
 
 // 次の出来事までの間：たいていは0.4〜3秒あくが、ときどき畳みかけるように続く
@@ -319,6 +335,70 @@ function schedule(st: ScanState, t: number, rows: number, steady: boolean) {
   }
 }
 
+// 展開を1つ決める（同じものが続かないように）
+const MACRO_WEIGHTS: [MacroKind, number][] = [
+  ["squeeze", 0.3],
+  ["strips", 0.2],
+  ["invert", 0.12],
+  ["zoom", 0.14],
+  ["hush", 0.14],
+  ["surge", 0.1],
+];
+function pickMacro(last: MacroKind | null): MacroKind {
+  const pool = MACRO_WEIGHTS.filter(([k]) => k !== last);
+  const sum = pool.reduce((s2, [, w]) => s2 + w, 0);
+  let r = Math.random() * sum;
+  for (const [k, w] of pool) {
+    r -= w;
+    if (r <= 0) return k;
+  }
+  return pool[0][0];
+}
+
+function scheduleMacro(st: ScanState, t: number, rows: number) {
+  const m = st.macro;
+  if (m && t >= m.end) {
+    // 入れ替わりの最後は、その帯を一瞬ふるわせて、元の絵へ戻る継ぎ目を隠す
+    if (m.kind === "squeeze") {
+      const r0 = m.dir > 0 ? Math.floor(m.a * rows) : 0;
+      const r1 = m.dir > 0 ? rows : Math.ceil(m.a * rows);
+      st.events.push({ kind: "jitter", start: t, end: t + 0.12 + Math.random() * 0.12, r0, r1, dx: 0.25, seed: Math.random() * 100 });
+    }
+    st.macro = null;
+    // 間（ま）：短く畳みかけることもあれば、長く静かなこともある
+    st.nextMacro = t + (Math.random() < 0.25 ? 0.2 + Math.random() * 0.6 : 1.2 + Math.pow(Math.random(), 1.3) * 5);
+  }
+  if (!st.macro && t >= st.nextMacro) {
+    const kind = pickMacro(st.lastMacro);
+    st.lastMacro = kind;
+    const dur =
+      kind === "squeeze" ? 2.6 + Math.random() * 2.2 :
+      kind === "strips" ? 0.8 + Math.random() * 1.6 :
+      kind === "invert" ? 0.25 + Math.random() * 0.6 :
+      kind === "zoom" ? 1.6 + Math.random() * 2 :
+      kind === "hush" ? 2 + Math.random() * 3 :
+      1 + Math.random() * 1.5;
+    // a,b：帯の上下（0〜1）。dir：下半分(+1)／上半分(-1)。k：強さ
+    const a = kind === "squeeze" ? 0.35 + Math.random() * 0.3 : Math.random() * 0.6;
+    const b = Math.min(1, a + 0.15 + Math.random() * 0.45);
+    st.macro = {
+      kind,
+      start: t,
+      end: t + dur,
+      a,
+      b,
+      dir: Math.random() < 0.72 ? 1 : -1,
+      k: kind === "squeeze" ? 1.6 + Math.random() * 1.2 : kind === "zoom" ? 1.8 + Math.random() * 2.2 : 3 + Math.floor(Math.random() * 4),
+      seed: Math.random() * 100,
+    };
+  }
+}
+
+// 0→1 にゆっくり入って、終わりぎわに 1→0 へ戻る包み
+function envelope(m: Macro, t: number, fin: number, fout: number) {
+  return smooth(0, 1, (t - m.start) / fin) * (1 - smooth(0, 1, (t - (m.end - fout)) / fout));
+}
+
 // 1コマ描く。w,h は CSS px、dpr は画面の密度、t は秒、L は強さ（0〜1）、st は持ち回る状態
 export function drawScan(
   ctx: CanvasRenderingContext2D,
@@ -339,6 +419,8 @@ export function drawScan(
   const dt = st.lastT === null ? 0 : Math.max(0, Math.min(0.2, t - st.lastT));
   st.lastT = t;
   schedule(st, t, rows, !!tune.steady);
+  if (tune.macro) scheduleMacro(st, t, rows);
+  const m = tune.macro ? st.macro : null;
   const speed = tune.steady
     ? 0.8 + 0.4 * noise1(t * 0.23 + 3)
     : t < st.hold
@@ -347,9 +429,14 @@ export function drawScan(
   st.tw += dt * speed;
   const tw = st.tw;
 
+  // 展開「休符」「膨らみ」による、うねり全体の大きさ
+  let ampMul = 1;
+  if (m && m.kind === "hush") ampMul = 1 - 0.8 * envelope(m, t, 0.6, 0.9);
+  if (m && m.kind === "surge") ampMul = 1 + 0.9 * envelope(m, t, 0.3, 0.5);
+
   // うねりの大きさ：強さで広がり、さらにゆっくり不規則に満ち引きする。ときどき大きく膨らむ
   const surge = 1 + 0.9 * smooth(0.62, 0.9, noise1(tw * 0.11 + 20));
-  const amp = w * tune.amp * (0.6 + 0.9 * L) * (0.55 + 0.75 * noise1(tw * 0.19 + 7)) * surge;
+  const amp = w * tune.amp * (0.6 + 0.9 * L) * (0.55 + 0.75 * noise1(tw * 0.19 + 7)) * surge * ampMul;
   // 行ごとの時間差（下の行ほど過去の絵）。これも少しゆらぐ
   const lag = (1.6 + 2 * L) * tune.lag * (0.7 + 0.6 * noise1(tw * 0.07 + 31));
   // 線の太さは画面の実ピクセル単位で刻む（にじまず、くっきり）
@@ -366,8 +453,51 @@ export function drawScan(
   // いま起きているグリッチ
   const live = st.events.filter((e) => e.start <= t);
 
+  // 入れ替わりの進み具合（squeeze）：縮みきってから左へすべる
+  let sqK = 0;
+  let slide = 0;
+  if (m && m.kind === "squeeze") {
+    sqK = envelope(m, t, 0.45, 0.2);
+    const dur = m.end - m.start;
+    slide = smooth(0, 1, (t - m.start - 0.35) / (dur - 0.55));
+  }
+
   for (let r = 0; r < rows; r++) {
-    let yr = r / rows;
+    const rowY = r / rows; // 画面の上での位置
+    let yr = rowY; // 絵のどこを読むか
+    let xoff = 0; // 読む位置の横ずらし（画面幅の割合）
+    let xs = 1; // 横の引き伸ばし
+    let xc = 0.5;
+    let alt = false; // 右からはみ出したぶんを、別の時刻の絵で埋める
+    let inv = false;
+
+    if (m) {
+      if (m.kind === "squeeze") {
+        const inRegion = m.dir > 0 ? rowY >= m.a : rowY < m.a;
+        if (inRegion) {
+          // ギュッ：帯の中に、もっと広い範囲の絵を押しこむ（はみ出したぶんは折り返す）
+          const factor = 1 + (m.k - 1) * sqK;
+          const src = m.a + (rowY - m.a) * factor;
+          yr = ((src % 1) + 1) % 1;
+          xoff = slide;
+          alt = true;
+        }
+      } else if (m.kind === "strips") {
+        // 帯に割って、帯ごとに階段のようにカクカクずらす（0.12〜0.3秒ごとに次の段へ）
+        const band2 = Math.floor(rowY * m.k + hash(m.seed, 1) * 0.8);
+        const stepLen = 0.12 + hash(m.seed, 2) * 0.18;
+        const step = Math.floor((t - m.start) / stepLen);
+        xoff = (hash(band2 + m.seed, step) - 0.5) * 0.45;
+      } else if (m.kind === "invert") {
+        if (rowY >= m.a && rowY < m.b) inv = Math.floor((t - m.start) * 9) % 3 !== 2;
+      } else if (m.kind === "zoom") {
+        if (rowY >= m.a && rowY < m.b) {
+          xs = 1 + (m.k - 1) * envelope(m, t, 0.5, 0.4);
+          xc = 0.2 + hash(m.seed, 3) * 0.6;
+        }
+      }
+    }
+
     let tr = tw - yr * lag;
     // 大きな波（上から下へ進む）＋ 逆向きの中くらいの波 ＋ 細かい揺れ ＋ 傾き
     let dx =
@@ -389,12 +519,12 @@ export function drawScan(
     }
     dx = Math.round(dx / 2) * 2;
     if (drop) continue;
-    // 行の右端（ぎざぎざに欠ける）
-    const cut = Math.max(0, Math.sin(yr * 8.3 + tw * 0.5) * Math.cos(yr * 3.1 - tw * 0.27)) * 0.18 * w;
+    // 行の右端（ぎざぎざに欠ける）。反転中は右端まで塗る
+    const cut = inv ? 0 : Math.max(0, Math.sin(yr * 8.3 + tw * 0.5) * Math.cos(yr * 3.1 - tw * 0.27)) * 0.18 * w;
     const end = Math.round((w - cut) / 2) * 2;
     const y0 = r * PITCH;
     // 上の端の数行は点々にちぎれる
-    const topFray = r / rows < 0.025;
+    const topFray = rowY < 0.025;
 
     let runStart = 0;
     let runKey = 0; // 0=なし / 1..maxTh=青の太さ / -1=淡い青
@@ -413,7 +543,12 @@ export function drawScan(
     for (let px = 0; px <= end; px += STEP) {
       let key = 0;
       if (px < end) {
-        const v = tone(pattern, (px - dx) / w, yr, tr, L);
+        let u = (px - dx) / w;
+        if (xs !== 1) u = xc + (u - xc) / xs;
+        u += xoff;
+        // 右からはみ出したぶんは、少し先の時刻の絵（入れ替わってくる絵）
+        let v = alt && u > 1 ? tone(pattern, u - 1, yr, tr + 6.3, L) : tone(pattern, u, yr, tr, L);
+        if (inv) v = 1 - v;
         // 行末と上の端は、点々にちぎる
         const fray = topFray || px > end - 14;
         if (!(fray && hash(px * 0.37 + r, Math.floor(t * 10)) < 0.3)) {
