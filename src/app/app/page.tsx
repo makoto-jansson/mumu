@@ -14,66 +14,63 @@ import { PixelInner, pixelClass } from "@/components/brew/PixelPill";
 import TodayRoutine from "@/components/app/TodayRoutine";
 
 // ─── モードの絵（走査線）─────────────────────────────
-// 2026-11-30：アニメと同じ感性の走査線の絵を、カードの右上の隅に置く。上と右の外へはみ出し、
-// 隅ほど濃い線、文字の側（左下）へいくほど細い線になって溶けていく。行ごとのずれ（グリッチ）つき
-const sm = (a: number, b: number, x: number) => {
-  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return k * k * (3 - 2 * k);
-};
-// 右上の隅からの距離で、だんだん薄くする（0〜1）
-const corner = (u: number, v: number, ar: number) => 1 - sm(0.35, 1.05, Math.hypot((1 - u) * ar * 0.75, v));
+// 2026-11-30：カードの右上の隅に置く、小さな走査線の絵。上と右の外へ少しはみ出す。
+// ミニマルに：形は少なく、線は細い（1〜2px）。べた塗りは芯の1点だけ。ずれ（グリッチ）は2行だけ、ちょっと
+// 濃さの目安：0.4＝1px の線、0.6＝2px の線、1＝すき間なしのべた
+const LINE1 = 0.4;
+const LINE2 = 0.6;
+const ring = (d: number, r: number, w: number) => Math.abs(d - r) < w;
 
-// Focus：隅の近くに中心がある同心円の的。中心は塗りつぶし
+// Focus：小さな的。塗った芯のまわりに輪が3つ（外ほど細い）
 const toneFocus = (u: number, v: number, ar: number) => {
-  const d = Math.hypot((u - 0.74) * ar, v - 0.36);
-  if (d < 0.12) return 1;
-  return ((d * 5) % 1 < 0.45 ? 1 : 0) * corner(u, v, ar);
+  const d = Math.hypot((u - 0.74) * ar, v - 0.38);
+  if (d < 0.1) return 1;
+  if (ring(d, 0.24, 0.045) || ring(d, 0.42, 0.045)) return LINE2;
+  if (ring(d, 0.6, 0.04)) return LINE1;
+  return 0;
 };
-// Relax：呼吸の絵の縮図。青いかたまりに白い流線が斜めに流れる
+// Relax：隅に寄せた横線のかたまりを、白い流線が1本ゆるやかに横切る
 const toneRelax = (u: number, v: number, ar: number) => {
-  let t = 1;
-  for (const [c0, k, w] of [
-    [0.2, 0.3, 0.05],
-    [0.5, 0.25, 0.035],
-    [0.75, 0.2, 0.06],
-  ]) {
-    const c = c0 + k * Math.pow(v, 0.8) - 0.07 * Math.exp(-v * 8);
-    const d = Math.abs(u - c);
-    const wd = w * (0.6 + v);
-    if (d < wd) t = 0;
-    else if (d < wd + 0.03) t = Math.min(t, 0.3);
-  }
-  return t * corner(u, v, ar);
+  if ((1 - u) * ar * 0.7 + v > 0.95) return 0;
+  const c = 0.5 + 0.3 * v + 0.05 * Math.sin(v * 7);
+  const d = Math.abs(u - c);
+  if (d < 0.05) return 0;
+  if (d < 0.08) return LINE1;
+  return v < 0.2 ? 1 : LINE2;
 };
-// Spark：右上の隅の一点から、左下へ扇のように光の線がほとばしる。線ごとに長さが違う
+// Spark：隅の一点から、長さの違う細い光の線が5本
 const toneSpark = (u: number, v: number, ar: number) => {
-  const x = (0.98 - u) * ar;
-  const y = v - 0.02;
-  if (x < 0 || y < 0) return 0;
+  const x = (0.97 - u) * ar;
+  const y = v - 0.06;
+  if (x < -0.02 || y < -0.02) return 0;
+  if (Math.hypot(x, y) < 0.1) return 1;
   const d = Math.hypot(x, y);
-  const ang = Math.atan2(y, x); // 0（左）〜π/2（下）
-  const N = 10;
-  const k = Math.floor((ang / (Math.PI / 2)) * N);
-  const f = (ang / (Math.PI / 2)) * N - k;
-  const h = Math.sin(k * 91.7) * 43758.5453;
-  const len = 0.35 + 0.9 * (h - Math.floor(h));
-  if (f > 0.45 || d > len) return 0;
-  return 1 - 0.8 * sm(0.05, len, d);
+  const ang = Math.atan2(y, x) / (Math.PI / 2); // 0（左）〜1（下）
+  const LEN = [0.75, 1.05, 0.55, 0.9, 0.6];
+  for (let i = 0; i < 5; i++) {
+    const a = (i + 0.5) / 5;
+    if (Math.abs(ang - a) < 0.05 && d > 0.17 && d < LEN[i]) return d < LEN[i] * 0.55 ? LINE2 : LINE1;
+  }
+  return 0;
 };
-// Reclaim：右上の角の外から、内側へ寄せてくる弧の層
+// Reclaim：隅の外から寄せてくる弧が3本（内ほど太い）
 const toneReclaim = (u: number, v: number, ar: number) => {
-  const d = Math.hypot((u - 1.04) * ar, v + 0.04);
-  return ((d * 4.4) % 1 < 0.5 ? 1 : 0) * corner(u, v, ar);
+  const d = Math.hypot((u - 0.98) * ar, v - 0.02);
+  if (ring(d, 0.24, 0.06)) return 1;
+  if (ring(d, 0.46, 0.05)) return LINE2;
+  if (ring(d, 0.68, 0.045)) return LINE1;
+  return 0;
 };
 
+// ずれは、それぞれ2行だけ、3px
 const ART: Record<string, { tone: (u: number, v: number, ar: number) => number; shifts: Record<number, number> }> = {
-  Focus: { tone: toneFocus, shifts: { 6: -6, 7: -6, 18: 4 } },
-  Relax: { tone: toneRelax, shifts: { 12: 6, 13: 6, 14: -3 } },
-  Spark: { tone: toneSpark, shifts: { 4: -5, 5: -5, 17: 3 } },
-  Reclaim: { tone: toneReclaim, shifts: { 3: 6, 10: -4, 11: -4 } },
+  Focus: { tone: toneFocus, shifts: { 7: -3, 8: -3 } },
+  Relax: { tone: toneRelax, shifts: { 11: 3, 12: 3 } },
+  Spark: { tone: toneSpark, shifts: { 5: -3, 6: -3 } },
+  Reclaim: { tone: toneReclaim, shifts: { 9: 3, 10: 3 } },
 };
-const ART_W = 108;
-const ART_H = 78;
+const ART_W = 90;
+const ART_H = 66;
 
 // 音が出るモードの印：スピーカーと音の線（12×8マス・1マス1.5px）
 const ART_SOUND = [
@@ -158,10 +155,9 @@ export default function AppHome() {
                   <ScanIcon
                     tone={ART[mode.name].tone}
                     shifts={ART[mode.name].shifts}
-                    fray={10}
                     width={ART_W}
                     height={ART_H}
-                    style={{ position: "absolute", right: -4, top: -2, pointerEvents: "none" }}
+                    style={{ position: "absolute", right: -2, top: -1, pointerEvents: "none" }}
                   />
                   {/* 番号・音・名前は、右上の絵に重ならない幅に収める */}
                   <span className="flex items-center gap-3" style={{ position: "relative", maxWidth: `calc(100% - ${ART_W - 8}px)` }}>
