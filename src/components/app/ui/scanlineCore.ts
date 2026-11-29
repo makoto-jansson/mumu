@@ -83,23 +83,58 @@ function flame(x: number, y: number, t: number): number {
   return clamp01(0.25 + 0.75 * smooth(top, top + 0.35, y));
 }
 
-// カップから上がる湯気：カップは円柱の陰影、湯気は細く消えていく
+// ---------- もくもくした形のための2次元ノイズ ----------
+function vnoise(x: number, y: number) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const xf = x - xi;
+  const yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf);
+  const v = yf * yf * (3 - 2 * yf);
+  const h = (i: number, j: number) => hash(i + j * 57.31, 4.7);
+  const a = h(xi, yi);
+  const b = h(xi + 1, yi);
+  const c = h(xi, yi + 1);
+  const d = h(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+// 3段重ねのノイズ（0〜1）。雲のような、大きなかたまりと細かいちぎれ
+function fbm(x: number, y: number) {
+  return (vnoise(x, y) * 0.57 + vnoise(x * 2.03, y * 2.03) * 0.29 + vnoise(x * 4.1, y * 4.1) * 0.14);
+}
+
+// カップから上がる湯気：左下の隅に、画面からはみ出したカップ。
+// そこから、もくもくした湯気が立ちのぼりながら、ゆっくり右へ流れて画面の外へ抜けていく
+// （2026-11-30 作り直し：真ん中に置いた細い湯気は落ち着かなかった。画面ぜんぶを使って、癒しの「もくもく」に）
+const CUP_X = 0.1; // カップの口の真ん中
+const CUP_Y = 0.8; // カップの口の高さ
 function steam(x: number, y: number, t: number): number {
-  if (y > 0.64) {
-    const half = 0.27 - (y - 0.64) * 0.2;
-    const u = (x - 0.5) / half; // -1〜1
+  // カップ（左下の隅で切れる）：右へ濃い円柱の陰影
+  if (y > CUP_Y) {
+    const half = 0.24 - (y - CUP_Y) * 0.3;
+    const u = (x - CUP_X) / half;
     if (Math.abs(u) > 1) return 0;
-    // 左上から光が当たる円柱：左は薄く、右へ濃く
-    return clamp01(0.45 + 0.5 * (u * 0.5 + 0.5) + 0.15 * smooth(0.64, 0.9, y));
+    if (y < CUP_Y + 0.025) return 0.45; // 口のふち
+    return clamp01(0.55 + 0.4 * (u * 0.5 + 0.5));
   }
-  let v = 0;
-  for (let i = 0; i < 3; i++) {
-    const cx = 0.38 + i * 0.12 + 0.06 * Math.sin(y * 8 - t * 1.6 + i * 2.1) * (1 - y);
-    const w = 0.02 * (0.5 + y);
-    // 上へいくほど薄くなる
-    v = Math.max(v, band(x - cx, w, w * 1.6) * (0.25 + 0.75 * smooth(0, 0.64, y)));
-  }
-  return v;
+  // 湯気の流れ道：上がるほど右へ寝ていき、太く広がる
+  const rise = CUP_Y - y; // 0〜0.8（口から上へどれだけ離れたか）
+  const sway = 0.06 * (fbm(rise * 1.5 + 3, t * 0.12) - 0.5);
+  const cx = CUP_X + 1.5 * Math.pow(rise, 1.25) + sway;
+  const width = 0.09 + 0.75 * rise;
+  // もくもく：流れに乗って右上へ動く雲のノイズ（ゆがませて、ふくらみを出す）
+  const px = x * 2.8 - t * 0.22;
+  const py = y * 2.8 + t * 0.3;
+  const warp = fbm(px * 0.7 + 11, py * 0.7 - 5);
+  const n = fbm(px + warp * 1.4, py - warp * 1.1);
+  // 流れ道のふちも、雲のふくらみに合わせて出たり引っこんだりする
+  const inPlume = 1 - smooth(0.35, 1, Math.abs(x - cx) / (width * (0.55 + 0.9 * n)));
+  if (inPlume <= 0) return 0;
+  // 口の近くは濃く、遠くへいくほど薄れて消える
+  const fade = 1 - smooth(0.35, 1.2, rise + Math.max(0, x - 0.8) * 0.6);
+  // かたまりとすき間がはっきり分かれるように、ノイズの真ん中あたりで切り分ける
+  const puff = smooth(0.42, 0.64, n * (0.85 + 0.3 * inPlume));
+  return clamp01(puff * (0.4 + 0.6 * inPlume) * (0.5 + 0.7 * fade));
 }
 
 // 灯台の光：濃い夜の青に、回り続ける光の扇（中心ほど白い）と、下の海
@@ -214,7 +249,7 @@ const TUNE: Record<ScanPattern, { amp: number; lag: number; steady?: boolean }> 
   swoosh: { amp: 1, lag: 1 },
   wave: { amp: 0.9, lag: 0.9 },
   flame: { amp: 0.35, lag: 0.25 },
-  steam: { amp: 0.28, lag: 0.25 },
+  steam: { amp: 0.3, lag: 0.35, steady: true },
   beam: { amp: 0.7, lag: 0.7, steady: true },
   drip: { amp: 0.2, lag: 0.06, steady: true },
   sediment: { amp: 0.55, lag: 0.45 },
