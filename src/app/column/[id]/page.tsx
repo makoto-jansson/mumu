@@ -28,6 +28,14 @@ const BASE_URL = "https://www.mumucoffee-feel.com";
 
 export const revalidate = 60;
 
+// 公開中の記事はビルド時に作っておき、以後は60秒ごとに裏で作り直す（ISR）。
+// これが無いと動的ルートは毎回その場で描画され、キャッシュされない（2026-12-13 実測: private, no-store・応答0.6〜2.4秒）。
+// ビルド後に公開した記事も、初回アクセス時に作られてキャッシュされる（dynamicParams は既定の true）。
+export async function generateStaticParams() {
+  const all = await getAllColumns();
+  return all.map((p) => ({ id: p.id }));
+}
+
 // 記事の頭に出すカテゴリ名（一覧ページの見出しと同じ）
 const CATEGORY_JA = { basics: "コーヒーの基礎知識", origins: "産地・豆の図鑑", reading: "そのほかの読みもの" } as const;
 
@@ -35,7 +43,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const post = await getColumn(id);
   if (!post) return { title: "記事が見つかりません" };
-  const description = toPlain(post.content);
+  // 原稿frontmatterの description（microCMSの説明文フィールド）を優先し、空なら本文の要点ブロックから作る
+  const description = post.description?.trim() || toPlain(post.content);
   return {
     title: post.title,
     description,
@@ -71,7 +80,7 @@ export default async function ColumnPostPage({ params }: { params: Promise<{ id:
     .map((p) => ({ id: p.id, title: p.title, category: CATEGORY_LABEL[categoryOf(p.id)], image: p.eyecatch?.url }));
 
   const url = `${BASE_URL}/column/${id}`;
-  const description = toPlain(post.content, 140);
+  const description = post.description?.trim() || toPlain(post.content, 140);
   const image = post.eyecatch?.url || `${BASE_URL}/opengraph-image`;
   const faq = parseFaq(post.content);
 
@@ -81,7 +90,8 @@ export default async function ColumnPostPage({ params }: { params: Promise<{ id:
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Article",
+        // ブログ記事なので Article より具体的な BlogPosting にする（2026-12-13 SEO監査）
+        "@type": "BlogPosting",
         "@id": `${url}#article`,
         headline: post.title,
         description,
@@ -89,7 +99,14 @@ export default async function ColumnPostPage({ params }: { params: Promise<{ id:
         datePublished: post.publishedAt,
         dateModified: post.updatedAt || post.publishedAt,
         inLanguage: "ja",
-        author: { "@type": "Person", "@id": `${BASE_URL}/about#mako`, name: "マコ" },
+        // 書いた人の詳しい情報は /about の Person（@id）にある。ここでは実在の焙煎者だと分かる最低限を添える
+        author: {
+          "@type": "Person",
+          "@id": `${BASE_URL}/about#mako`,
+          name: "マコ",
+          url: `${BASE_URL}/about`,
+          image: `${BASE_URL}/images/profile.jpg`,
+        },
         publisher: { "@id": `${BASE_URL}/#organization` },
         mainEntityOfPage: { "@type": "WebPage", "@id": url },
         isPartOf: { "@type": "CollectionPage", "@id": `${BASE_URL}/column` },
@@ -170,7 +187,7 @@ export default async function ColumnPostPage({ params }: { params: Promise<{ id:
               <div className={a.body} dangerouslySetInnerHTML={{ __html: body }} />
 
               {/* 本文に豆カードが無い記事だけ、末尾で mumu の豆を紹介する */}
-              {showBeanBlock && <ArticleBeans beans={onSale} slug={id} />}
+              {showBeanBlock && <ArticleBeans beans={onSale} />}
             </div>
           </div>
         </article>

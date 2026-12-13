@@ -35,7 +35,8 @@ export default function BeanCard({
       <Link href={href} className={s.beanArch} tabIndex={-1} aria-hidden="true">
         {bean.image && (
           <span className={s.beanPkg}>
-            <Image src={bean.image.url} alt="" fill sizes="(min-width: 900px) 156px, 108px" />
+            {/* リンクの中身が空だと検索エンジンに「文字の無いリンク」と読まれるので、altで豆の名前を持たせる */}
+            <Image src={bean.image.url} alt={`${words.join(" ")}の珈琲豆`} fill sizes="(min-width: 900px) 156px, 108px" />
           </span>
         )}
       </Link>

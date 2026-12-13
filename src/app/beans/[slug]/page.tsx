@@ -31,6 +31,12 @@ const BASE_URL = "https://www.mumucoffee-feel.com";
 
 export const revalidate = 60;
 
+// 豆ページもビルド時に作っておく（理由は /column/[id] と同じ。毎回の描画をやめてキャッシュから返す）
+export async function generateStaticParams() {
+  const all = await getBeanViews();
+  return all.map((b) => ({ slug: b.slug }));
+}
+
 // 産地の表の行（値が無い行は出さない）
 type OriginKey = "country" | "region" | "farm" | "variety" | "process";
 const ORIGIN_ROWS: { key: OriginKey; en: string; ja: string }[] = [
@@ -52,7 +58,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const bean = await getBeanBySlug(slug);
   if (!bean) return { title: "珈琲豆が見つかりません" };
-  const title = `${beanName(bean)}（${bean.roastShort}）の珈琲豆`;
+  // 検索で使われる「コーヒー豆」と焙煎度・量をtitleに入れる（例: エチオピア シダモ 浅煎りコーヒー豆100g）
+  const title = `${beanName(bean)} ${bean.roastShort}コーヒー豆${bean.weight}`;
   const description = `${bean.flavor}。${bean.roastShort}・${bean.weight} ¥${bean.price.toLocaleString()}。灯台の珈琲焙煎所mumuが自家焙煎したスペシャルティコーヒーです。`;
   const url = `${BASE_URL}/beans/${slug}`;
   return {
@@ -100,6 +107,10 @@ export default async function BeanDetailPage({ params }: { params: Promise<{ slu
 
   // 構造化データ: Product（このページでは購入できないので販売者向けリスティングは狙わず、
   // 価格つきの商品スニペット想定）＋ パンくず
+  // 送料・発送日数・返品条件は /guide とBASEの表記に合わせる（送料全国一律¥350・7日以内に発送・
+  // 商品に欠陥がある場合を除き返品不可）。条件を変えたらここも直す。レビューは実在の0件の間は入れない。
+  const sku = bean.shopUrl.match(/\/items\/(\d+)/)?.[1];
+  const grams = Number(bean.weight.match(/(\d+)\s*g/i)?.[1]) || undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -109,14 +120,33 @@ export default async function BeanDetailPage({ params }: { params: Promise<{ slu
         name,
         description: bean.description,
         image: bean.image ? [bean.image.url] : undefined,
-        brand: { "@id": `${BASE_URL}/#organization` },
+        sku,
+        brand: { "@type": "Brand", name: "灯台の珈琲焙煎所mumu" },
         category: "コーヒー豆",
+        weight: grams ? { "@type": "QuantitativeValue", value: grams, unitCode: "GRM" } : undefined,
         offers: {
           "@type": "Offer",
           price: bean.price,
           priceCurrency: "JPY",
           availability: bean.onSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          itemCondition: "https://schema.org/NewCondition",
           url: bean.shopUrl,
+          seller: { "@id": `${BASE_URL}/#organization` },
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingRate: { "@type": "MonetaryAmount", value: 350, currency: "JPY" },
+            shippingDestination: { "@type": "DefinedRegion", addressCountry: "JP" },
+            deliveryTime: {
+              "@type": "ShippingDeliveryTime",
+              handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 7, unitCode: "DAY" },
+              transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" },
+            },
+          },
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "JP",
+            returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+          },
         },
       },
       {
@@ -164,14 +194,19 @@ export default async function BeanDetailPage({ params }: { params: Promise<{ slu
               <span className={`${site.label} ${s.no}`} aria-hidden="true">
                 No. {no}
               </span>
-              <h1 id="bean-title" className={s.title}>
+              {/* 英字の大きな名前は飾りなので見出しの外に出す（中にあると「Ethiopia Sidamoエチオピア シダモ」と
+                  つながって読まれる）。見出しは和名＋焙煎度のコーヒー豆 */}
+              <div className={s.title}>
                 {bean.detail?.nameEn && (
-                  <span className={s.titleEn} lang="en">
+                  <span className={s.titleEn} lang="en" aria-hidden="true">
                     {bean.detail.nameEn}
                   </span>
                 )}
-                <span className={s.titleJa}>{name}</span>
-              </h1>
+                <h1 id="bean-title" className={s.titleJa}>
+                  {name}
+                  <span className={site.srOnly}>　{bean.roastShort}のコーヒー豆</span>
+                </h1>
+              </div>
             </div>
             {/* 大きな明朝は短い「味の言葉」、くわしい説明は本文の書体で */}
             <p className={s.desc}>{bean.flavor}</p>

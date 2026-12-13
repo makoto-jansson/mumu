@@ -460,6 +460,7 @@
   overflow-wrap: break-word;
 }
 .titleJa {
+  margin: 0;
   font-family: var(--f-heading);
   font-weight: 900;
   font-size: 24px;

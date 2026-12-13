@@ -104,8 +104,10 @@ const cormorant = localFont({
 export const metadata: Metadata = {
   // デフォルトtitle（各ページで上書き可能）
   title: {
-    default: "灯台の珈琲焙煎所mumu｜自家焙煎スペシャルティコーヒー豆の通販",
-    template: "%s | 灯台の珈琲焙煎所mumu",
+    // 検索で使われるのは「珈琲」より「コーヒー」。指名検索「mumuコーヒー」でも拾われるよう先頭に置く（2026-12-13 SEO監査）
+    default: "自家焙煎コーヒー豆の通販｜灯台の珈琲焙煎所mumu（ムーム）",
+    // 後ろを短くして、スマホの検索結果でtitleが切れないようにする（旧「 | 灯台の珈琲焙煎所mumu」で9本が600px超だった）
+    template: "%s｜mumu",
   },
   description:
     "灯台の珈琲焙煎所mumu（ムーム）は自家焙煎コーヒー豆のオンラインショップ。スペシャルティコーヒーを100gから販売しています。淹れ方や産地の読みものも。",
@@ -157,7 +159,9 @@ const jsonLd = {
   // 同名の別店舗と区別できるよう、読み・英字表記も列挙する（指名検索対策）
   alternateName: ["mumu", "ムーム", "mumu coffee", "灯台の珈琲焙煎所 mumu"],
   url: BASE_URL,
-  logo: `${BASE_URL}/opengraph-image`,
+  // ロゴは正方形の画像にする（OG画像 1200×630 は横長でロゴとして扱われにくい）。app/apple-icon.png（180×180）
+  logo: { "@type": "ImageObject", url: `${BASE_URL}/apple-icon.png`, width: 180, height: 180 },
+  image: `${BASE_URL}/images/profile.jpg`,
   description:
     "自家焙煎のスペシャルティコーヒー豆を100gから販売する、珈琲焙煎所のオンラインショップ。淹れ方や産地の読みものも発信しています。",
   founder: {
