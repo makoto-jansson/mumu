@@ -510,6 +510,24 @@
   font-weight: 500;
   line-height: 1.7;
 }
+/* お問い合わせ・特商法・プライバシー（コピーライトの上に小さく並べる） */
+.footerLegal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.footerLegal a {
+  font-size: 11px;
+  line-height: 1.8;
+  text-decoration: none;
+}
+.footerLegal a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 /* 画面下に固定ボタンが出るページは、その高さぶんフッターの下を空ける */
 .footerCtaSpace {
   padding-bottom: 115px;

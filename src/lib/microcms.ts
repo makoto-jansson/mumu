@@ -36,6 +36,9 @@ export type BlogPost = {
   id: string;
   title: string;
   content: string; // リッチエディタのHTML
+  // 検索結果に出す説明文（microCMS「columns」のテキストフィールド。原稿frontmatterの description を公開スクリプトが送る）。
+  // 未設定の記事は undefined のまま来るので、使う側で本文からの自動生成にフォールバックする。
+  description?: string;
   publishedAt: string;
   updatedAt?: string; // microCMSが自動付与（構造化データのdateModifiedに使用）
   eyecatch?: {

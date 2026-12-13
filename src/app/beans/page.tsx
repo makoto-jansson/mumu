@@ -17,7 +17,8 @@ import s from "@/components/beanPage/beanPage.module.css";
 import { getBeanViews } from "@/lib/beans";
 
 const BASE_URL = "https://www.mumucoffee-feel.com";
-const TITLE = "珈琲豆の一覧｜自家焙煎スペシャルティコーヒー";
+// 検索で使われる「コーヒー豆」を先頭に。見出し（画面の表記）は「珈琲豆」のまま
+const TITLE = "コーヒー豆の一覧｜浅煎り・深煎りを100gから";
 const DESCRIPTION =
   "灯台の珈琲焙煎所mumuの自家焙煎コーヒー豆。華やかな浅煎りのエチオピア シダモ、ほろ苦い深煎りのマンデリンを100gから。味の違いと選び方をまとめています。";
 

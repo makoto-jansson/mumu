@@ -1,11 +1,13 @@
 // 記事末尾の「mumuの珈琲豆」— 本文に豆カードが無い記事だけで表示する（判定は /column/[id] 側）
 // 見た目は本文の豆カード（lib/articleHtml の rebuildBeanCards で組み直したもの）と同じクラスを使う。
-// 各カードはBASEのショップトップではなく、その豆の個別商品ページへ直接リンクする。
+// 各カードはHPの豆ページ（/beans/[slug]）へつなぐ。記事の評価を自ドメインの商品ページへ流すため
+// （2026-12-13 SEO監査）。購入ボタンは豆ページにあり、そちらでBASEへのUTMを付けている。
 
-import { shopUrlWithUtm, type BeanView } from "@/lib/beans";
+import Link from "next/link";
+import type { BeanView } from "@/lib/beans";
 import a from "./article.module.css";
 
-export default function ArticleBeans({ beans, slug }: { beans: BeanView[]; slug: string }) {
+export default function ArticleBeans({ beans }: { beans: BeanView[] }) {
   if (beans.length === 0) return null;
   return (
     <section className={a.endBeans} aria-labelledby="column-beans-title">
@@ -13,21 +15,14 @@ export default function ArticleBeans({ beans, slug }: { beans: BeanView[]; slug:
         mumuの珈琲豆
       </h2>
       <p className={a.endBeansLead}>
-        自家焙煎のスペシャルティコーヒーを100gから販売しています。購入はBASEのショップで行えます。
+        自家焙煎のスペシャルティコーヒーを100gから販売しています。産地や味、おすすめの淹れ方は豆のページにまとめています。
       </p>
       <div className={a.endBeansList}>
         {beans.map((b) => {
           const name = b.name.replace(/[\s　]+/g, " ");
           const en = b.roastKind === "light" ? "Light" : b.roastKind === "dark" ? "Dark" : "Medium";
           return (
-            <a
-              key={b.slug}
-              // 記事→ショップ遷移をGA4のショップ側セッションで追えるようにUTMを付ける（end-block）
-              href={shopUrlWithUtm(b.shopUrl, { medium: "column", campaign: slug, content: "end-block" })}
-              target="_blank"
-              rel="noopener"
-              className={a.bc}
-            >
+            <Link key={b.slug} href={`/beans/${b.slug}`} className={a.bc}>
               {b.image && (
                 <span className={a.bcPkg}>
                   {/* 本文のカードと同じ組み方にそろえるため、ここだけ素の img を使う */}
@@ -46,11 +41,10 @@ export default function ArticleBeans({ beans, slug }: { beans: BeanView[]; slug:
               <span className={a.bcFoot}>
                 <span className={a.bcPrice}>¥{b.price.toLocaleString()}</span>
                 <span className={a.bcBtn}>
-                  BASEで購入する <span aria-hidden="true">↗</span>
+                  この豆を見る <span aria-hidden="true">→</span>
                 </span>
-                <span className={a.srOnly}>（新しいタブで開きます）</span>
               </span>
-            </a>
+            </Link>
           );
         })}
       </div>

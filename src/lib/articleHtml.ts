@@ -14,7 +14,7 @@ export type ArticleClasses = Record<string, string>;
 // ---------- 説明文・FAQ（加工前の本文から作る） ----------
 
 // 記事本文から meta description / og:description を作る。
-// microCMSに説明文の専用フィールドがないため本文の冒頭を使う。単純に文字数で切ると
+// microCMSの説明文フィールド（description）が空の記事のための予備で、本文の冒頭を使う。単純に文字数で切ると
 // 「〜そして正」のように文の途中で途切れるので句点で切る。また要点を先に置く引用ブロックが
 // あればそれを優先するが、ブロック内は「導入1行＋ハイフン箇条書き」の形なので、
 // そのまま流すと検索結果に「- 粉12g」のようにハイフンが出てしまう。箇条書きだけを拾って
@@ -172,9 +172,13 @@ function linkBeanCards(html: string, beans: BeanView[]): string {
   });
 }
 
-// 本文の豆カードを、v3 の形（淡い青の箱・白いアーチ窓・値段・「BASEで購入する ↗」）に組み直す。
+// 本文の豆カードを、v3 の形（淡い青の箱・白いアーチ窓・値段・「この豆を見る →」）に組み直す。
 // 原稿のカードは旧デザインの色（深緑）を style 属性で直接持っているので、CSSでは塗り替えられない。
 // 写真・銘柄名・焙煎度・記事ごとの紹介文は原稿のものを使い、値段は microCMS beans から足す。
+// 販売中の豆と照合できたカードは、BASEではなくHPの豆ページ（/beans/[slug]）へつなぐ。
+// 記事に集まった評価を自ドメインの商品ページへ流すため（2026-12-13 SEO監査: 記事→豆ページのリンクが0本で、
+// /beans/ethiopia-sidamo は90日間で検索表示0だった）。購入ボタンは豆ページにあり、そこでUTMを付けている。
+// 照合できないカードは、これまでどおりショップへ新しいタブで飛ばす。
 function rebuildBeanCards(html: string, beans: BeanView[], a: ArticleClasses): string {
   const byName = new Map(beans.map((b) => [normName(b.name), b]));
   return html.replace(/<a\b([^>]*)\bstyle="[^"]*"([^>]*)>([\s\S]*?)<\/a>/gi, (whole, pre: string, post: string, inner: string) => {
@@ -190,8 +194,11 @@ function rebuildBeanCards(html: string, beans: BeanView[], a: ArticleClasses): s
     const desc = inner.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1]?.trim() ?? "";
     const bean = byName.get(normName(name));
     const en = roast.includes("浅") ? "Light" : roast.includes("深") ? "Dark" : roast.includes("中") ? "Medium" : "";
+    const open = bean
+      ? `<a href="/beans/${bean.slug}" data-bean-card class="${a.bc}">`
+      : `<a href="${href}" target="_blank" rel="noopener" data-bean-card class="${a.bc}">`;
     return (
-      `<a href="${href}" target="_blank" rel="noopener" data-bean-card class="${a.bc}">` +
+      open +
       (src ? `<span class="${a.bcPkg}"><img src="${src}" alt="${alt}" loading="lazy"></span>` : "") +
       `<span class="${a.bcHead}">` +
       `<span class="${a.bcLabel}" aria-hidden="true">mumu&#39;s Beans${en ? ` — ${en}` : ""}</span>` +
@@ -201,8 +208,10 @@ function rebuildBeanCards(html: string, beans: BeanView[], a: ArticleClasses): s
       (desc ? `<span class="${a.bcDesc}">${desc}</span>` : "") +
       `<span class="${a.bcFoot}">` +
       (bean ? `<span class="${a.bcPrice}">¥${bean.price.toLocaleString()}</span>` : "") +
-      `<span class="${a.bcBtn}">${bean ? "BASEで購入する" : "ショップを見る"} <span aria-hidden="true">↗</span></span>` +
-      `<span class="${a.srOnly}">（新しいタブで開きます）</span>` +
+      (bean
+        ? `<span class="${a.bcBtn}">この豆を見る <span aria-hidden="true">→</span></span>`
+        : `<span class="${a.bcBtn}">ショップを見る <span aria-hidden="true">↗</span></span>` +
+          `<span class="${a.srOnly}">（新しいタブで開きます）</span>`) +
       `</span></a>`
     );
   });
@@ -302,6 +311,15 @@ function redrawFigures(html: string, slug: string): string {
   });
 }
 
+// サイト内リンクの末尾スラッシュを外す（原稿に「/beans/」「/about/」が61本あり、毎回308転送を挟んでいた）。
+// 「/」だけのリンクと、外部サイトのリンクは触らない。? や # の前のスラッシュも外す。
+function trimInternalSlash(html: string): string {
+  return html.replace(
+    /href="((?:https:\/\/www\.mumucoffee-feel\.com)?\/(?!\/)[^"?#]*[^"?#/])\/((?:[?#][^"]*)?)"/gi,
+    (_all, path: string, rest: string) => `href="${path}${rest}"`
+  );
+}
+
 // 表は横にはみ出すことがあるので、横にすべらせる箱に入れる
 function wrapTables(html: string, a: ArticleClasses): string {
   return html
@@ -316,6 +334,7 @@ export function renderArticle(
 ): { html: string; toc: { id: string; no: string; text: string }[] } {
   let h = formatSummaryLists(content, classes);
   h = formatFaq(h, classes);
+  h = trimInternalSlash(h);
   h = linkBeanCards(h, beans);
   h = rebuildBeanCards(h, beans, classes);
   h = addShopUtm(h, slug);
