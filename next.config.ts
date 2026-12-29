@@ -5,9 +5,14 @@ const withSerwist = withSerwistInit({
   swSrc: "src/sw.ts",
   swDest: "public/sw.js",
   disable: process.env.NODE_ENV === "development",
-  // 音声ファイルはprecacheしない（MIMEタイプの問題・大容量ファイルのため）
-  // RuntimeCaching（NetworkFirst）で動的に扱う
-  exclude: [/\/sounds\//],
+  // precache（初回訪問の裏で全員がダウンロードする一覧）は、JS・CSSとアイコンだけにする。
+  // 2026-12に音声185MBと和文フォント33MBが一覧に入り、Vercelの転送量上限を超えてサイトが止まった。
+  //
+  // public/ の中身は globPublicPatterns で選ぶ。既定は全ファイルで、下の exclude は効かない。
+  // 音声は再生したときに、ブラウザが直接ネットワークから取得する。
+  globPublicPatterns: ["icons/*"],
+  // exclude が効くのはビルド成果物だけ。フォントと画像は、使ったぶんだけ runtimeCaching で扱う
+  exclude: [/static\/media\//],
 });
 
 const nextConfig: NextConfig = {

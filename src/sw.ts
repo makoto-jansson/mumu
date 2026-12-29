@@ -31,7 +31,7 @@ const serwist = new Serwist({
       handler: new NetworkFirst({ cacheName: "images-fonts" }),
     },
     // 音声は SW でインターセプトしない（Range リクエストの互換性のため）
-    // precache も除外済み（next.config.ts の exclude: [/\/sounds\//]）
+    // precache にも入れない（next.config.ts の globPublicPatterns で選んでいない）
     // → ブラウザが直接ネットワークから取得する
   ],
 });
